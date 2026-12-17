@@ -1086,3 +1086,190 @@ def test_b21_the_bench_is_told_the_capability_was_never_recorded(ref):
         "the AST page does not look at a conditional policy"
     assert "notes.append(policy.reason)" in source, \
         "a conditional policy says nothing on the result"
+
+
+# ------------------------------------------------------------- B-18 --------
+# The specimen acceptance rules and the AST reporting rules both number their
+# rows AR-001 upward, and all 37 reporting rules share an id with an acceptance
+# rule. The release gate mapped the prefix to the reporting rules alone, so it
+# read the approval of a rule the case had never used.
+
+
+def test_b18_the_two_rule_tables_really_do_share_their_ids(ref):
+    acceptance = {r["rule_id"] for r in db.rows(ref, "SELECT rule_id FROM acceptance_rules")}
+    reporting = {r["ast_rule_id"] for r in
+                 db.rows(ref, "SELECT ast_rule_id FROM ast_reporting_rule")}
+    assert acceptance & reporting, \
+        "the ids no longer collide, so the gate can map a prefix to one table again"
+
+
+def test_b18_an_ambiguous_prefix_is_checked_in_every_table_that_carries_it(ref):
+    from ui import release
+    assert set(release.TABLE_OF["AR"]) == {"acceptance_rules", "ast_reporting_rule"}, \
+        "an AR id is still resolved to one table out of the two that use it"
+    for table in release.TABLE_OF["AR"]:
+        assert table in release.ID_COLUMN, f"{table} has no id column to look up"
+
+
+def test_b18_an_unsigned_rule_is_named_whichever_table_holds_it(ref):
+    from ui import release
+    rid = db.one(ref, "SELECT rule_id FROM acceptance_rules "
+                      "WHERE rule_id NOT IN (SELECT ast_rule_id FROM ast_reporting_rule) "
+                      "LIMIT 1")["rule_id"]
+    # It exists in one table only, so it must not count as unapproved merely for
+    # being absent from the other.
+    assert release._unapproved(ref, [("acceptance_rules", rid),
+                                     ("ast_reporting_rule", rid)]) == [] or \
+        release._unapproved(ref, [("acceptance_rules", rid)]) == \
+        release._unapproved(ref, [("acceptance_rules", rid), ("ast_reporting_rule", rid)]), \
+        f"{rid} was called unapproved for being absent from the other table"
+
+
+def test_b18_an_id_no_table_carries_is_not_treated_as_approved(ref):
+    from ui import release
+    assert release._unapproved(ref, [("acceptance_rules", "AR-999"),
+                                     ("ast_reporting_rule", "AR-999")]) == ["AR-999"], \
+        "an id that names no rule passed the gate"
+
+
+def test_b18_an_unsigned_acceptance_rule_does_not_pass_on_the_other_table(ref, tmp_path):
+    """The point of the finding: sign one layer, leave the other unsigned, and
+    the gate used to read the signed one."""
+    import shutil
+    copy = tmp_path / "ref.db"
+    shutil.copy(db.REF_DB, copy)
+    con = sqlite3.connect(copy)
+    con.row_factory = sqlite3.Row
+    shared = db.one(con, "SELECT a.rule_id FROM acceptance_rules a "
+                         "JOIN ast_reporting_rule b ON b.ast_rule_id = a.rule_id LIMIT 1")
+    rid = shared["rule_id"]
+    con.execute("UPDATE acceptance_rules SET review_date = '', reviewed_by = '' "
+                "WHERE rule_id = ?", (rid,))
+    con.execute("UPDATE ast_reporting_rule SET review_date = '2026-12-17', "
+                "reviewed_by = 'Hussein' WHERE ast_rule_id = ?", (rid,))
+    con.commit()
+    from ui import release
+    candidates = [(table, rid) for table in release.TABLE_OF["AR"]]
+    assert release._unapproved(con, candidates) == [rid], \
+        f"{rid} is unsigned as an acceptance rule and the gate let it through"
+    assert release._unapproved(con, [("ast_reporting_rule", rid)]) == [], \
+        "the reporting rule was supposed to be signed in this fixture"
+
+
+# ---------------------------------------------------------------------------
+# B-26 / B-19 — the tables that carried a signature column and no way to sign
+# ---------------------------------------------------------------------------
+
+def _signable_tables(ref):
+    """Every table in the reference database that carries a signature."""
+    out = []
+    for row in db.rows(ref, "SELECT name FROM sqlite_master WHERE type = 'table'"):
+        cols = {c["name"] for c in db.rows(ref, f"PRAGMA table_info({row['name']})")}
+        if {"review_date", "reviewed_by"} <= cols:
+            out.append(row["name"])
+    return out
+
+
+def test_b26_every_table_carrying_a_signature_can_be_signed(ref):
+    """A review_date column the review page cannot reach is a row that can never
+    be vouched for. Six tables carried one and were in no layer."""
+    from db import approve_rows
+    missing = [t for t in _signable_tables(ref) if t not in approve_rows.TABLES]
+    assert missing == [], f"these tables carry a signature with no way to sign it: {missing}"
+
+
+def test_b26_every_signable_table_sits_in_exactly_one_layer():
+    from db import approve_rows
+    seen = [t for tables in approve_rows.LAYERS.values() for t in tables]
+    assert sorted(seen) == sorted(set(seen)), "a table is in two layers, so it would be signed twice"
+    assert sorted(seen) == sorted(approve_rows.TABLES), \
+        "a signable table is in no layer, so the review page is blind to it"
+
+
+def test_b26_the_six_tables_the_review_named_are_in(ref):
+    from db import approve_rows
+    for table in ("specimen_collection_method", "culture_plan_media", "identification_entry",
+                  "media_qc_organism", "guideline_source", "reference_hierarchy"):
+        assert table in approve_rows.TABLES, f"{table} is still outside the approval system"
+        assert approve_rows.counts(table)["total"] > 0, f"{table} read as empty"
+
+
+def test_b26_a_table_keyed_on_two_columns_writes_both_into_the_audit(tmp_path):
+    """specimen_collection_method, culture_plan_media and media_qc_organism are
+    keyed on a pair. Half a key in the audit row names the wrong rule."""
+    from db import approve_rows
+    header, body = approve_rows._read("specimen_collection_method.csv")
+    col = {n: i for i, n in enumerate(header)}
+    row = next(r for r in body if r[col["needs_decision"]] != "1")
+    key = approve_rows._row_id(row, col, approve_rows.TABLES["specimen_collection_method"][1])
+    assert "+" in key and key.startswith(row[col["specimen_id"]])
+    assert key.endswith(row[col["method_id"]])
+
+
+def test_b26_a_table_without_needs_decision_is_read_without_one():
+    """guideline_source carries no needs_decision column at all."""
+    from db import approve_rows
+    header, _ = approve_rows._read("guideline_source.csv")
+    assert "needs_decision" not in header
+    assert approve_rows.counts("guideline_source")["needs_decision"] == 0
+
+
+def test_b19_identification_entry_can_be_signed_and_is_listed(ref):
+    """pages/3_Identification.py records IDE-xxx as the rule reference and the
+    release gate reads identification_entry, so an unsigned row there could only
+    be released on an override."""
+    from db import approve_rows
+    assert "identification_entry" in approve_rows.LAYERS["identification"]
+    listed = db.rows(ref, "SELECT table_name FROM v_pending_identification_review "
+                          "WHERE table_name = 'identification_entry'")
+    assert listed, "the 13 unsigned entry rows are still invisible to the review page"
+
+
+def test_b26_the_new_tables_appear_in_their_pending_views(ref):
+    for view, table in (("v_pending_scientific_review", "specimen_collection_method"),
+                        ("v_pending_culture_review", "culture_plan_media"),
+                        ("v_pending_qc_review", "media_qc_organism"),
+                        ("v_pending_sources_review", "guideline_source"),
+                        ("v_pending_sources_review", "reference_hierarchy")):
+        sql = f"SELECT count(*) AS n FROM {view} WHERE table_name = ?"
+        assert db.one(ref, sql, (table,))["n"] >= 0, f"{view} does not know {table}"
+    assert db.rows(ref, "SELECT * FROM v_pending_sources_review LIMIT 1"), \
+        "the sources layer has rows waiting and the view returned none"
+
+
+# ---------------------------------------------------------------------------
+# B-27 — a signature on a count nobody read
+# ---------------------------------------------------------------------------
+
+def test_b27_a_wrong_count_signs_nothing():
+    from db import approve_rows
+    waiting = approve_rows.counts("identification_entry")["unsigned"]
+    with pytest.raises(ValueError) as exc:
+        approve_rows.approve_table("identification_entry", "Hussein", "2026-12-17",
+                                   expected=waiting + 1)
+    assert str(waiting) in str(exc.value), "the refusal does not say how many are waiting"
+
+
+def test_b27_the_right_count_is_accepted():
+    from db import approve_rows
+    waiting = approve_rows.counts("identification_entry")["unsigned"]
+    signed = approve_rows.approve_table("identification_entry", "Hussein", "2026-12-17",
+                                        dry_run=True, expected=waiting)
+    assert signed == waiting
+
+
+def test_b27_a_refused_count_writes_nothing():
+    from db import approve_rows
+    before = approve_rows._read("identification_entry.csv")[1]
+    audit_before = len(approve_rows._read("rule_audit.csv")[1])
+    with pytest.raises(ValueError):
+        approve_rows.approve_table("identification_entry", "Hussein", "2026-12-17", expected=0)
+    assert approve_rows._read("identification_entry.csv")[1] == before
+    assert len(approve_rows._read("rule_audit.csv")[1]) == audit_before
+
+
+def test_b27_the_page_signs_one_table_at_a_time_with_a_typed_number():
+    source = open(os.path.join(PAGES, "9_Review_and_approval.py"), encoding="utf-8").read()
+    assert "number_input" in source, "the count is still ticked rather than typed"
+    assert "expected=int(said)" in source, "the typed count never reaches approve_table"
+    assert "for c in counts:" not in source, "the page still signs a whole layer in one go"

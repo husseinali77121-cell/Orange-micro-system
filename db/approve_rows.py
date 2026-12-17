@@ -66,20 +66,36 @@ TABLES = {
     "report_template": ("report_template.csv", "template_id", "scope_value"),
     "release_rule": ("release_rule.csv", "release_id", "gate"),
     "critical_result": ("critical_result.csv", "crit_id", "trigger_value"),
+
+    # Six tables carried review_date and reviewed_by and were not in this list,
+    # so 423 rows could be loaded and never vouched for, 276 of them unsigned.
+    # Three are keyed on a pair of columns, which is why they were left out: an
+    # id column of one name does not exist for them.
+    "guideline_source": ("guideline_source.csv", "source_ref", "title"),
+    "reference_hierarchy": ("reference_hierarchy.csv", "hierarchy_id", "role_en"),
+    "specimen_collection_method": ("specimen_collection_method.csv",
+                                   ("specimen_id", "method_id"), "acceptability"),
+    "culture_plan_media": ("culture_plan_media.csv", ("plan_id", "media_id"), "media_role"),
+    "identification_entry": ("identification_entry.csv", "entry_id", "root_node_id"),
+    "media_qc_organism": ("media_qc_organism.csv", ("media_id", "organism_id"),
+                          "expected_result_en"),
 }
 
 LAYERS = {
+    "sources": ["guideline_source", "reference_hierarchy"],
     "specimen": ["specimen_source_master", "collection_methods", "specimen_master",
-                 "acceptance_rules"],
+                 "specimen_collection_method", "acceptance_rules"],
     "culture": ["culture_media_master", "incubation_protocol", "patient_factor",
-                "culture_plan", "growth_interpretation_rule"],
+                "culture_plan", "culture_plan_media", "growth_interpretation_rule"],
     "identification": ["organism_master", "identification_test", "identification_node",
-                       "organism_site_plausibility", "high_risk_organism"],
+                       "identification_entry", "organism_site_plausibility",
+                       "high_risk_organism"],
     "ast": ["antimicrobial_master", "ast_organism_group", "ast_group_member",
             "intrinsic_resistance", "ast_method", "ast_panel", "ast_panel_agent",
             "resistance_phenotype", "ast_reporting_rule", "breakpoint",
             "therapeutic_appropriateness"],
-    "qc": ["qc_schedule", "qc_rule", "report_template", "release_rule", "critical_result"],
+    "qc": ["qc_schedule", "qc_rule", "media_qc_organism", "report_template",
+           "release_rule", "critical_result"],
 }
 
 JUSTIFICATION = (
@@ -101,6 +117,19 @@ def _write(name, header, body):
         w.writerows(body)
 
 
+def _row_id(row, col, id_col) -> str:
+    """The row's identity. Three tables are keyed on a pair of columns, so the
+    audit record names both, joined, rather than half of the key."""
+    if isinstance(id_col, tuple):
+        return "+".join(row[col[c]] for c in id_col)
+    return row[col[id_col]]
+
+
+def _waits_on_a_decision(row, col) -> bool:
+    """guideline_source carries no needs_decision column; nothing in it waits."""
+    return "needs_decision" in col and row[col["needs_decision"]] == "1"
+
+
 def counts(table: str) -> dict:
     """How many rows of this table are signed, unsigned, or waiting on a decision."""
     csv_name, id_col, _ = TABLES[table]
@@ -108,7 +137,7 @@ def counts(table: str) -> dict:
     col = {n: i for i, n in enumerate(header)}
     signed = unsigned = decision = 0
     for row in body:
-        if row[col["needs_decision"]] == "1":
+        if _waits_on_a_decision(row, col):
             decision += 1
         elif row[col["review_date"]].strip() and row[col["reviewed_by"]].strip():
             signed += 1
@@ -122,25 +151,37 @@ def layer_counts(layer: str) -> list:
     return [counts(t) for t in LAYERS[layer]]
 
 
-def approve_table(table: str, who: str, when: str, dry_run: bool = False) -> int:
-    """Sign every unsigned row of one table. Returns how many were signed."""
+def approve_table(table: str, who: str, when: str, dry_run: bool = False,
+                  expected: int = -1) -> int:
+    """Sign every unsigned row of one table. Returns how many were signed.
+
+    expected is how many rows the person signing says they are signing. When it
+    is given and does not match, nothing is written. Until the December review
+    one tick signed a whole layer, 889 rows in the AST layer, and the person
+    signing never saw a number; a signature on a count one has not read is a
+    signature in name only.
+    """
     if not who.strip():
         raise ValueError('who is approving? pass a name, e.g. "Hussein (scientific officer)"')
     csv_name, id_col, label_col = TABLES[table]
     header, body = _read(csv_name)
     col = {n: i for i, n in enumerate(header)}
+    waiting = counts(table)["unsigned"]
+    if expected >= 0 and expected != waiting:
+        raise ValueError(f"{table} has {waiting} rows waiting for a signature, "
+                         f"not {expected}; read the rows again before signing")
     audit_header, audit_body = _read("rule_audit.csv")
 
     signed = 0
     for row in body:
-        if row[col["needs_decision"]] == "1":
+        if _waits_on_a_decision(row, col):
             continue                      # a question, not a row waiting for a signature
         if row[col["review_date"]].strip() and row[col["reviewed_by"]].strip():
             continue
         row[col["review_date"]] = when
         row[col["reviewed_by"]] = who
         audit_body.append([
-            table, row[col[id_col]], "approve", who, when,
+            table, _row_id(row, col, id_col), "approve", who, when,
             "review_date=", f"review_date={when}",
             JUSTIFICATION,
         ])
@@ -176,7 +217,7 @@ def revoke_table(table: str, who: str = "", when: str = "", reason: str = "") ->
     for row in body:
         if row[col["review_date"]].strip() or row[col["reviewed_by"]].strip():
             audit_body.append([
-                table, row[col[id_col]], "revoke", who, when,
+                table, _row_id(row, col, id_col), "revoke", who, when,
                 f"review_date={row[col['review_date']]}"
                 f";reviewed_by={row[col['reviewed_by']]}",
                 "review_date=;reviewed_by=",

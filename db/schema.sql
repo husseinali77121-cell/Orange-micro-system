@@ -204,7 +204,13 @@ SELECT 'collection_methods', method_id, method_name_en, source_ref, needs_decisi
 FROM collection_methods WHERE review_date = '' OR needs_decision = 1
 UNION ALL
 SELECT 'acceptance_rules', rule_id, condition_en, source_ref, needs_decision
-FROM acceptance_rules WHERE review_date = '' OR needs_decision = 1;
+FROM acceptance_rules WHERE review_date = '' OR needs_decision = 1
+UNION ALL
+-- Keyed on a pair of columns, which is why it was outside the review system
+-- until the December review. The key names both halves.
+SELECT 'specimen_collection_method', specimen_id || '+' || method_id,
+       acceptability, source_ref, needs_decision
+FROM specimen_collection_method WHERE review_date = '' OR needs_decision = 1;
 
 -- ===============================================================
 -- Phase 2: Culture Workflow Engine
@@ -438,7 +444,11 @@ SELECT 'culture_plan', plan_id, indication_en, source_ref, needs_decision
 FROM culture_plan WHERE review_date = '' OR needs_decision = 1
 UNION ALL
 SELECT 'growth_interpretation_rule', rule_id, condition_en, source_ref, needs_decision
-FROM growth_interpretation_rule WHERE review_date = '' OR needs_decision = 1;
+FROM growth_interpretation_rule WHERE review_date = '' OR needs_decision = 1
+UNION ALL
+SELECT 'culture_plan_media', plan_id || '+' || media_id, media_role, source_ref,
+       needs_decision
+FROM culture_plan_media WHERE review_date = '' OR needs_decision = 1;
 
 -- ===============================================================
 -- Phase 3: Identification Engine
@@ -700,7 +710,11 @@ SELECT 'organism_site_plausibility', plausibility_id, organism_id || ' at ' || s
 FROM organism_site_plausibility WHERE review_date = '' OR needs_decision = 1
 UNION ALL
 SELECT 'high_risk_organism', organism_id, trigger_en, source_ref, needs_decision
-FROM high_risk_organism WHERE review_date = '' OR needs_decision = 1;
+FROM high_risk_organism WHERE review_date = '' OR needs_decision = 1
+UNION ALL
+SELECT 'identification_entry', entry_id,
+       gram_reaction || ' ' || morphology, source_ref, needs_decision
+FROM identification_entry WHERE review_date = '' OR needs_decision = 1;
 
 -- ===============================================================
 -- Phase 4: AST Intelligence Engine
@@ -1245,4 +1259,23 @@ SELECT 'release_rule', release_id, gate, source_ref, needs_decision
 FROM release_rule WHERE review_date = '' OR needs_decision = 1
 UNION ALL
 SELECT 'critical_result', crit_id, trigger_type || ' ' || trigger_value, source_ref, needs_decision
-FROM critical_result WHERE review_date = '' OR needs_decision = 1;
+FROM critical_result WHERE review_date = '' OR needs_decision = 1
+UNION ALL
+SELECT 'media_qc_organism', media_id || '+' || organism_id,
+       qc_role || ' ' || strain_designation, source_ref, needs_decision
+FROM media_qc_organism WHERE review_date = '' OR needs_decision = 1;
+
+-- ---------------------------------------------------------------
+-- The sources the rest of the data cites. They carry review_date and
+-- reviewed_by like every other scientific row and were in no layer, so the
+-- editions this laboratory works from could be loaded and never vouched for.
+-- guideline_source carries no needs_decision column: nothing in it waits on a
+-- fact, so it reports 0.
+-- ---------------------------------------------------------------
+CREATE VIEW IF NOT EXISTS v_pending_sources_review AS
+SELECT 'guideline_source' AS table_name, source_ref AS row_key, title AS label,
+       source_ref AS source_ref, 0 AS needs_decision
+FROM guideline_source WHERE review_date = ''
+UNION ALL
+SELECT 'reference_hierarchy', hierarchy_id, role_en, source_ref_decision, needs_decision
+FROM reference_hierarchy WHERE review_date = '' OR needs_decision = 1;

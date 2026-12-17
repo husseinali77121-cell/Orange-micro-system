@@ -75,30 +75,55 @@ def _rules_used(ref, work, case: dict) -> list:
         for result in cases.ast_results(work, iso["isolate_id"]):
             if result["breakpoint_id"]:
                 used.append(result["breakpoint_id"])
-    table_of = {"CP": "culture_plan", "GR": "growth_interpretation_rule",
-                "ND": "identification_node", "BP": "breakpoint", "AR": "ast_reporting_rule",
-                "IR": "intrinsic_resistance", "IDE": "identification_entry"}
     out = []
     for rid in sorted(set(used)):
-        prefix = rid.split("-")[0]
-        table = table_of.get(prefix)
-        if table:
+        for table in TABLE_OF.get(rid.split("-")[0], ()):
             out.append((table, rid))
     return out
 
 
+# An id alone does not name a rule. The specimen acceptance rules and the AST
+# reporting rules both number their rows AR-001 upward, and every one of the 37
+# reporting rules shares its id with an acceptance rule, so AR-005 is two
+# different rules with two approval states of their own. This mapped AR to the
+# reporting rules alone, which meant the release gate read the approval of a
+# rule the case had never used. Both are checked, and whichever of them holds
+# the id has to be signed. Neither layer is signed at all in the reference data
+# as it stands, so the gate refused these ids either way; the wrong row would
+# have been read the moment one of the two layers was signed.
+TABLE_OF = {"CP": ("culture_plan",),
+            "GR": ("growth_interpretation_rule",),
+            "ND": ("identification_node",),
+            "BP": ("breakpoint",),
+            "AR": ("acceptance_rules", "ast_reporting_rule"),
+            "IR": ("intrinsic_resistance",),
+            "IDE": ("identification_entry",)}
+
+ID_COLUMN = {"culture_plan": "plan_id", "growth_interpretation_rule": "rule_id",
+             "identification_node": "node_id", "breakpoint": "breakpoint_id",
+             "acceptance_rules": "rule_id", "ast_reporting_rule": "ast_rule_id",
+             "intrinsic_resistance": "ir_id", "identification_entry": "entry_id"}
+
+
 def _unapproved(ref, rules: list) -> list:
-    key = {"culture_plan": "plan_id", "growth_interpretation_rule": "rule_id",
-           "identification_node": "node_id", "breakpoint": "breakpoint_id",
-           "ast_reporting_rule": "ast_rule_id", "intrinsic_resistance": "ir_id",
-           "identification_entry": "entry_id"}
-    bad = []
+    """The ids whose rule is not signed. An id no table carries is not signed.
+
+    Where a prefix belongs to more than one table, only the tables that hold
+    the id are judged: an acceptance rule numbered past the reporting rules is
+    not unapproved for being absent from the other table.
+    """
+    found, bad = {}, []
     for table, rid in rules:
         row = db.one(ref, f"SELECT review_date, reviewed_by FROM {table} "
-                          f"WHERE {key[table]} = ?", (rid,))
-        if not row or not row["review_date"].strip() or not row["reviewed_by"].strip():
+                          f"WHERE {ID_COLUMN[table]} = ?", (rid,))
+        if row is None:
+            found.setdefault(rid, False)
+            continue
+        found[rid] = True
+        if not row["review_date"].strip() or not row["reviewed_by"].strip():
             bad.append(rid)
-    return bad
+    bad += [rid for rid, seen in found.items() if not seen]
+    return sorted(set(bad))
 
 
 def latest_qc(work, target_type: str, target_id: str):
