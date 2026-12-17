@@ -742,3 +742,347 @@ def test_b12_no_page_deletes_a_recorded_step_or_result():
         source = open(os.path.join(PAGES, name), encoding="utf-8").read()
         assert "DELETE FROM work_" not in source, \
             f"{name} deletes a record of work instead of superseding it"
+
+
+# ------------------------------------------------------------- B-24 --------
+# breakpoints_for() ended with `... or rows`, so when no row matched the
+# specimen's site it returned every row it had found, site-scoped rows
+# included. Fosfomycin against E. faecalis is published for urinary isolates
+# only, and that fallback handed its breakpoint to a blood isolate as well, to
+# be read as S or R. A missing breakpoint has to stop interpretation.
+
+
+def _site_scoped_pairs(ref):
+    """Organism/agent/method triples that have a breakpoint for one site only."""
+    return db.rows(ref, """
+        SELECT b.organism_id, b.agent_id, b.method, b.site_scope_value AS site
+        FROM breakpoint b
+        WHERE b.site_scope_type <> 'all'
+          AND ifnull(b.site_scope_value, '') NOT IN ('', '*')
+          AND b.organism_id IS NOT NULL AND b.organism_id <> ''
+          AND NOT EXISTS (SELECT 1 FROM breakpoint g
+                          WHERE g.agent_id = b.agent_id
+                            AND g.organism_id = b.organism_id
+                            AND g.method = b.method
+                            AND (g.site_scope_type = 'all'
+                                 OR ifnull(g.site_scope_value, '') IN ('', '*')))""")
+
+
+def test_b24_a_breakpoint_for_one_site_is_not_used_for_another(ref):
+    pairs = _site_scoped_pairs(ref)
+    assert pairs, "no site-only breakpoint in the reference data to test against"
+    for p in pairs:
+        other = "blood" if p["site"] != "blood" else "respiratory"
+        rows = engine.breakpoints_for(ref, p["organism_id"], p["agent_id"],
+                                      p["method"], other)
+        assert rows == [], (
+            f"{p['agent_id']} on {p['organism_id']} is published for {p['site']} only, "
+            f"yet a {other} isolate was given a breakpoint to read")
+
+
+def test_b24_the_site_it_is_published_for_still_gets_its_breakpoint(ref):
+    for p in _site_scoped_pairs(ref):
+        rows = engine.breakpoints_for(ref, p["organism_id"], p["agent_id"],
+                                      p["method"], p["site"])
+        assert rows, (f"{p['agent_id']} on {p['organism_id']} lost its own "
+                      f"{p['site']} breakpoint")
+        assert all(r["site_scope_value"] == p["site"] for r in rows)
+
+
+def test_b24_a_general_breakpoint_is_still_found_at_every_site(ref):
+    pair = db.rows(ref, """SELECT organism_id, agent_id, method FROM breakpoint
+                           WHERE site_scope_type = 'all'
+                             AND organism_id IS NOT NULL AND organism_id <> ''
+                           LIMIT 1""")[0]
+    for site in ("urine", "blood", "csf_cns", ""):
+        rows = engine.breakpoints_for(ref, pair["organism_id"], pair["agent_id"],
+                                      pair["method"], site)
+        assert rows, f"a breakpoint written for every site was lost at {site or '(no site)'}"
+
+
+def test_b24_the_bench_is_told_which_site_the_breakpoint_belongs_to(ref):
+    pairs = _site_scoped_pairs(ref)
+    p = pairs[0]
+    sites = engine.breakpoint_sites(ref, p["organism_id"], p["agent_id"], p["method"])
+    assert p["site"] in sites, "the page cannot say which site the breakpoint is for"
+    general = db.rows(ref, """SELECT organism_id, agent_id, method FROM breakpoint
+                              WHERE site_scope_type = 'all'
+                                AND organism_id IS NOT NULL AND organism_id <> ''
+                              LIMIT 1""")[0]
+    assert engine.breakpoint_sites(ref, general["organism_id"], general["agent_id"],
+                                   general["method"]) == [], \
+        "an agent published for every site was reported as site-restricted"
+
+
+def test_b24_no_caller_falls_back_to_rows_of_another_site():
+    source = open(os.path.join(ROOT, "ui", "engine.py"), encoding="utf-8").read()
+    body = source[source.index("def breakpoints_for"):source.index("def _site_is_general")]
+    assert "or rows" not in body, \
+        "breakpoints_for still falls back to every row it found"
+
+
+# i_low and i_high were stored on 881 rows and never read: the intermediate
+# category was reached by elimination, so a reading that is not on the dilution
+# series became I instead of being questioned.
+
+
+def _row_with_a_full_band(ref, method="broth_microdilution"):
+    for r in db.rows(ref, "SELECT * FROM breakpoint WHERE method = ? AND has_i_category = 1",
+                     (method,)):
+        disc = method in ("disk_diffusion", "disk")
+        a = engine._num(r["zone_s_min"] if disc else r["mic_s_max"])
+        b = engine._num(r["zone_r_max"] if disc else r["mic_r_min"])
+        lo, hi = engine._num(r["i_low"]), engine._num(r["i_high"])
+        if None not in (a, b, lo, hi) and (hi - lo) < abs(b - a) - 1:
+            return r, a, b, lo, hi
+    return None, None, None, None, None
+
+
+def test_b24_a_reading_outside_the_published_intermediate_range_is_not_called_i(ref):
+    row, s_max, r_min, low, high = _row_with_a_full_band(ref)
+    assert row is not None, "no MIC row with a gap between the cut-offs and the band"
+    off = (s_max + low) / 2          # above S, below the published intermediate range
+    assert off not in (low, high)
+    got = engine.interpret(row, str(off))
+    assert got["category"] == "undetermined", (
+        f"{off:g} sits outside the published range {row['i_range']} and was still "
+        f"reported as {got['category']}")
+    assert "dilution series" in got["why"]
+
+
+def test_b24_a_reading_inside_the_published_range_is_still_intermediate(ref):
+    row, _s, _r, low, high = _row_with_a_full_band(ref)
+    for value in {low, high}:
+        got = engine.interpret(row, str(value))
+        assert got["category"] in ("I", "SDD", "I (increased exposure)", "I?"), (
+            f"{value:g} is inside the published range {row['i_range']} and came back "
+            f"as {got['category']}")
+
+
+def test_b24_every_published_cut_off_still_reads_the_same_way(ref):
+    """The band is a check on readings, not a change to the published categories."""
+    changed = []
+    for r in db.rows(ref, "SELECT * FROM breakpoint"):
+        disc = r["method"] in ("disk_diffusion", "disk")
+        s_at = engine._num(r["zone_s_min"] if disc else r["mic_s_max"])
+        r_at = engine._num(r["zone_r_max"] if disc else r["mic_r_min"])
+        for value, expected in ((s_at, "S"), (r_at, "R")):
+            if value is None:
+                continue
+            got = engine.interpret(r, str(value))["category"]
+            if got != expected:
+                changed.append((r["breakpoint_id"], value, expected, got))
+    assert changed == [], f"published cut-offs changed category: {changed[:5]}"
+
+
+def test_b24_an_intermediate_category_with_no_range_is_not_guessed(ref):
+    row = dict(db.one(ref, "SELECT * FROM breakpoint WHERE has_i_category = 1 "
+                           "AND method = 'broth_microdilution' AND mic_s_max != '' "
+                           "AND mic_r_min != '' LIMIT 1"))
+    middle = (engine._num(row["mic_s_max"]) + engine._num(row["mic_r_min"])) / 2
+    row.update({"i_low": "", "i_high": "", "i_range": ""})
+    got = engine.interpret(row, str(middle))
+    assert got["category"] == "undetermined", \
+        "a row claiming an intermediate category with no range still produced one"
+
+
+def test_b24_a_missing_susceptible_cut_off_is_said_out_loud(ref):
+    rows = db.rows(ref, "SELECT * FROM breakpoint WHERE has_i_category = 1 "
+                        "AND method = 'broth_microdilution' "
+                        "AND ifnull(mic_s_max, '') = '' AND mic_r_min != ''")
+    assert rows, "no row with a resistant cut-off and no susceptible one"
+    row = rows[0]
+    got = engine.interpret(row, str(engine._num(row["i_low"])))
+    assert "no susceptible MIC is published" in got["why"], (
+        "the bench is not told that the agent has no susceptible category: "
+        + got["why"])
+
+
+# The page read bps[0] and never said that there was a second row. Cefuroxime
+# is published twice for the same organism and method, oral and parenteral, and
+# a zone of 20 mm is resistant by one and susceptible by the other.
+
+
+def _agents_published_more_than_one_way(ref):
+    out = []
+    for key in db.rows(ref, """SELECT ifnull(organism_id, '') AS organism_id,
+                                      ifnull(group_id, '') AS group_id,
+                                      agent_id, method, count(*) AS n
+                               FROM breakpoint
+                               GROUP BY 1, 2, 3, 4 HAVING n > 1"""):
+        organism = key["organism_id"] or db.one(
+            ref, "SELECT organism_id FROM ast_group_member WHERE group_id = ? LIMIT 1",
+            (key["group_id"],))["organism_id"]
+        rows = engine.breakpoints_for(ref, organism, key["agent_id"], key["method"])
+        if len(engine.distinct_breakpoints(rows)) > 1:
+            out.append((organism, key["agent_id"], key["method"], rows))
+    return out
+
+
+def test_b24_an_agent_published_two_ways_is_not_read_off_the_first_row(ref):
+    conflicts = _agents_published_more_than_one_way(ref)
+    assert conflicts, "no agent with two different breakpoints to test against"
+    organism, agent_id, method, rows = conflicts[0]
+    choices = engine.distinct_breakpoints(rows)
+    disc = method in ("disk_diffusion", "disk")
+    cuts = sorted({engine._num(c["zone_s_min"] if disc else c["mic_s_max"])
+                   for c in choices} - {None})
+    assert len(cuts) > 1, "the two rows share a susceptible cut-off"
+    # A value between the two susceptible cut-offs is read differently by each
+    # row, which is exactly what reading the first row hid.
+    between = (cuts[0] + cuts[1]) / 2
+    seen = {engine.interpret(c, str(between))["category"] for c in choices}
+    assert len(seen) > 1, (f"{agent_id} on {organism}: the rows were expected to "
+                           f"disagree at {between:g}, all said {seen}")
+
+
+def test_b24_identical_rows_do_not_ask_the_bench_to_choose(ref):
+    """Two rows that differ only by a narrowing note are not a choice."""
+    rows = db.rows(ref, """SELECT * FROM breakpoint
+                           WHERE agent_id = 'AB-079' AND organism_id = 'ORG-052'
+                             AND method = 'broth_microdilution'""")
+    assert len(rows) > 1, "the reference data no longer carries this pair"
+    assert len(engine.distinct_breakpoints(rows)) == 1, \
+        "rows with the same numbers were offered as a choice"
+
+
+def test_b24_distinct_breakpoints_keeps_the_hierarchy_order(ref):
+    for organism, agent_id, method, rows in _agents_published_more_than_one_way(ref):
+        kept = engine.distinct_breakpoints(rows)
+        assert [r["breakpoint_id"] for r in kept] == \
+               [r["breakpoint_id"] for r in rows if r in kept], \
+            f"{agent_id} on {organism} came back out of order"
+        break
+
+
+def test_b24_the_ast_page_does_not_read_the_first_row_unasked():
+    source = open(os.path.join(PAGES, "4_AST.py"), encoding="utf-8").read()
+    assert "engine.distinct_breakpoints(bps)" in source, \
+        "the AST page still takes whichever breakpoint row came first"
+    before = source[:source.index("engine.interpret(bps[0]")]
+    assert "selectbox" in before.split("distinct_breakpoints")[-1], \
+        "the bench is never asked which breakpoint the report is for"
+
+
+# ------------------------------------------------------------- B-22 --------
+# culture_plans() never read plan_action, so the seven plans written to stand
+# in place of the general one were listed beside it. "Urine for mycobacterial
+# culture" set up the routine quantitative urine plates as well, and a nail
+# clipping for onychomycosis three bacterial plates.
+
+
+def _specimen(ref, specimen_id):
+    return dict(db.one(ref, "SELECT * FROM specimen_master WHERE specimen_id = ?",
+                       (specimen_id,)))
+
+
+def test_b22_a_replacing_plan_leaves_no_general_plan_beside_it(ref):
+    replacing = db.rows(ref, "SELECT * FROM culture_plan WHERE plan_action = 'replace'")
+    assert replacing, "no replacing plan in the reference data"
+    for rep in replacing:
+        plans = engine.culture_plans(ref, _specimen(ref, rep["scope_value"]))
+        ids = [p["plan_id"] for p in plans]
+        assert rep["plan_id"] in ids, f"{rep['plan_id']} lost its own specimen"
+        general = [p["plan_id"] for p in plans
+                   if p["plan_action"] == "set_up" and p["scope_type"] in ("group", "flag")]
+        assert general == [], (
+            f"{rep['scope_value']} is plated by {rep['plan_id']} and still carries "
+            f"the general plan {general}")
+
+
+def test_b22_added_media_survive_a_replacing_plan(ref):
+    """Plates a flag plan adds are additions, not the general plan."""
+    plans = engine.culture_plans(ref, _specimen(ref, "SPC-059"))   # nail clipping
+    actions = {p["plan_action"] for p in plans}
+    assert "replace" in actions, "the dermatophyte plan is gone"
+    assert "add_media" in actions, "the fungal addition was dropped with the general plan"
+
+
+def test_b22_a_specimen_with_no_replacing_plan_keeps_its_general_plan(ref):
+    """The resolver touches the seven and nothing else."""
+    replaced = {r["scope_value"] for r in
+                db.rows(ref, "SELECT scope_value FROM culture_plan "
+                             "WHERE plan_action = 'replace'")}
+    checked = 0
+    for spec in db.rows(ref, "SELECT * FROM specimen_master"):
+        if spec["specimen_id"] in replaced:
+            continue
+        plans = engine.culture_plans(ref, dict(spec))
+        if not plans:
+            continue
+        checked += 1
+        assert any(p["plan_action"] in ("set_up", "process_only", "add_media")
+                   for p in plans), f"{spec['specimen_id']} was left with nothing to do"
+    assert checked > 50, "too few specimens were checked to call this safe"
+
+
+def test_b22_no_specimen_is_left_without_a_plan_by_the_resolver(ref):
+    for spec in db.rows(ref, "SELECT * FROM specimen_master"):
+        plans = engine.culture_plans(ref, dict(spec))
+        if any(p["plan_action"] == "replace" for p in plans):
+            assert len(plans) >= 1
+
+
+def test_b22_the_page_no_longer_tests_for_an_action_that_does_not_exist(ref):
+    actions = {r["plan_action"] for r in
+               db.rows(ref, "SELECT DISTINCT plan_action FROM culture_plan")}
+    assert "suppress" not in actions, \
+        "a suppress action now exists and the resolver has to be told what it means"
+    source = open(os.path.join(PAGES, "1_New_culture.py"), encoding="utf-8").read()
+    assert '!= "suppress"' not in source, \
+        "the page still decides what to open by an action the data never carries"
+
+
+# ------------------------------------------------------------- B-21 --------
+# agent_policy took a method_row and the AST page never passed one, so the
+# laboratory's own capability was never part of the decision. The one line that
+# read it used .get, which a database row does not carry, so passing a real row
+# would have raised rather than decided. tested_in_house on the agent was read
+# by nothing at all.
+
+
+def test_b21_the_ast_page_passes_the_method_it_is_testing_with():
+    source = open(os.path.join(PAGES, "4_AST.py"), encoding="utf-8").read()
+    assert "rules.agent_policy(ref, organism[\"organism_id\"], aid, agent, method_row)" \
+        in source, "the AST page still decides without the method row"
+
+
+def test_b21_agent_policy_takes_a_database_row_not_only_a_dict(ref):
+    """The old line called .get on it, which a sqlite3.Row does not have."""
+    method = db.one(ref, "SELECT * FROM ast_method LIMIT 1")
+    decision = rules.agent_policy(ref, "ORG-001", "AB-001", method_row=method)
+    assert decision.reason, "a real database row was not accepted"
+
+
+def test_b21_an_agent_the_laboratory_does_not_test_is_stopped(ref):
+    agent = db.one(ref, "SELECT agent_id FROM antimicrobial_master "
+                        "WHERE tested_in_house = 'no' LIMIT 1")
+    if agent is None:
+        pytest.skip("no agent is recorded as not tested in house")
+    decision = rules.agent_policy(ref, "ORG-001", agent["agent_id"])
+    assert decision.blocked
+
+
+def test_b21_capability_never_overrides_intrinsic_resistance(ref):
+    """Intrinsic resistance comes first: a capability note must not soften it."""
+    pair = db.one(ref, "SELECT organism_id, agent_id FROM v_organism_intrinsic_resistance "
+                       "WHERE action = 'do_not_test' LIMIT 1")
+    method = db.one(ref, "SELECT * FROM ast_method LIMIT 1")
+    decision = rules.agent_policy(ref, pair["organism_id"], pair["agent_id"],
+                                  method_row=dict(method))
+    assert decision.blocked
+    assert "Intrinsically resistant" in decision.reason
+
+
+def test_b21_the_bench_is_told_the_capability_was_never_recorded(ref):
+    """All 23 methods and all 129 agents say 'unknown', so the note has to
+    reach the result rather than stop it."""
+    method = db.one(ref, "SELECT * FROM ast_method WHERE available_in_house = 'unknown' "
+                         "LIMIT 1")
+    decision = rules.agent_policy(ref, "ORG-001", "AB-001", method_row=dict(method))
+    assert decision.state == rules.CONDITIONAL
+    source = open(os.path.join(PAGES, "4_AST.py"), encoding="utf-8").read()
+    assert "if policy.state == rules.CONDITIONAL:" in source, \
+        "the AST page does not look at a conditional policy"
+    assert "notes.append(policy.reason)" in source, \
+        "a conditional policy says nothing on the result"

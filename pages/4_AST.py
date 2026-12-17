@@ -120,7 +120,7 @@ released = rules.released_agents(work, iso["isolate_id"])
 st.markdown("#### Panel")
 for agent in panel:
     aid = agent["agent_id"]
-    policy = rules.agent_policy(ref, organism["organism_id"], aid, agent)
+    policy = rules.agent_policy(ref, organism["organism_id"], aid, agent, method_row)
     report = rules.report_policy(ref, agent)
     flags = rules.patient_flags(ref, aid, spec["specimen_group"], factors)
     worst = rules.worst_flag(flags)
@@ -164,9 +164,39 @@ for agent in panel:
                               value=saved.get(aid, {}).get("raw_value", ""),
                               placeholder="mm" if method == "disk_diffusion" else "mg/L",
                               label_visibility="collapsed")
-        if not bps:
+
+        # Where the agent carries more than one reading for this organism and
+        # method, such as cefuroxime oral against cefuroxime parenteral, the
+        # bench says which one the report is for. Nothing is read until it does.
+        choices = engine.distinct_breakpoints(bps)
+        if len(choices) > 1:
+            labels = {(c["applies_to_note"] or c["breakpoint_id"]): c for c in choices}
+            chosen = c2.selectbox(
+                "Which breakpoint", ["(choose)"] + list(labels),
+                key=f"bp-{aid}",
+                help="This agent is published more than once for this organism and "
+                     "method. The categories differ, so the reading cannot be placed "
+                     "until the right one is named.")
+            bps = [labels[chosen]] if chosen in labels else []
+            unnamed = ", ".join(labels) if not bps else ""
+        else:
+            unnamed = ""
+
+        if unnamed:
             result = {"category": "undetermined",
-                      "why": f"no breakpoint for this agent with {method}"}
+                      "why": f"this agent is published {len(choices)} ways for this "
+                             f"organism and method ({unnamed}); the reading cannot be "
+                             f"placed until the one this report is for is named"}
+            bp_id = ""
+        elif not bps:
+            elsewhere = engine.breakpoint_sites(ref, organism["organism_id"], aid, method)
+            if elsewhere:
+                why = (f"a breakpoint is published for {', '.join(sorted(elsewhere))} only, "
+                       f"and this specimen is {spec['specimen_group']}, so the reading "
+                       f"cannot be interpreted")
+            else:
+                why = f"no breakpoint for this agent with {method}"
+            result = {"category": "undetermined", "why": why}
             bp_id = ""
         elif value.strip():
             result = engine.interpret(bps[0], value)
@@ -179,6 +209,8 @@ for agent in panel:
         c4.caption(result["why"])
 
         notes = []
+        if policy.state == rules.CONDITIONAL:
+            notes.append(policy.reason)
         if signed_off:
             notes.append(f"Tested against {policy.rule_ref} by explicit acknowledgement.")
         for f in flags:

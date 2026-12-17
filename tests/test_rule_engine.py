@@ -118,10 +118,25 @@ def test_report_resistant_fills_the_category_in_instead_of_measuring_it(ref):
 
 
 def test_a_method_the_laboratory_cannot_run_is_stopped(ref):
-    method = db.one(ref, "SELECT * FROM ast_method WHERE available_in_house != 'yes' LIMIT 1")
-    decision = rules.agent_policy(ref, "ORG-001", "AB-001", method_row=dict(method))
+    """Recorded as 'no'. Every row in the reference data still says 'unknown',
+    which is a different answer and is tested below."""
+    method = dict(db.one(ref, "SELECT * FROM ast_method LIMIT 1"))
+    method["available_in_house"] = "no"
+    decision = rules.agent_policy(ref, "ORG-001", "AB-001", method_row=method)
     assert decision.blocked
     assert "capability" in decision.reason
+
+
+def test_a_method_whose_capability_was_never_recorded_is_said_not_stopped(ref):
+    """Blocking on 'unknown' would stop every agent on every panel: the
+    laboratory has recorded nothing for any of the 23 methods. The bench works
+    and the result carries the fact that nobody recorded it."""
+    method = db.one(ref, "SELECT * FROM ast_method WHERE available_in_house = 'unknown' "
+                         "LIMIT 1")
+    decision = rules.agent_policy(ref, "ORG-001", "AB-001", method_row=dict(method))
+    assert not decision.blocked
+    assert decision.state == rules.CONDITIONAL
+    assert "has not recorded" in decision.reason
 
 
 # ------------------------------------------------- what reaches the report ---

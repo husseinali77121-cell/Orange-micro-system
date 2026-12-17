@@ -215,14 +215,52 @@ def agent_policy(ref, organism_id: str, agent_id: str, panel_row: dict | None = 
                             f"May be tested, never reported: {ir['mechanism_en']}",
                             ir["ir_id"])
 
-    if method_row is not None and method_row.get("available_in_house") != "yes":
-        return Decision(BLOCK,
-                        f"The laboratory has not recorded that it can run "
-                        f"{method_row.get('method', 'this method')} "
-                        f"(availability: {method_row.get('available_in_house')}). "
-                        f"Scientific possibility is not laboratory capability.",
-                        method_row.get("method_id", ""), override_by="Scientific officer")
+    # available_in_house on the method and tested_in_house on the agent were
+    # both stored and never read: method_row was never passed in, and the one
+    # line that used it read it with .get, which a database row does not carry.
+    # 'no' and 'unknown' are not the same answer. A laboratory that has recorded
+    # it cannot run a method must not report it; a laboratory that has recorded
+    # nothing is the state this reference data is actually in, for all 23
+    # methods and all 129 agents, so that stops no work and is said on the
+    # result instead.
+    unrecorded = []
+    if method_row is not None:
+        state = _value(method_row, "available_in_house") or "unknown"
+        name = _value(method_row, "method") or "this method"
+        if state == "no":
+            return Decision(BLOCK,
+                            f"The laboratory has recorded that it cannot run {name}. "
+                            f"Scientific possibility is not laboratory capability.",
+                            _value(method_row, "method_id"),
+                            override_by="Scientific officer")
+        if state != "yes":
+            unrecorded.append(f"the laboratory has not recorded whether it can run {name}")
+
+    agent = db.one(ref, "SELECT tested_in_house, name_en FROM antimicrobial_master "
+                        "WHERE agent_id = ?", (agent_id,))
+    if agent is not None:
+        if agent["tested_in_house"] == "no":
+            return Decision(BLOCK,
+                            f"The laboratory has recorded that it does not test "
+                            f"{agent['name_en']}.", agent_id,
+                            override_by="Scientific officer")
+        if agent["tested_in_house"] != "yes":
+            unrecorded.append("nor whether it tests this agent")
+
+    if unrecorded:
+        return Decision(CONDITIONAL,
+                        "May be tested, and " + ", ".join(unrecorded) +
+                        ". Record the laboratory's own capability before these results "
+                        "are relied on.", "capability_not_recorded")
     return Decision(ALLOW, "No rule forbids testing this agent.")
+
+
+def _value(row, key: str):
+    """One field of a row that may be a dict or a database row."""
+    try:
+        return row[key]
+    except (KeyError, IndexError):
+        return ""
 
 
 # -------------------------------------------------- what reaches the report ---
