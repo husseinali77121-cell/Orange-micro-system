@@ -181,7 +181,7 @@ def breakpoints_for(con, organism_id: str, agent_id: str, method: str = "",
              FROM breakpoint b LEFT JOIN ast_organism_group g USING (group_id)
              WHERE b.agent_id = ?
                AND (b.organism_id = ?
-                    OR (b.organism_id = '' AND b.group_id IN
+                    OR ((b.organism_id IS NULL OR b.organism_id = '') AND b.group_id IN
                         (SELECT group_id FROM ast_group_member WHERE organism_id = ?)))"""
     params = [agent_id, organism_id, organism_id]
     if method:

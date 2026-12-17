@@ -57,12 +57,12 @@ with tab_run:
         observed = st.text_input("What was observed")
         rule = None
         if outcome == "fail":
-            rules = db.rows(ref, """SELECT * FROM qc_rule WHERE scope_type = 'all'
-                                     OR (scope_type = 'target_type' AND scope_value = ?)
-                                     ORDER BY qc_rule_id""", (kind,))
+            qc_rules = db.rows(ref, """SELECT * FROM qc_rule WHERE scope_type = 'all'
+                                        OR (scope_type = 'target_type' AND scope_value = ?)
+                                        ORDER BY qc_rule_id""", (kind,))
             pick = st.selectbox("Which failure is this?",
-                                [r["qc_rule_id"] + " · " + r["condition_en"] for r in rules])
-            rule = next(r for r in rules if pick.startswith(r["qc_rule_id"]))
+                                [r["qc_rule_id"] + " · " + r["condition_en"] for r in qc_rules])
+            rule = next(r for r in qc_rules if pick.startswith(r["qc_rule_id"]))
             st.error(f"{rule['action_en']}  \n\nHolds: {rule['hold_scope'].replace('_', ' ')}"
                      f"  \nRepeat: {rule['repeat_en']}")
             if rule["escalate_en"]:
