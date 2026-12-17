@@ -1,17 +1,22 @@
-"""Susceptibility: which agents this organism's panel offers, what the measured
-value means against the breakpoint table, and - kept separate on purpose - what
-the patient's own dimensions say about the agent.
+"""Susceptibility: the panel, the measured value read against the breakpoint, and
+every rule that bears on the agent applied rather than displayed.
 
-The two halves of this page never mix. The left half is a laboratory statement
-about an organism; the right half is a therapeutic note about a patient. The
-database enforces the same separation: the panel tables carry no patient column
-and the therapeutic table carries no organism column."""
+Three things changed here after the review. The organism's role at the site and
+any rule that forbids a susceptibility report now stop the work instead of
+sitting in an expander. Intrinsic resistance decides whether a value may be
+entered at all. And the panel's report mode decides what reaches the report, so
+cascade, selective and on-request agents are held until someone releases them by
+name.
+
+None of it is a dead end. Every rule can be passed by the microbiologist saying
+so in writing, with their name on it: the rule is shown in full, and carrying on
+is a signature, not a click."""
 
 from __future__ import annotations
 
 import streamlit as st
 
-from ui import cases, db, engine, state, theme
+from ui import cases, db, engine, rules, state, theme
 
 theme.page("AST", "💊")
 ref = state.reference_connection()
@@ -36,6 +41,36 @@ iso = named[0] if len(named) == 1 else next(
 organism = engine.organism(ref, iso["organism_id"])
 st.markdown(f"### {organism['name_en']}  ·  {spec['name_en']}")
 
+
+def acknowledge(scope: str, decision, key: str) -> bool:
+    """Show a rule in full and let the microbiologist carry on by signing for it."""
+    if rules.lifted(work, case["case_id"], decision.rule_ref):
+        signed = rules.overrides(work, case["case_id"])[decision.rule_ref]
+        st.caption(f"Carried on by {signed['authorised_by']}: {signed['reason_en']}")
+        return True
+    st.error(f"**{decision.reason}**\n\nRule {decision.rule_ref}")
+    agree = st.checkbox("I have read this rule and I am continuing anyway, on my own "
+                        "responsibility", key=f"ack-{key}")
+    why = st.text_input("Why", key=f"why-{key}",
+                        placeholder="your reason, recorded against " + decision.rule_ref)
+    if st.button("Continue and sign for it", key=f"btn-{key}",
+                 disabled=not (agree and why.strip() and state.actor())):
+        rules.override(work, case["case_id"], scope, decision.rule_ref, why, state.actor())
+        st.rerun()
+    if not state.actor():
+        st.caption("Put your name in the sidebar first: the signature is the record.")
+    return False
+
+
+# ---- may this isolate be tested at all ------------------------------------
+isolate_decision = rules.ast_for_isolate(ref, organism["organism_id"], spec["specimen_group"])
+if isolate_decision.blocked:
+    st.markdown("#### This organism, from this site")
+    if not acknowledge("ast_for_isolate", isolate_decision, "isolate"):
+        st.stop()
+elif isolate_decision.state == rules.CONDITIONAL:
+    st.warning(f"{isolate_decision.reason}  \n*{isolate_decision.rule_ref}*")
+
 if iso["id_status"] == "needs_confirmation":
     st.warning("This identification is not confirmed. Susceptibility may be set up, but "
                "neither the organism nor its results are reported until it is.")
@@ -51,41 +86,81 @@ mcol1, mcol2 = st.columns([2, 3])
 method_row = mcol1.selectbox("Method", methods,
                              format_func=lambda m: f"{m['method']} ({m['medium_en']})")
 method = method_row["method"] if method_row else "disk_diffusion"
-if method_row and method_row["available_in_house"] != 1:
-    mcol2.warning(f"Availability of {method_row['method']} in this laboratory is recorded as "
-                  f"'{method_row['available_in_house']}'. Confirm before reporting from it.")
+lot = mcol1.text_input("Disc or panel lot number",
+                       placeholder="the control that covers these results is matched to it")
 if method_row:
     mcol2.caption(f"{method_row['inoculum_en']} · {method_row['atmosphere']} · "
                   f"{method_row['incubation_h']} h at {method_row['temperature_c']} °C · "
                   f"QC: {method_row['qc_strain_en']}")
+    if method_row["available_in_house"] != "yes":
+        mcol2.warning(f"The laboratory has not recorded that it can run "
+                      f"{method_row['method']} (availability: "
+                      f"{method_row['available_in_house']}). Scientific possibility is not "
+                      f"laboratory capability.")
+    cover = rules.qc_cover(ref, work, "ast_method", method_row["method_id"], lot)
+    if cover.state == rules.BLOCK:
+        mcol2.error(f"QC: {cover.reason}")
 
-intrinsic = {r["agent_id"]: r for r in engine.intrinsic_for(ref, organism["organism_id"])}
 factors = cases.factors(work, case["case_id"])
+if factors:
+    names = db.rows(ref, "SELECT name_en FROM patient_factor WHERE factor_id IN (%s)"
+                    % ",".join("?" * len(factors)), factors)
+    st.info("Patient factors on this case: " + ", ".join(n["name_en"] for n in names) +
+            ". Agents these factors bear on are marked on the panel below. The mark is a "
+            "note about the patient; it never changes the laboratory's answer about the "
+            "organism.")
+
 saved = {r["agent_id"]: r for r in cases.ast_results(work, iso["isolate_id"])}
+released = rules.released_agents(work, iso["isolate_id"])
 
 st.markdown("#### Panel")
-st.caption("Tier and report mode come from the panel table. A cascade agent is only released "
-           "when its trigger is met; a suppressed agent is tested and not reported.")
-
 for agent in panel:
     aid = agent["agent_id"]
+    policy = rules.agent_policy(ref, organism["organism_id"], aid, agent)
+    report = rules.report_policy(ref, agent)
+    flags = rules.patient_flags(ref, aid, spec["specimen_group"], factors)
+    worst = rules.worst_flag(flags)
     bps = engine.breakpoints_for(ref, organism["organism_id"], aid, method,
                                  spec["specimen_group"])
-    ir = intrinsic.get(aid)
+
+    signed_off = rules.lifted(work, case["case_id"], policy.rule_ref)
     with st.container():
         c1, c2, c3, c4 = st.columns([3, 2, 2, 3])
-        c1.markdown(f"**{agent['agent_name_en']}**  \n"
-                    f"<span style='color:#55606E'>{agent['tier']} · {agent['report_mode']}</span>",
-                    unsafe_allow_html=True)
+        title = f"**{agent['agent_name_en']}**"
+        if worst:
+            title = f"{worst['icon']} {title}"
+        c1.markdown(f"{title}  \n<span style='color:#55606E'>{agent['tier']} · "
+                    f"{agent['report_mode']}</span>", unsafe_allow_html=True)
+
+        if policy.blocked and not signed_off:
+            c2.caption("not offered")
+            c3.markdown(theme.category_badge("do not test"), unsafe_allow_html=True)
+            with c4.expander("why, and how to continue anyway"):
+                st.error(f"{policy.reason}\n\nRule {policy.rule_ref}")
+                agree = st.checkbox("Test it anyway, on my responsibility", key=f"a-{aid}")
+                why = st.text_input("Why", key=f"w-{aid}")
+                if st.button("Sign and open this agent", key=f"b-{aid}",
+                             disabled=not (agree and why.strip() and state.actor())):
+                    rules.override(work, case["case_id"], f"agent:{aid}", policy.rule_ref,
+                                   why, state.actor())
+                    st.rerun()
+            continue
+
+        if policy.auto == "R":
+            c2.caption("not measured")
+            c3.markdown(theme.category_badge("R"), unsafe_allow_html=True)
+            c4.caption(policy.reason)
+            cases.save_ast(work, case["case_id"], iso["isolate_id"], agent["panel_id"], aid,
+                           method, "", "R", "", state.actor(),
+                           0 if report.state == rules.BLOCK else 1,
+                           policy.reason, lot)
+            continue
+
         value = c2.text_input("Value", key=f"v-{aid}",
                               value=saved.get(aid, {}).get("raw_value", ""),
                               placeholder="mm" if method == "disk_diffusion" else "mg/L",
                               label_visibility="collapsed")
-        if ir and ir["action"] == "report_resistant":
-            result = {"category": "R", "why": f"intrinsic resistance ({ir['ir_id']}): "
-                                              f"{ir['mechanism_en']}"}
-            bp_id = ""
-        elif not bps:
+        if not bps:
             result = {"category": "undetermined",
                       "why": f"no breakpoint for this agent with {method}"}
             bp_id = ""
@@ -100,42 +175,62 @@ for agent in panel:
         c4.caption(result["why"])
 
         notes = []
-        if agent["report_mode"] == "cascade" and agent["cascade_trigger_en"]:
-            notes.append(f"Released only when: {agent['cascade_trigger_en']}")
-        if agent["report_mode"] == "suppress":
-            notes.append("Tested but not reported on this panel.")
+        if signed_off:
+            notes.append(f"Tested against {policy.rule_ref} by explicit acknowledgement.")
+        for f in flags:
+            notes.append(f"{f['icon']} {f['factor_name_en']}: {f['verdict'].replace('_', ' ')} "
+                         f"— {f['rationale_en']}")
+        if report.state != rules.ALLOW:
+            notes.append(report.reason)
         if agent["report_comment_en"]:
             notes.append(agent["report_comment_en"])
-        if ir:
-            notes.append(f"Intrinsic: {ir['mechanism_en']}")
-        for t in engine.therapeutic(ref, aid, spec["specimen_group"], factors):
-            notes.append(f"Patient factor · {t['factor_name_en']}: {t['verdict']} - "
-                         f"{t['rationale_en']}")
-        if notes:
-            with c4.expander("notes"):
-                for n in notes:
-                    st.caption(n)
+
+        on_report = report.state == rules.ALLOW or aid in released
+        with c4.expander(("on the report" if on_report else "held back") +
+                         (f" · {len(notes)} notes" if notes else "")):
+            for n in notes:
+                st.caption(n)
+            if report.state == rules.CONDITIONAL and aid not in released:
+                st.caption("This agent does not reach the report until it is released, with "
+                           "a reason.")
+                why = st.text_input("Reason for releasing it", key=f"rel-{aid}")
+                if st.button("Release it to the report", key=f"relb-{aid}",
+                             disabled=not (why.strip() and state.actor())):
+                    rules.release_agent(work, case["case_id"], iso["isolate_id"], aid, why,
+                                        state.actor())
+                    st.rerun()
+            elif aid in released:
+                st.caption(f"Released by {released[aid]['released_by']}: "
+                           f"{released[aid]['reason_en']}")
+            elif report.state == rules.BLOCK:
+                st.caption("Recorded for the laboratory and never printed.")
 
         if value.strip() and result["category"]:
             cases.save_ast(work, case["case_id"], iso["isolate_id"], agent["panel_id"], aid,
                            method, value, result["category"], bp_id, state.actor(),
-                           0 if agent["report_mode"] == "suppress" else 1,
-                           "; ".join(notes))
+                           1 if on_report else 0, "; ".join(notes), lot)
 
 st.divider()
-st.markdown("#### Reporting rules that apply")
+st.markdown("#### Reporting rules in force on this isolate")
 for r in engine.reporting_rules(ref, organism["organism_id"], group_id,
                                 spec["specimen_group"]):
+    applied = {"force_not_reported": "applied: nothing is reported for this isolate",
+               "suppress_agent": "applied: the agent is held off the report",
+               "force_resistant": "applied by the intrinsic resistance table",
+               "require_confirmation": "the confirmation is asked for before release",
+               "notify_clinician": "handled on the release page as a telephone call",
+               "release_agent": "allows a held agent to be released",
+               "add_comment": "printed with the result",
+               "refer_out": "the isolate is referred"}.get(r["action"], "")
     st.markdown(f'<div class="om-card"><b>{r["ast_rule_id"]}</b> · {r["condition_en"]}<br>'
-                f'<span style="color:#55606E">{r["action"]} {r["action_target"]} - '
-                f'{r["rationale_en"]}</span></div>', unsafe_allow_html=True)
+                f'<span style="color:#55606E">{r["action"]} {r["action_target"]} — '
+                f'{applied}</span></div>', unsafe_allow_html=True)
 
 st.markdown("#### Phenotypes to look for")
-phen = db.rows(ref, "SELECT * FROM resistance_phenotype WHERE group_id = ?", (group_id,))
-for p in phen:
+for p in db.rows(ref, "SELECT * FROM resistance_phenotype WHERE group_id = ?", (group_id,)):
     st.caption(f"**{p['name_en']}** · screen: {p['screening_test_en']} · "
                f"confirm: {p['confirmation_test_en']} · {p['reporting_consequence_en']}")
 
-if st.button("Susceptibility finished, go to the report", type="primary"):
+if st.button("Susceptibility finished, go to the release gate", type="primary"):
     cases.set_status(work, case["case_id"], "ast", state.actor())
-    st.page_link("pages/5_Report.py", label="Open the report", icon="📄")
+    st.page_link("pages/7_Release.py", label="Open the release gate", icon="🚦")

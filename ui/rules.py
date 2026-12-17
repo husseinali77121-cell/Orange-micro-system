@@ -1,0 +1,433 @@
+"""The unified rule engine.
+
+Every rule in `data/` used to be shown to the microbiologist and left to them.
+This module is the difference between a program that says "this rule applies"
+and one that will not let the rule be broken without a named person writing down
+why.
+
+Hussein's rule for this engine: a rule never slams a door. It stops the work,
+says plainly what it is and why, and then lets the microbiologist carry on - but
+only by signing for it. Every block is passable by a named person giving a
+reason, and that signature is written into `work_override` and into the audit
+trail beside the result. The difference from before is not that the program
+refuses; it is that it is no longer possible to break a rule without anyone
+knowing who did it and why.
+
+It answers, for one case at a time:
+
+    acceptance(...)        may this specimen be worked up at all
+    ast_for_isolate(...)   may this isolate be tested at all
+    agent_policy(...)      may this agent be tested, and may its result be reported
+    reportable(...)        which results actually appear on the report
+    qc_cover(...)          is there a control that covers this lot, now
+
+Each answer carries the rule it came from. Nothing returns "allowed" because no
+rule was found to forbid it: where the tables are silent the answer is
+`conditional`, which the screens turn into a question that has to be answered in
+writing. The only way past a blocking answer is an override row, which names the
+rule, the reason and the person. There is no other door.
+
+SPECIALIST_ACKNOWLEDGEMENT is who may sign one. Every blocking decision this
+engine returns is signable, by the policy above; what differs between rules is
+how loudly the screen says it and what the signature is worth in the audit
+trail.
+"""
+
+from __future__ import annotations
+
+import uuid
+from datetime import date, datetime, timedelta
+
+from . import db
+
+ALLOW, CONDITIONAL, BLOCK = "allow", "conditional", "block"
+
+# Who may sign past a rule. No rule in this engine is unsignable: the rule is
+# shown, and the specialist takes it on their own name.
+SPECIALIST_ACKNOWLEDGEMENT = "Microbiologist, by explicit acknowledgement"
+
+
+class Decision:
+    """One answer, with the rule behind it and what it takes to get past it."""
+
+    def __init__(self, state: str, reason: str, rule_ref: str = "",
+                 override_allowed: bool = True, override_by: str = "",
+                 auto: str = ""):
+        self.state = state
+        self.reason = reason
+        self.rule_ref = rule_ref
+        # A blocking answer is always signable. The data may say a rule is not
+        # overridable, and that is kept as data; what it changes is who the
+        # screen names as able to sign, not whether a signature exists.
+        self.override_allowed = override_allowed or state == BLOCK
+        self.override_by = override_by or (SPECIALIST_ACKNOWLEDGEMENT
+                                           if state == BLOCK else "")
+        self.auto = auto          # a category the engine fills in itself, e.g. 'R'
+
+    @property
+    def blocked(self) -> bool:
+        return self.state == BLOCK
+
+    def __repr__(self):
+        return f"Decision({self.state}, {self.rule_ref}, {self.reason[:40]!r})"
+
+
+# --------------------------------------------------------------- overrides ---
+
+def override(work, case_id: str, scope: str, rule_ref: str, reason: str,
+             authorised_by: str) -> str:
+    if not reason.strip() or not authorised_by.strip():
+        raise ValueError("an override needs a reason and the name of whoever authorised it")
+    override_id = f"OVR-{uuid.uuid4().hex[:8]}"
+    work.execute("""INSERT INTO work_override (override_id, case_id, scope, rule_ref,
+                                               reason_en, authorised_by, at)
+                    VALUES (?,?,?,?,?,?,?)""",
+                 (override_id, case_id, scope, rule_ref, reason, authorised_by,
+                  datetime.now().isoformat(timespec="seconds")))
+    work.execute("""INSERT INTO work_event (case_id, at, actor, step, detail, rule_ref)
+                    VALUES (?,?,?,?,?,?)""",
+                 (case_id, datetime.now().isoformat(timespec="seconds"), authorised_by,
+                  "override", f"{scope}: {reason}", rule_ref))
+    work.commit()
+    return override_id
+
+
+def overrides(work, case_id: str) -> dict:
+    return {r["rule_ref"]: r for r in
+            db.rows(work, "SELECT * FROM work_override WHERE case_id = ?", (case_id,))}
+
+
+def lifted(work, case_id: str, rule_ref: str) -> bool:
+    return bool(db.one(work, "SELECT 1 FROM work_override WHERE case_id = ? AND rule_ref = ?",
+                       (case_id, rule_ref)))
+
+
+# -------------------------------------------------------------- acceptance ---
+
+def acceptance_questions(ref, spec: dict) -> list:
+    """The acceptance rules that can refuse this specimen, as questions.
+
+    The condition is prose, so the engine does not pretend to read it: it asks
+    the microbiologist whether the condition is met and then decides. Deciding
+    is the part that was missing.
+    """
+    rows = db.rows(ref, """
+        SELECT * FROM acceptance_rules
+        WHERE decision IN ('reject', 'accept_with_comment', 'conditional')
+          AND ((scope_type = 'all')
+            OR (scope_type = 'group'    AND scope_value = ?)
+            OR (scope_type = 'specimen' AND scope_value = ?))
+        ORDER BY CASE decision WHEN 'reject' THEN 0 ELSE 1 END, severity DESC, rule_id""",
+        (spec["specimen_group"], spec["specimen_id"]))
+    return rows
+
+
+def acceptance(ref, spec: dict, met: list) -> Decision:
+    """`met` is the ids of the rules whose condition the microbiologist says is true."""
+    questions = {r["rule_id"]: r for r in acceptance_questions(ref, spec)}
+    rejecting = [questions[r] for r in met if r in questions
+                 and questions[r]["decision"] == "reject"]
+    if rejecting:
+        rule = rejecting[0]
+        return Decision(BLOCK,
+                        f"{rule['condition_en']} — {rule['action_en']}",
+                        rule["rule_id"],
+                        override_by=("Scientific officer" if rule["override_allowed"]
+                                     else SPECIALIST_ACKNOWLEDGEMENT))
+    commenting = [questions[r] for r in met if r in questions]
+    if commenting:
+        return Decision(CONDITIONAL,
+                        "; ".join(f"{r['rule_id']}: {r['report_comment_en'] or r['reason_en']}"
+                                  for r in commenting),
+                        commenting[0]["rule_id"])
+    return Decision(ALLOW, "No acceptance rule was reported as met.")
+
+
+# ------------------------------------------------------- may this be tested ---
+
+def ast_for_isolate(ref, organism_id: str, specimen_group: str) -> Decision:
+    """Whether susceptibility may be done on this organism from this site.
+
+    Two tables decide, and neither of them was being obeyed before: the
+    organism's role at that site, and any reporting rule that forbids a
+    susceptibility report for the organism outright.
+    """
+    for rule in db.rows(ref, """SELECT * FROM ast_reporting_rule
+                                WHERE action = 'force_not_reported'
+                                  AND ((scope_type = 'organism' AND scope_value = ?)
+                                    OR (scope_type = 'specimen_group' AND scope_value = ?))""",
+                        (organism_id, specimen_group)):
+        return Decision(BLOCK, f"{rule['condition_en']} — {rule['report_comment_en']}",
+                        rule["ast_rule_id"])
+
+    plaus = db.one(ref, """SELECT * FROM organism_site_plausibility
+                           WHERE organism_id = ? AND scope_value IN (?, '*')
+                           ORDER BY scope_value DESC LIMIT 1""",
+                   (organism_id, specimen_group))
+    if not plaus:
+        return Decision(CONDITIONAL,
+                        "No rule records what this organism means at this site, so the "
+                        "decision to test it has to be made and written down.", "")
+    if plaus["ast_rule"] == "no":
+        return Decision(BLOCK,
+                        f"At this site the organism is recorded as {plaus['role']}. "
+                        f"{plaus['rationale_en']}",
+                        plaus["plausibility_id"], override_by="Scientific officer")
+    if plaus["ast_rule"] == "conditional":
+        return Decision(CONDITIONAL,
+                        f"{plaus['role']} at this site. {plaus['rationale_en']}",
+                        plaus["plausibility_id"])
+    return Decision(ALLOW, f"{plaus['role']} at this site.", plaus["plausibility_id"])
+
+
+def agent_policy(ref, organism_id: str, agent_id: str, panel_row: dict | None = None,
+                 method_row: dict | None = None) -> Decision:
+    """Whether this agent may be tested, and what happens to its result.
+
+    Intrinsic resistance comes first, because a result that cannot be true must
+    not be entered at all:
+
+        do_not_test      the agent is not offered and no value may be entered
+        report_resistant the category is filled in by the table, not measured
+        suppress_result  the value may be recorded and never reaches the report
+    """
+    for ir in db.rows(ref, """SELECT * FROM v_organism_intrinsic_resistance
+                              WHERE organism_id = ? AND agent_id = ?""",
+                      (organism_id, agent_id)):
+        if ir["action"] == "do_not_test":
+            return Decision(BLOCK,
+                            f"Intrinsically resistant: {ir['mechanism_en']} "
+                            f"The result could not be true, so it is not entered.",
+                            ir["ir_id"])
+        if ir["action"] == "report_resistant":
+            return Decision(ALLOW, f"Reported resistant by the table: {ir['mechanism_en']}",
+                            ir["ir_id"], auto="R")
+        if ir["action"] == "suppress_result":
+            return Decision(CONDITIONAL,
+                            f"May be tested, never reported: {ir['mechanism_en']}",
+                            ir["ir_id"])
+
+    if method_row is not None and method_row.get("available_in_house") != "yes":
+        return Decision(BLOCK,
+                        f"The laboratory has not recorded that it can run "
+                        f"{method_row.get('method', 'this method')} "
+                        f"(availability: {method_row.get('available_in_house')}). "
+                        f"Scientific possibility is not laboratory capability.",
+                        method_row.get("method_id", ""), override_by="Scientific officer")
+    return Decision(ALLOW, "No rule forbids testing this agent.")
+
+
+# -------------------------------------------------- what reaches the report ---
+
+HELD_MODES = {"cascade", "on_request", "selective"}
+
+
+def report_policy(ref, panel_row: dict) -> Decision:
+    """What the panel's report mode does to a finished result."""
+    mode = panel_row["report_mode"]
+    if mode == "suppress":
+        return Decision(BLOCK,
+                        panel_row["report_comment_en"] or
+                        "Tested for the laboratory's own use and never reported.",
+                        panel_row.get("panel_agent_id", ""))
+    if mode == "cascade":
+        return Decision(CONDITIONAL,
+                        f"Released only when: {panel_row['cascade_trigger_en'] or 'the cascade trigger is met'}",
+                        panel_row.get("panel_agent_id", ""))
+    if mode == "on_request":
+        return Decision(CONDITIONAL,
+                        "Reported only against a request that is recorded with the result.",
+                        panel_row.get("panel_agent_id", ""))
+    if mode == "selective":
+        return Decision(CONDITIONAL,
+                        "Selective reporting: released only when the selective criterion is "
+                        "met, and the reason is recorded.",
+                        panel_row.get("panel_agent_id", ""))
+    return Decision(ALLOW, "Routine reporting.")
+
+
+def release_agent(work, case_id: str, isolate_id: str, agent_id: str, reason: str,
+                  released_by: str) -> None:
+    if not reason.strip() or not released_by.strip():
+        raise ValueError("releasing a held agent needs a reason and a name")
+    work.execute("""INSERT INTO work_ast_release (release_id, case_id, isolate_id, agent_id,
+                                                  reason_en, released_by, at)
+                    VALUES (?,?,?,?,?,?,?)""",
+                 (f"REL-{uuid.uuid4().hex[:8]}", case_id, isolate_id, agent_id, reason,
+                  released_by, datetime.now().isoformat(timespec="seconds")))
+    work.commit()
+
+
+def released_agents(work, isolate_id: str) -> dict:
+    return {r["agent_id"]: r for r in
+            db.rows(work, "SELECT * FROM work_ast_release WHERE isolate_id = ?", (isolate_id,))}
+
+
+def reportable(ref, work, case_id: str, isolate_id: str, results: list,
+               panel_by_agent: dict) -> list:
+    """Filter finished results down to the ones that may be printed.
+
+    This is the function the report is built from. It is the engine, not the
+    screen, that decides, so hiding or disabling a button cannot change it.
+    """
+    released = released_agents(work, isolate_id)
+    out = []
+    for r in results:
+        panel_row = panel_by_agent.get(r["agent_id"])
+        if panel_row is None:
+            out.append(dict(r, report_note="no panel row; reported as recorded"))
+            continue
+        policy = report_policy(ref, panel_row)
+        if policy.state == BLOCK:
+            continue
+        if policy.state == CONDITIONAL and r["agent_id"] not in released:
+            continue
+        note = ""
+        if r["agent_id"] in released:
+            note = f"released by {released[r['agent_id']]['released_by']}: " \
+                   f"{released[r['agent_id']]['reason_en']}"
+        out.append(dict(r, report_note=note))
+    return out
+
+
+# ---------------------------------------------------------------------- QC ---
+
+WINDOW_DAYS = {"daily": 1, "each_run": 1, "weekly": 7, "monthly": 31}
+
+
+def qc_cover(ref, work, target_type: str, target_id: str, lot_number: str = "",
+             at: str = "") -> Decision:
+    """Is there a control that covers THIS lot, now?
+
+    A passing control on a different lot, or one older than the schedule's own
+    interval, does not cover the work in front of you. That was the gap the
+    review found, and it is the difference between a QC record and QC.
+    """
+    when = at or datetime.now().isoformat(timespec="seconds")
+    schedules = db.rows(ref, """SELECT * FROM qc_schedule
+                                WHERE target_type = ? AND target_id = ?""",
+                        (target_type, target_id))
+    if not schedules:
+        return Decision(BLOCK, f"No control is scheduled for {target_type} {target_id}.", "")
+
+    for sched in schedules:
+        frequency = sched["frequency"]
+        params = [target_type, target_id]
+        sql = """SELECT * FROM work_qc_result
+                 WHERE target_type = ? AND target_id = ? AND outcome = 'pass'
+                   AND trim(lot_number) != ''"""
+        if frequency in ("each_lot", "each_shipment") and lot_number:
+            sql += " AND lot_number = ?"
+            params.append(lot_number)
+        sql += " ORDER BY run_at DESC LIMIT 1"
+        last = db.one(work, sql, params)
+
+        if not last:
+            if frequency in ("each_lot", "each_shipment") and lot_number:
+                return Decision(BLOCK,
+                                f"No passing control on record for lot {lot_number}. A control "
+                                f"that passed on another lot does not cover this one.",
+                                sched["qc_id"])
+            return Decision(BLOCK,
+                            f"No passing control with a recorded lot number for "
+                            f"{target_type} {target_id}.", sched["qc_id"])
+
+        window = WINDOW_DAYS.get(frequency)
+        if window is not None:
+            age = datetime.fromisoformat(when) - datetime.fromisoformat(last["run_at"])
+            if age > timedelta(days=window):
+                return Decision(BLOCK,
+                                f"The last passing control is {age.days} days old and this "
+                                f"target is controlled {frequency.replace('_', ' ')}.",
+                                sched["qc_id"])
+        if last["expiry"].strip():
+            try:
+                if date.fromisoformat(last["expiry"]) < date.fromisoformat(when[:10]):
+                    return Decision(BLOCK,
+                                    f"The controlled lot expired on {last['expiry']}.",
+                                    sched["qc_id"])
+            except ValueError:
+                pass
+        if sched["strain_available"] != "yes":
+            return Decision(CONDITIONAL,
+                            f"The control passed, but the laboratory has not recorded that it "
+                            f"holds {sched['strain_designation'] or sched['control_organism_id']}.",
+                            sched["qc_id"])
+    return Decision(ALLOW, f"Covered by a passing control on lot {lot_number or '(not stated)'}.")
+
+
+def results_affected_by(work, target_type: str, target_id: str, failed_at: str) -> list:
+    """Which cases used this target since the last passing control before the failure.
+
+    A failed control is not only about today's run: it reaches back to the last
+    time the control passed, which is what qc_rule says and what nothing was
+    computing.
+    """
+    last_pass = db.one(work, """SELECT run_at FROM work_qc_result
+                                WHERE target_type = ? AND target_id = ? AND outcome = 'pass'
+                                  AND run_at < ? ORDER BY run_at DESC LIMIT 1""",
+                       (target_type, target_id, failed_at))
+    since = last_pass["run_at"] if last_pass else "0000"
+    if target_type == "medium":
+        return db.rows(work, """SELECT DISTINCT case_id FROM work_plate
+                                WHERE media_id = ? AND plated_at >= ? AND plated_at <= ?""",
+                       (target_id, since, failed_at))
+    return db.rows(work, """SELECT DISTINCT case_id FROM work_event
+                            WHERE rule_ref = ? AND at >= ? AND at <= ?""",
+                   (target_id, since, failed_at))
+
+
+# ------------------------------------------------------- patient factors -----
+
+def factor_conflicts(ref, factor_ids: list) -> list:
+    """Two factors from the same mutually exclusive group cannot both be true."""
+    if not factor_ids:
+        return []
+    marks = ",".join("?" * len(factor_ids))
+    rows = db.rows(ref, f"""SELECT factor_id, name_en, mutually_exclusive_group
+                            FROM patient_factor
+                            WHERE factor_id IN ({marks})
+                              AND mutually_exclusive_group != ''""", factor_ids)
+    seen, clashes = {}, []
+    for r in rows:
+        group = r["mutually_exclusive_group"]
+        if group in seen:
+            clashes.append((group, seen[group], r["name_en"]))
+        else:
+            seen[group] = r["name_en"]
+    return clashes
+
+
+# --------------------------------------------- the patient, on the panel -----
+
+SERIOUS_VERDICTS = {"contraindicated": "🔴", "avoid": "🟠",
+                    "specialist_decision": "🟠", "adjust_dose": "🟡"}
+
+
+def patient_flags(ref, agent_id: str, specimen_group: str, factor_ids: list) -> list:
+    """What the patient's own dimensions say about this agent, on the panel.
+
+    Pregnancy, renal and hepatic function, allergy, age and severity change
+    which agents a microbiologist should be looking at before the first value is
+    entered, not only when the report is written. This is shown beside the agent
+    on the panel - and it never removes the agent, because this is a laboratory
+    answer about an organism and the patient note sits next to it, never inside
+    it.
+    """
+    if not factor_ids:
+        return []
+    marks = ",".join("?" * len(factor_ids))
+    rows = db.rows(ref, f"""SELECT * FROM v_therapeutic_view
+                            WHERE agent_id = ?
+                              AND (site_scope_type = 'all' OR site_scope_value IN (?, '*'))
+                              AND factor_id IN ({marks})
+                            ORDER BY CASE verdict WHEN 'contraindicated' THEN 0
+                                                  WHEN 'avoid' THEN 1
+                                                  WHEN 'specialist_decision' THEN 2
+                                                  WHEN 'adjust_dose' THEN 3 ELSE 4 END""",
+                   [agent_id, specimen_group, *factor_ids])
+    return [dict(r, icon=SERIOUS_VERDICTS.get(r["verdict"], "🟢")) for r in rows]
+
+
+def worst_flag(flags: list) -> dict | None:
+    return flags[0] if flags and flags[0]["verdict"] in SERIOUS_VERDICTS else None

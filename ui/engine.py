@@ -188,6 +188,14 @@ def breakpoints_for(con, organism_id: str, agent_id: str, method: str = "",
         sql += " AND b.method = ?"
         params.append(method)
     rows = db.rows(con, sql, params)
+
+    # IDSA, then CLSI, then EUCAST: the order is data in reference_hierarchy and
+    # it decides which row is used when two sources both publish a breakpoint.
+    # It was stored and not obeyed until now.
+    order = {r["source_ref"]: r["precedence"] for r in db.rows(
+        con, "SELECT source_ref, precedence FROM reference_hierarchy")}
+    rows.sort(key=lambda r: order.get(r["source_ref"], 99))
+
     if specimen_group:
         site = [r for r in rows if r["site_scope_value"] in (specimen_group,)]
         if site:

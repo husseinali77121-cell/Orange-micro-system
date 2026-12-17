@@ -38,14 +38,16 @@ for v in verdicts:
         st.caption(f"Why: {v['rule']['rationale_en']}")
         if v["state"] == "block":
             st.error(v["rule"]["action_en"])
-            if v["override_allowed"]:
-                st.caption(f"May be lifted by: {v['override_by']}")
-                note = st.text_input("Reason for lifting it", key=f"o-{v['gate']}")
-                if st.button("Lift this gate and say why", key=f"ob-{v['gate']}",
-                             disabled=not note.strip() or not state.actor()):
-                    cases.record_release(work, case["case_id"], v["gate"], "overridden",
-                                         note, state.actor())
-                    st.rerun()
+            st.caption(f"This gate can be passed, by: {v['override_by']}. It is never passed "
+                       f"silently: your name and your reason are written beside the result.")
+            note = st.text_input("Reason for passing it", key=f"o-{v['gate']}")
+            if st.button("Pass this gate and sign for it", key=f"ob-{v['gate']}",
+                         disabled=not note.strip() or not state.actor()):
+                cases.record_release(work, case["case_id"], v["gate"], "passed by hand",
+                                     note, state.actor())
+                st.rerun()
+            if not state.actor():
+                st.caption("Put your name in the sidebar first.")
         elif v["state"] == "ask":
             note = st.text_input("Your answer, which goes in the audit trail",
                                  key=f"a-{v['gate']}")

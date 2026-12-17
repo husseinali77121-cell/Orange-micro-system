@@ -19,7 +19,7 @@ from __future__ import annotations
 
 from datetime import date
 
-from . import cases, db
+from . import cases, db, rules
 
 ORDER = ["specimen_accepted", "rules_approved", "source_in_date", "strain_inventory_known",
          "qc_passed", "identification_confirmed", "breakpoint_present",
@@ -112,8 +112,12 @@ def evaluate(ref, work, case: dict) -> list:
             return
         verdicts.append({"gate": gate, "state": state, "detail": detail,
                          "rule": rule, "severity": rule["severity"],
-                         "override_allowed": bool(rule["override_allowed"]),
-                         "override_by": rule["override_by_en"]})
+                         # Every gate can be passed by a named person saying so.
+                         # What the data decides is who the screen names, not
+                         # whether a signature is possible at all.
+                         "override_allowed": True,
+                         "override_by": rule["override_by_en"] or
+                                        rules.SPECIALIST_ACKNOWLEDGEMENT})
 
     # 1. the specimen itself
     if case["acceptance"] == "rejected":
@@ -125,42 +129,61 @@ def evaluate(ref, work, case: dict) -> list:
         add("specimen_accepted", "pass", "Accepted on receipt.")
 
     # 2. the rules behind the result
-    rules = _rules_used(ref, work, case)
-    unapproved = _unapproved(ref, rules)
-    if not rules:
+    used_rules = _rules_used(ref, work, case)
+    unapproved = _unapproved(ref, used_rules)
+    if not used_rules:
         add("rules_approved", "ask", "No rule was recorded against this case yet.")
     elif unapproved:
         add("rules_approved", "block",
-            f"{len(unapproved)} of {len(rules)} rules are unapproved: "
+            f"{len(unapproved)} of {len(used_rules)} rules are unapproved: "
             f"{', '.join(unapproved[:6])}{' ...' if len(unapproved) > 6 else ''}")
     else:
-        add("rules_approved", "pass", f"All {len(rules)} rules carry a signature.")
+        add("rules_approved", "pass", f"All {len(used_rules)} rules carry a signature.")
 
-    # 3. the guideline editions
-    expired = db.rows(ref, "SELECT source_ref, valid_until FROM guideline_source "
-                           "WHERE valid_until != '' AND valid_until < ?",
-                      (date.today().isoformat(),))
+    # 3. the guideline editions - only the ones this case was interpreted from.
+    # Checking every dated source would hold a CLSI-only report because an
+    # unrelated EUCAST edition expired.
+    used_sources = set()
+    for table, rid in used_rules:
+        key = {"culture_plan": "plan_id", "growth_interpretation_rule": "rule_id",
+               "identification_node": "node_id", "breakpoint": "breakpoint_id",
+               "ast_reporting_rule": "ast_rule_id", "intrinsic_resistance": "ir_id",
+               "identification_entry": "entry_id"}[table]
+        row = db.one(ref, f"SELECT source_ref FROM {table} WHERE {key} = ?", (rid,))
+        if row:
+            used_sources.add(row["source_ref"])
+    expired = [r for r in db.rows(
+        ref, "SELECT source_ref, valid_until FROM guideline_source "
+             "WHERE valid_until != '' AND valid_until < ?", (date.today().isoformat(),))
+        if r["source_ref"] in used_sources]
     if expired:
         add("source_in_date", "block",
             "Expired: " + ", ".join(f"{e['source_ref']} ({e['valid_until']})" for e in expired))
+    elif used_sources:
+        add("source_in_date", "pass",
+            f"Every dated source this result used is current: {', '.join(sorted(used_sources))}")
     else:
-        add("source_in_date", "pass", "Every dated source is still current.")
+        add("source_in_date", "pass", "No dated source has been used yet.")
 
     # 4. and 5. the controls
     targets = _targets_used(ref, work, case)
-    unknown_strain, missing_qc, failed_qc = [], [], []
+    lots = {(p["media_id"]): p["lot_number"] for p in cases.plates(work, case["case_id"])}
+    unknown_strain, not_covered, failed_qc = [], [], []
     for target_type, target_id in targets:
         sched = db.rows(ref, "SELECT * FROM qc_schedule WHERE target_type = ? AND target_id = ?",
                         (target_type, target_id))
         if any(s["strain_available"] != "yes" for s in sched) or not sched:
             unknown_strain.append(f"{target_type} {target_id}")
         last = latest_qc(work, target_type, target_id)
-        if not last or last["outcome"] == "not_run":
-            missing_qc.append(f"{target_type} {target_id}")
-        elif last["outcome"] == "fail":
+        if last and last["outcome"] == "fail":
             failed_qc.append(f"{target_type} {target_id}")
-        elif not last["lot_number"].strip():
-            missing_qc.append(f"{target_type} {target_id} (no lot number recorded)")
+            continue
+        # The lot the work was actually done on, not merely the last control run.
+        cover = rules.qc_cover(ref, work, target_type, target_id,
+                               lots.get(target_id, "") if target_type == "medium" else "")
+        if cover.state == rules.BLOCK:
+            not_covered.append(f"{target_type} {target_id}: {cover.reason}")
+    missing_qc = not_covered
 
     if not targets:
         add("strain_inventory_known", "ask", "Nothing on this case depends on a controlled target yet.")
@@ -176,12 +199,12 @@ def evaluate(ref, work, case: dict) -> list:
         if failed_qc:
             add("qc_passed", "block", f"The last control failed for: {', '.join(failed_qc)}")
         elif missing_qc:
-            add("qc_passed", "block",
-                f"No passing control on record for: {', '.join(missing_qc[:6])}"
-                f"{' ...' if len(missing_qc) > 6 else ''}")
+            add("qc_passed", "block", " | ".join(missing_qc[:4]) +
+                (" ..." if len(missing_qc) > 4 else ""))
         else:
-            add("qc_passed", "pass", f"All {len(targets)} targets have a passing control "
-                                     f"with its lot number.")
+            add("qc_passed", "pass",
+                f"All {len(targets)} targets are covered by a passing control on the lot "
+                f"that was used, within its interval.")
 
     # 6. the identification
     unconfirmed = [i for i in isolates if i["id_status"] == "needs_confirmation"]

@@ -6,7 +6,7 @@ import json
 
 import streamlit as st
 
-from ui import cases, db, engine, release, state, theme
+from ui import cases, db, engine, release, rules, state, theme
 
 theme.page("Report", "📄")
 ref = state.reference_connection()
@@ -62,14 +62,21 @@ for iso in cases.isolates(work, case["case_id"]):
         lines.append(f"Organism: {name}")
         if iso["id_comment"]:
             lines.append(f"  {iso['id_comment']}")
-        results = [r for r in cases.ast_results(work, iso["isolate_id"]) if r["reported"]]
+        panel_by_agent = {a["agent_id"]: a for a in
+                          engine.panel_for(ref, iso["organism_id"], spec["specimen_group"])}
+        # The engine decides what is printed, not the screen: suppressed agents
+        # never appear, and cascade, selective and on-request agents appear only
+        # once somebody released them by name.
+        results = rules.reportable(ref, work, case["case_id"], iso["isolate_id"],
+                                   cases.ast_results(work, iso["isolate_id"]), panel_by_agent)
         if results:
             lines.append("  Susceptibility:")
             for r in results:
                 agent = engine.db.one(ref, "SELECT name_en FROM antimicrobial_master "
                                            "WHERE agent_id = ?", (r["agent_id"],)) or {}
                 lines.append(f"    {agent.get('name_en', r['agent_id']):<32} "
-                             f"{r['raw_value']:>8}  {r['category']}")
+                             f"{r['raw_value']:>8}  {r['category']}"
+                             + (f"   [{r['report_note']}]" if r.get("report_note") else ""))
             lines.append(f"  Method: {results[0]['method']}; interpreted against the "
                          f"approved breakpoint table.")
         lines.append("")
@@ -94,14 +101,23 @@ if open_gates:
              f"The report cannot be issued until each one is passed or settled by name.")
     st.page_link("pages/7_Release.py", label="Open the release gate", icon="🚦")
 
-c1, c2, c3 = st.columns(3)
-if c1.button("Issue this report", type="primary", disabled=bool(open_gates)):
-    cases.save_report(work, case["case_id"], edited, state.actor())
-    cases.set_status(work, case["case_id"], "reported", state.actor())
-    st.success("Report issued.")
-    st.rerun()
+acknowledged = False
+if open_gates:
+    acknowledged = st.checkbox("I have read the open gates above and I am issuing the report "
+                               "anyway, on my own responsibility")
 
-c2.download_button("Download as text", edited, file_name=f"{case['accession']}.txt")
+c1, c2, c3 = st.columns(3)
+if c1.button("Issue this report", type="primary",
+             disabled=bool(open_gates) and not (acknowledged and state.actor())):
+    try:
+        cases.save_report(work, case["case_id"], edited, state.actor(), ref=ref,
+                          acknowledged=acknowledged)
+    except cases.ReleaseRefused as exc:
+        st.error(str(exc))
+    else:
+        cases.set_status(work, case["case_id"], "reported", state.actor())
+        st.success("Report issued.")
+        st.rerun()
 
 payload = {
     "accession": case["accession"],
@@ -112,10 +128,20 @@ payload = {
                  for i in cases.isolates(work, case["case_id"])],
     "events": cases.events(work, case["case_id"]),
 }
-c3.download_button("Export the case as JSON", json.dumps(payload, indent=2, ensure_ascii=False),
-                   file_name=f"{case['accession']}.json", mime="application/json",
-                   help="The handover format for an external system. Every entry carries the "
-                        "reference id it was decided from.")
+
+# The exports are the report. They carry the same gate, because a downloaded
+# file leaves the laboratory exactly as a printed one does.
+if open_gates and not acknowledged:
+    c2.caption("Download is held while a gate is open.")
+    c3.caption("Export is held while a gate is open.")
+else:
+    c2.download_button("Download as text", edited, file_name=f"{case['accession']}.txt")
+
+    c3.download_button("Export the case as JSON",
+                       json.dumps(payload, indent=2, ensure_ascii=False),
+                       file_name=f"{case['accession']}.json", mime="application/json",
+                       help="The handover format for an external system. Every entry carries "
+                            "the reference id it was decided from.")
 
 st.divider()
 st.markdown("#### Audit trail")

@@ -68,12 +68,17 @@ def set_status(con, case_id: str, status: str, actor: str = "") -> None:
 
 
 def add_plate(con, case_id: str, plan_id: str, media_id: str, protocol_id: str,
-              media_role: str, actor: str = "") -> str:
+              media_role: str, actor: str = "", lot_number: str = "",
+              lot_expiry: str = "") -> str:
+    """Set up a plate. The lot number is part of the record, because quality
+    control is per lot: without it nothing can say which control covered it."""
     plate_id = _id("PLT")
     con.execute("""INSERT INTO work_plate (plate_id, case_id, plan_id, media_id, protocol_id,
-                                           media_role, plated_at, plated_by)
-                   VALUES (?,?,?,?,?,?,?,?)""",
-                (plate_id, case_id, plan_id, media_id, protocol_id, media_role, now(), actor))
+                                           media_role, plated_at, plated_by, lot_number,
+                                           lot_expiry)
+                   VALUES (?,?,?,?,?,?,?,?,?,?)""",
+                (plate_id, case_id, plan_id, media_id, protocol_id, media_role, now(), actor,
+                 lot_number, lot_expiry))
     con.commit()
     log(con, case_id, "plated", f"{media_id} set up", plan_id, actor)
     return plate_id
@@ -143,15 +148,16 @@ def id_steps(con, isolate_id: str) -> list:
 
 def save_ast(con, case_id: str, isolate_id: str, panel_id: str, agent_id: str, method: str,
              raw_value: str, category: str, breakpoint_id: str, decided_by: str,
-             reported: int, comment: str) -> None:
+             reported: int, comment: str, lot_number: str = "") -> None:
     con.execute("DELETE FROM work_ast WHERE isolate_id = ? AND agent_id = ?",
                 (isolate_id, agent_id))
     con.execute("""INSERT INTO work_ast (ast_id, isolate_id, case_id, panel_id, agent_id,
                                          method, raw_value, category, breakpoint_id,
-                                         decided_by, reported, comment, recorded_at)
-                   VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+                                         decided_by, reported, comment, recorded_at,
+                                         lot_number)
+                   VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
                 (_id("AST"), isolate_id, case_id, panel_id, agent_id, method, raw_value,
-                 category, breakpoint_id, decided_by, reported, comment, now()))
+                 category, breakpoint_id, decided_by, reported, comment, now(), lot_number))
     con.commit()
 
 
@@ -160,7 +166,35 @@ def ast_results(con, isolate_id: str) -> list:
                    (isolate_id,))
 
 
-def save_report(con, case_id: str, body: str, actor: str = "") -> str:
+class ReleaseRefused(Exception):
+    """Raised when a report is saved while a release gate is still open."""
+
+
+def save_report(con, case_id: str, body: str, actor: str = "", ref=None,
+                acknowledged: bool = False) -> str:
+    """Issue a report.
+
+    The check lives here, in the service, not in the screen. Hiding a button
+    cannot get around it, and neither can another page, a script or an export.
+    A gate that is still open can be passed, but only by a named person saying
+    so: `acknowledged` has to be True and `actor` has to be a name, and the
+    acknowledgement is written into the audit trail with the gates it covered.
+    """
+    if ref is not None:
+        from . import release as _release
+        verdicts = _release.evaluate(ref, con, case(con, case_id))
+        settled = {e["rule_ref"] for e in events(con, case_id)
+                   if e["step"] in ("release_gate", "override")}
+        open_gates = [v["gate"] for v in verdicts
+                      if v["state"] != "pass" and v["gate"] not in settled]
+        if open_gates:
+            if not acknowledged or not actor.strip():
+                raise ReleaseRefused(
+                    "open release gates: " + ", ".join(open_gates) +
+                    ". They may be passed, but only by a named person acknowledging them.")
+            log(con, case_id, "release_gate",
+                "issued with open gates, acknowledged by " + actor + ": " +
+                ", ".join(open_gates), "acknowledged_open_gates", actor)
     report_id = _id("REP")
     con.execute("""INSERT INTO work_report (report_id, case_id, body, issued_at, issued_by)
                    VALUES (?,?,?,?,?)""", (report_id, case_id, body, now(), actor))

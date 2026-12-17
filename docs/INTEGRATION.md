@@ -54,5 +54,12 @@ decision; they all go through that one module, which is why the swap is small.
   CDSS login rather than beside it.
 * No LIS link. Accessions are generated locally (`C-YYYYMMDD-NNN`); on merge they
   should come from whichever system owns the patient record.
-* Phase 5 (QC and reporting engine, `docs/PHASE5_HANDOVER.md`) is not built. The
-  QC screens in the mock-ups read from it, and it does not exist yet.
+* Phase 5 (QC and reporting engine) is built: `qc_schedule`, `qc_rule`,
+  `report_template`, `release_rule` and `critical_result`, with the QC and
+  Release screens and the gate in `ui/release.py`. What it still waits on is the
+  control strain inventory, which is a laboratory fact and not code.
+* The rule engine (`ui/rules.py`) is the single place that decides whether a
+  specimen may be worked up, an agent tested and a result printed. An external
+  system that drives the bench talks to it, not to the screens; and every rule it
+  enforces can be passed by a named person, so the override rows in
+  `work_override` and `work_ast_release` are part of the handover and not noise.

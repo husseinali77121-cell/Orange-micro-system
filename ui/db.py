@@ -43,8 +43,27 @@ def work() -> sqlite3.Connection:
     con.execute("PRAGMA foreign_keys = ON")
     with open(WORK_SCHEMA, encoding="utf-8") as fh:
         con.executescript(fh.read())
+    _migrate(con)
     con.commit()
     return con
+
+
+# Columns added after a bench database was already in use. CREATE TABLE IF NOT
+# EXISTS does not add them, and a bench database holds patient records, so it is
+# migrated rather than rebuilt.
+ADDED_COLUMNS = {
+    "work_plate": [("lot_number", "TEXT NOT NULL DEFAULT ''"),
+                   ("lot_expiry", "TEXT NOT NULL DEFAULT ''")],
+    "work_ast": [("lot_number", "TEXT NOT NULL DEFAULT ''")],
+}
+
+
+def _migrate(con) -> None:
+    for table, columns in ADDED_COLUMNS.items():
+        have = {r[1] for r in con.execute(f"PRAGMA table_info({table})")}
+        for name, decl in columns:
+            if name not in have:
+                con.execute(f"ALTER TABLE {table} ADD COLUMN {name} {decl}")
 
 
 def rows(con, sql, params=()) -> list:

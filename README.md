@@ -19,7 +19,7 @@ collection methods, and the acceptance rules reception applies on receipt.
 
 | Table | Rows | What it holds |
 |---|---|---|
-| `guideline_source` | 9 | Which guideline family a row comes from. Edition numbers are deliberately empty and unverified. |
+| `guideline_source` | 24 | Which guideline family a row comes from. Only `CLSI-M100` and `EUCAST-BP` carry a verified edition; the rest are deliberately blank. |
 | `specimen_source_master` | 72 | Anatomical sources: body system, sterile or not, expected normal flora. |
 | `collection_methods` | 51 | How each specimen is taken, who takes it, the common errors and what each error does to the interpretation. |
 | `specimen_master` | 133 | Every specimen type, with container, transport medium, volume, transport time and temperature limits. |
@@ -266,8 +266,9 @@ and vouching for it stay two separate commands, so a re-import does not re-appro
 `CLSI-M100` carries `M100-Ed36` and `EUCAST-BP` carries `v 16.1`, both verified on
 2026-12-17 against the publishers' own listings and both marked
 `edition_verified = 1`. Verification covers the edition number, not possession of
-the document, and the `breakpoint` table is empty precisely because the table
-content is not in this system. Every other source still has an empty `edition`
+the document; the breakpoint values themselves came from the freely published
+CLSI Breakpoint Implementation Toolkit Part B, not from the book. Every other
+source still has an empty `edition`
 and `edition_verified = 0`, and a test asserts that no third source claims
 otherwise.
 
@@ -390,3 +391,38 @@ strains it holds (212 scheduled controls name one and none is confirmed), how
 often susceptibility control is run, the call list and the time limit for a
 critical result, the control strains for five AST methods, and the Egyptian
 notification route.
+
+## The rule engine
+
+`ui/rules.py` is the difference between a program that shows a rule and one that
+applies it. Before it, the acceptance rules, the organism's role at the site,
+intrinsic resistance and the panel's report modes were all displayed and left to
+the microbiologist. Now they decide, and the screens ask the engine rather than
+the other way round.
+
+What it enforces:
+
+| Rule | What used to happen | What happens now |
+|---|---|---|
+| acceptance rules | a free radio button: accepted / rejected | the conditions are ticked, the engine decides |
+| `force_not_reported` (e.g. E. coli O157) | the panel still offered 24 agents | susceptibility stops before the first value |
+| `organism_site_plausibility` with `ast_rule = no` | shown as a note | the susceptibility stops |
+| `do_not_test` intrinsic resistance | the agent stayed on the panel | no value can be entered |
+| `report_resistant` | a comment | the category is filled in by the table |
+| `cascade`, `selective`, `on_request` | all reported alike | held until released by name, with a reason |
+| `suppress` | not reported | not reported, and the engine, not the screen, decides it |
+| lot numbers | not recorded | recorded per plate and per AST run, and the QC gate matches them |
+| patient factors | checked at reporting time | marked on the panel itself, pregnancy included |
+| reference hierarchy | stored, not used | orders the breakpoints that come back |
+
+**No rule is a dead end.** This is Hussein's own rule for the engine: the
+program never simply refuses. It shows the rule in full, says what it means, and
+then lets the microbiologist carry on by signing for it - a tick, a reason and a
+name, written into `work_override` and into the audit trail beside the result.
+The same holds at the release gate and at the report itself. What is no longer
+possible is breaking a rule without anyone knowing who did it and why.
+
+The checks live in the service layer, not in the buttons: `cases.save_report`
+refuses a report with open gates whatever called it, and the text and JSON
+exports are held by the same gate, because a downloaded file leaves the
+laboratory exactly as a printed one does.

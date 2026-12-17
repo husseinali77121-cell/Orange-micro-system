@@ -50,6 +50,8 @@ CREATE TABLE IF NOT EXISTS work_plate (
     media_id    TEXT NOT NULL,
     protocol_id TEXT NOT NULL DEFAULT '',
     media_role  TEXT NOT NULL DEFAULT '',
+    lot_number  TEXT NOT NULL DEFAULT '',
+    lot_expiry  TEXT NOT NULL DEFAULT '',
     plated_at   TEXT NOT NULL DEFAULT '',
     plated_by   TEXT NOT NULL DEFAULT '',
     discarded   INTEGER NOT NULL DEFAULT 0
@@ -106,6 +108,7 @@ CREATE TABLE IF NOT EXISTS work_ast (
     agent_id      TEXT NOT NULL,
     method        TEXT NOT NULL DEFAULT '',
     raw_value     TEXT NOT NULL DEFAULT '',
+    lot_number    TEXT NOT NULL DEFAULT '',
     category      TEXT NOT NULL DEFAULT '',
     breakpoint_id TEXT NOT NULL DEFAULT '',
     decided_by    TEXT NOT NULL DEFAULT '',
@@ -175,3 +178,31 @@ CREATE TABLE IF NOT EXISTS work_critical_call (
 
 CREATE INDEX IF NOT EXISTS ix_qc_target ON work_qc_result(target_type, target_id, run_at);
 CREATE INDEX IF NOT EXISTS ix_call_case ON work_critical_call(case_id);
+
+-- A rule that was lifted, by whom and why. Nothing is ever bypassed silently:
+-- the engine refuses, and the only way past it is a row here.
+CREATE TABLE IF NOT EXISTS work_override (
+    override_id   TEXT PRIMARY KEY,
+    case_id       TEXT NOT NULL,
+    scope         TEXT NOT NULL,
+    rule_ref      TEXT NOT NULL,
+    reason_en     TEXT NOT NULL,
+    authorised_by TEXT NOT NULL,
+    at            TEXT NOT NULL
+);
+
+-- A result released against a report mode that holds it back (cascade, on
+-- request, selective). The release is the record; without it the agent does not
+-- appear on the report.
+CREATE TABLE IF NOT EXISTS work_ast_release (
+    release_id TEXT PRIMARY KEY,
+    case_id    TEXT NOT NULL,
+    isolate_id TEXT NOT NULL,
+    agent_id   TEXT NOT NULL,
+    reason_en  TEXT NOT NULL,
+    released_by TEXT NOT NULL,
+    at         TEXT NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS ix_override_case ON work_override(case_id);
+CREATE INDEX IF NOT EXISTS ix_astrel_isolate ON work_ast_release(isolate_id);

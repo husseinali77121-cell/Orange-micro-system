@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import streamlit as st
 
-from ui import cases, engine, state, theme
+from ui import cases, engine, rules, state, theme
 
 theme.page("New culture", "➕")
 ref = state.reference_connection()
@@ -50,23 +50,51 @@ picked = st.multiselect("Patient factors that change the work", list(factor_labe
                         help="These drive the culture plan and, separately, the therapeutic "
                              "view on the AST page. They never change which organism is reported.")
 factors = [factor_labels[p] for p in picked]
+conflicts = rules.factor_conflicts(ref, factors)
+for group, first, second in conflicts:
+    st.error(f"**{first}** and **{second}** are both ticked, and a patient cannot be both "
+             f"({group}). Untick one, or say below why both apply.")
+conflict_note = ""
+if conflicts:
+    conflict_note = st.text_input("Why both apply, for the record",
+                                  placeholder="your reason, which is saved with your name")
 
 st.markdown("##### 2 · Acceptance")
-rules = engine.acceptance_rules(ref, spec)
-rejecting = [r for r in rules if r["decision"] == "reject"]
+st.caption("Tick the conditions that are true of the specimen in front of you. The engine "
+           "decides what follows; you are not asked to decide and then justify it.")
+questions = rules.acceptance_questions(ref, spec)
+all_rules = engine.acceptance_rules(ref, spec)
 st.markdown('<div class="om-card">', unsafe_allow_html=True)
-st.caption(f"{len(rules)} acceptance rules apply to {spec['name_en']}. "
-           f"{len(rejecting)} of them can refuse the specimen.")
-with st.expander("Show the rules that apply", expanded=False):
+met = []
+for r in questions:
+    mark = "🔴" if r["decision"] == "reject" else "🟠"
+    if st.checkbox(f"{mark} {r['condition_en']}  ·  *{r['rule_id']}*", key=f"acc-{r['rule_id']}"):
+        met.append(r["rule_id"])
+with st.expander(f"All {len(all_rules)} acceptance rules for {spec['name_en']}"):
     st.dataframe([{"Rule": r["rule_id"], "Condition": r["condition_en"],
                    "Decision": r["decision"], "Action": r["action_en"],
-                   "Severity": r["severity"]} for r in rules],
+                   "Severity": r["severity"]} for r in all_rules],
                  use_container_width=True, hide_index=True)
-decision = st.radio("Decision on receipt",
-                    ["accepted", "accepted_with_comment", "rejected"], horizontal=True)
-note = st.text_input("Reason or comment on the report",
-                     placeholder="which rule, in your words" if decision != "accepted" else "")
 st.markdown("</div>", unsafe_allow_html=True)
+
+verdict = rules.acceptance(ref, spec, met)
+acknowledge, note = False, ""
+if verdict.blocked:
+    st.error(f"**The rules say this specimen is rejected.**\n\n{verdict.reason}\n\n"
+             f"Rule {verdict.rule_ref}")
+    acknowledge = st.checkbox("I have read this and I am processing the specimen anyway, "
+                              "on my own responsibility")
+    note = st.text_input("Why you are processing it", key="acc-why",
+                         placeholder="your reason, saved with your name against "
+                                     + verdict.rule_ref)
+    decision = "accepted_with_comment" if acknowledge else "rejected"
+elif verdict.state == rules.CONDITIONAL:
+    st.warning(f"Accepted with a comment on the report: {verdict.reason}")
+    decision = "accepted_with_comment"
+    note = st.text_input("The comment that will be printed", value=verdict.reason)
+else:
+    st.success("No acceptance rule is met. The specimen is accepted.")
+    decision = "accepted"
 
 st.markdown("##### 3 · What the plan says to set up")
 plans = engine.culture_plans(ref, spec, method_id, factors)
@@ -96,11 +124,20 @@ for plan in plans:
             if m["lab_available"] == 0:
                 st.caption("⚠️ This medium is not marked as available in the laboratory.")
             if tick:
+                st.text_input("Lot number of this medium",
+                              key=f"lot-{plan['plan_id']}-{m['media_id']}",
+                              placeholder="the control that covers this plate is matched "
+                                          "to this lot",
+                              label_visibility="collapsed")
                 chosen_media.append((plan["plan_id"], m))
 
 st.divider()
+blocked_unsigned = verdict.blocked and not (acknowledge and note.strip() and state.actor())
+if blocked_unsigned:
+    st.info("To process it anyway, tick the box, give your reason, and put your name in the "
+            "sidebar. Nothing is hidden from you; it is recorded.")
 if st.button("Receive the specimen and set up the plates", type="primary",
-             disabled=not patient_ref and not patient_name):
+             disabled=(not patient_ref and not patient_name) or blocked_unsigned):
     status = "rejected" if decision == "rejected" else ("plated" if chosen_media else "received")
     case_id = cases.create_case(work, {
         "accession": cases.next_accession(work),
@@ -110,9 +147,15 @@ if st.button("Receive the specimen and set up the plates", type="primary",
         "received_at": cases.now(), "status": status,
         "acceptance": decision, "acceptance_note": note,
     }, factors, state.actor())
+    if verdict.blocked and acknowledge:
+        rules.override(work, case_id, "acceptance", verdict.rule_ref, note, state.actor())
+    if conflicts and conflict_note.strip():
+        rules.override(work, case_id, "patient_factors", "mutually_exclusive",
+                       conflict_note, state.actor() or "unnamed")
     for plan_id, m in chosen_media:
+        lot = st.session_state.get(f"lot-{plan_id}-{m['media_id']}", "")
         cases.add_plate(work, case_id, plan_id, m["media_id"], m["protocol_id"] or "",
-                        m["media_role"], state.actor())
+                        m["media_role"], state.actor(), lot)
     state.open_case(case_id)
     case = cases.case(work, case_id)
     if decision == "rejected":

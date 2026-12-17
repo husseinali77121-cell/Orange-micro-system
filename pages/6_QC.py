@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import streamlit as st
 
-from ui import cases, db, release, state, theme
+from ui import cases, db, release, rules, state, theme
 
 theme.page("QC", "🛡️")
 ref = state.reference_connection()
@@ -68,6 +68,15 @@ with tab_run:
             if rule["escalate_en"]:
                 st.warning(rule["escalate_en"])
         action = st.text_input("Action taken", value=rule["action_en"] if rule else "")
+        if outcome == "fail":
+            affected = rules.results_affected_by(work, kind, chosen["target_id"],
+                                                 cases.now())
+            if affected:
+                st.error(f"{len(affected)} case(s) used this target since the last passing "
+                         f"control and have to be reviewed: "
+                         f"{', '.join(a['case_id'][:12] for a in affected[:8])}")
+            else:
+                st.caption("No case used this target since the last passing control.")
         if st.button("Record this control", type="primary",
                      disabled=outcome == "pass" and not lot.strip()):
             cases.record_qc(work, chosen["qc_id"], kind, chosen["target_id"], outcome,
@@ -75,6 +84,17 @@ with tab_run:
                             rule["qc_rule_id"] if rule else "", state.actor())
             st.success("Recorded.")
             st.rerun()
+
+        st.divider()
+        st.caption("Is this target covered right now?")
+        check_lot = st.text_input("Lot to check", value=lot, key="cover-lot")
+        cover = rules.qc_cover(ref, work, kind, chosen["target_id"], check_lot)
+        if cover.state == rules.BLOCK:
+            st.error(cover.reason)
+        elif cover.state == rules.CONDITIONAL:
+            st.warning(cover.reason)
+        else:
+            st.success(cover.reason)
 
 with tab_sched:
     term = st.text_input("Search the schedule", placeholder="medium, method, organism")
