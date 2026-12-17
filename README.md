@@ -1,8 +1,22 @@
 # Orange Microbiology Intelligence System
 
-Phases 1 to 3 are built: the specimen dictionary, the culture workflow engine and
-the identification engine. No AST rules are in here yet; that is phase 4 and it
-reads from this schema.
+## Where this actually stands, 17 December 2026
+
+Phases 1 to 5 are built: the specimen dictionary, the culture workflow engine,
+the identification engine, the AST engine, and the QC, reporting and release
+pages. `python3 -m pytest tests/ -q` runs 341 tests, one of which skips because
+no agent is recorded as not tested in house; the database has to be built first
+and the GitHub Actions workflow in `.github/workflows/tests.yml` builds it.
+
+The December bug review is in `BUG_REPORT.md`. The fail-open paths it found are
+closed, but two things in it are not code and are not done: there is no sign-in,
+so the name typed in the sidebar is a label and nothing checks who typed it, and
+2224 of the 3831 scientific rows are still waiting for a signature. **The system
+is not to be used to issue patient reports until those are settled.**
+
+The sections below describe each phase as it was built. Where one of them
+disagrees with this section, this section is the newer statement.
+
 
 Orange Lab performs every workflow in house, including mycobacterial culture, so
 no plan in this system assumes a specimen is referred elsewhere. The only

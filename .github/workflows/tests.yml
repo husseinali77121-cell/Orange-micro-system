@@ -1,0 +1,42 @@
+# The database is compiled from the CSV files in data/, so a fresh clone does
+# not carry one. Until the December review the tests skipped when it was
+# missing - 83 of them went quiet while the run still reported success - so the
+# build step here, and the check on the number of skips, are the point of this
+# file rather than a convenience.
+name: tests
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+
+jobs:
+  pytest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Install the dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Build the reference database
+        run: python db/build_db.py
+
+      - name: Fail if the database was not built
+        run: test -s db/orange_micro.db
+
+      - name: Run the tests
+        # One skip is expected: no agent is recorded as not tested in house.
+        # More than that means the suite went quiet rather than green.
+        run: |
+          set -o pipefail
+          python -m pytest tests/ -q | tee result.txt
+          skipped=$(grep -oE '[0-9]+ skipped' result.txt | grep -oE '[0-9]+' || echo 0)
+          echo "tests skipped: $skipped"
+          test "$skipped" -le 1

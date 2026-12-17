@@ -1273,3 +1273,39 @@ def test_b27_the_page_signs_one_table_at_a_time_with_a_typed_number():
     assert "number_input" in source, "the count is still ticked rather than typed"
     assert "expected=int(said)" in source, "the typed count never reaches approve_table"
     assert "for c in counts:" not in source, "the page still signs a whole layer in one go"
+
+
+# ---------------------------------------------------------------------------
+# B-29 — a suite that went quiet, and no gate to notice
+# ---------------------------------------------------------------------------
+
+def test_b29_no_test_file_skips_when_the_database_is_missing():
+    """83 tests used to skip on a fresh clone and the run still said success."""
+    folder = os.path.join(ROOT, "tests")
+    offenders = []
+    needle = 'pytest.skip("database not' + ' built'   # split: this file is read too
+    for name in os.listdir(folder):
+        if not name.endswith(".py"):
+            continue
+        source = open(os.path.join(folder, name), encoding="utf-8").read()
+        if needle in source:
+            offenders.append(name)
+    assert offenders == [], f"these files still skip instead of building: {offenders}"
+
+
+def test_b29_the_workflow_builds_the_database_before_it_runs_the_tests():
+    path = os.path.join(ROOT, ".github", "workflows", "tests.yml")
+    assert os.path.exists(path), "there is no CI workflow at all"
+    source = open(path, encoding="utf-8").read()
+    assert "db/build_db.py" in source, "the workflow never builds the database"
+    assert source.index("db/build_db.py") < source.index("python -m pytest"), \
+        "the workflow runs the tests before it builds the database"
+    assert "skipped" in source, "nothing in the workflow notices a suite that went quiet"
+
+
+def test_b29_the_pages_are_covered_by_a_test_that_runs_them():
+    path = os.path.join(ROOT, "tests", "test_pages.py")
+    assert os.path.exists(path), "no test renders the pages"
+    source = open(path, encoding="utf-8").read()
+    assert "AppTest" in source and "switch_page" in source, \
+        "the page test does not actually run a page"

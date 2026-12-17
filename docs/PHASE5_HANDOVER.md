@@ -52,6 +52,9 @@ control out of the active set rather than leave it looking available.
 
 ## Things phase 4 left open on purpose
 
+- **The breakpoints are loaded and, since 17 December 2026, signed** - all 1249
+  of them. The paragraph below was written while they were unsigned; the rule it
+  states still holds for any breakpoint that is added later.
 - **The breakpoints are loaded but unsigned.** All 1249 of CLSI M100-Ed36's disk
   diffusion and MIC breakpoints are in `breakpoint`, taken from the Breakpoint
   Implementation Toolkit Part B, and none of them carries a signature until
