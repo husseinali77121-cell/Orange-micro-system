@@ -355,6 +355,10 @@ def _is_reported(row) -> bool:
 
 WINDOW_DAYS = {"daily": 1, "each_run": 1, "weekly": 7, "monthly": 31}
 
+# These two are tied to the material, not to the clock: the control answers for
+# the lot it was run on and for no other, however recent it is.
+PER_LOT_FREQUENCIES = {"each_lot", "each_shipment"}
+
 
 def qc_cover(ref, work, target_type: str, target_id: str, lot_number: str = "",
              at: str = "") -> Decision:
@@ -371,50 +375,78 @@ def qc_cover(ref, work, target_type: str, target_id: str, lot_number: str = "",
     if not schedules:
         return Decision(BLOCK, f"No control is scheduled for {target_type} {target_id}.", "")
 
+    verdicts = []
     for sched in schedules:
         frequency = sched["frequency"]
-        params = [target_type, target_id]
+        by_lot = frequency in PER_LOT_FREQUENCIES
+        if by_lot and not lot_number:
+            # 179 of 212 scheduled controls are per lot or per shipment, and a
+            # control proves nothing about a lot nobody named.
+            verdicts.append(Decision(BLOCK,
+                            f"{target_type} {target_id} is controlled {frequency.replace('_', ' ')} "
+                            f"and the lot in use was not recorded, so no control can be matched "
+                            f"to it.", sched["qc_id"]))
+            continue
+        # Keyed on this scheduled control, not merely on the target. A medium
+        # usually has more than one (81 of 131 targets do: a growth control and
+        # an inhibition control), and until the December review a pass on any one
+        # of them answered for all of them.
+        params = [sched["qc_id"], target_type, target_id]
         sql = """SELECT * FROM work_qc_result
-                 WHERE target_type = ? AND target_id = ? AND outcome = 'pass'
+                 WHERE qc_id = ? AND target_type = ? AND target_id = ? AND outcome = 'pass'
                    AND trim(lot_number) != ''"""
-        if frequency in ("each_lot", "each_shipment") and lot_number:
+        if by_lot:
             sql += " AND lot_number = ?"
             params.append(lot_number)
         sql += " ORDER BY run_at DESC LIMIT 1"
         last = db.one(work, sql, params)
 
         if not last:
-            if frequency in ("each_lot", "each_shipment") and lot_number:
-                return Decision(BLOCK,
-                                f"No passing control on record for lot {lot_number}. A control "
+            which = f"{sched['qc_id']} ({sched['qc_role']} control)"
+            if by_lot:
+                verdicts.append(Decision(BLOCK,
+                                f"No passing {which} on record for lot {lot_number}. A control "
                                 f"that passed on another lot does not cover this one.",
-                                sched["qc_id"])
-            return Decision(BLOCK,
-                            f"No passing control with a recorded lot number for "
-                            f"{target_type} {target_id}.", sched["qc_id"])
+                                sched["qc_id"]))
+            else:
+                verdicts.append(Decision(BLOCK,
+                                f"No passing {which} with a recorded lot number for "
+                                f"{target_type} {target_id}.", sched["qc_id"]))
+            continue
 
         window = WINDOW_DAYS.get(frequency)
         if window is not None:
             age = datetime.fromisoformat(when) - datetime.fromisoformat(last["run_at"])
             if age > timedelta(days=window):
-                return Decision(BLOCK,
+                verdicts.append(Decision(BLOCK,
                                 f"The last passing control is {age.days} days old and this "
                                 f"target is controlled {frequency.replace('_', ' ')}.",
-                                sched["qc_id"])
+                                sched["qc_id"]))
         if last["expiry"].strip():
             try:
                 if date.fromisoformat(last["expiry"]) < date.fromisoformat(when[:10]):
-                    return Decision(BLOCK,
+                    verdicts.append(Decision(BLOCK,
                                     f"The controlled lot expired on {last['expiry']}.",
-                                    sched["qc_id"])
+                                    sched["qc_id"]))
             except ValueError:
                 pass
         if sched["strain_available"] != "yes":
-            return Decision(CONDITIONAL,
+            verdicts.append(Decision(CONDITIONAL,
                             f"The control passed, but the laboratory has not recorded that it "
                             f"holds {sched['strain_designation'] or sched['control_organism_id']}.",
-                            sched["qc_id"])
-    return Decision(ALLOW, f"Covered by a passing control on lot {lot_number or '(not stated)'}.")
+                            sched["qc_id"]))
+    # Worst first. Until the December review the loop returned on the first
+    # schedule it could judge, so a conditional on the growth control hid a
+    # missing inhibition control behind it.
+    for state in (BLOCK, CONDITIONAL):
+        same = [v for v in verdicts if v.state == state]
+        if same:
+            if len(same) == 1:
+                return same[0]
+            return Decision(state, " | ".join(v.reason for v in same),
+                            ", ".join(v.rule_ref for v in same))
+    return Decision(ALLOW, f"Covered by a passing control on lot {lot_number or '(not stated)'}, "
+                           f"for each of the {len(schedules)} control(s) scheduled.")
 
 
 def results_affected_by(work, target_type: str, target_id: str, failed_at: str) -> list:

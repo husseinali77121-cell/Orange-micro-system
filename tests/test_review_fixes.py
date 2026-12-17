@@ -295,3 +295,211 @@ def test_b17_the_exports_need_a_name_and_leave_a_record():
     exports = source[source.index("Download as text"):]
     assert exports.count("cases.log(") >= 2, \
         "a download and an export have to be written into the audit trail"
+
+
+# ------------------------------------------------------------- B-06 --------
+# release.evaluate() marked every verdict override_allowed=True, so a name typed
+# in the sidebar signed past gates that release_rule marks as never passable.
+
+def _qc_result(work, qc_id, target_type, target_id, lot, run_at, outcome="pass",
+               expiry=""):
+    work.execute("""INSERT INTO work_qc_result
+                    (qc_result_id, qc_id, target_type, target_id, run_at, run_by,
+                     lot_number, expiry, outcome)
+                    VALUES (?, ?, ?, ?, ?, 'tester', ?, ?, ?)""",
+                 (f"QR-{qc_id}-{lot}-{run_at}", qc_id, target_type, target_id,
+                  run_at, lot, expiry, outcome))
+    work.commit()
+
+
+def _a_case(ref, work):
+    from ui import cases
+    spec = db.one(ref, "SELECT * FROM specimen_master LIMIT 1")
+    case_id = cases.create_case(work, {"accession": cases.next_accession(work),
+                                       "specimen_id": spec["specimen_id"],
+                                       "received_at": cases.now()}, [], "tester")
+    return cases.case(work, case_id)
+
+
+def test_b06_a_gate_the_table_forbids_overriding_is_not_marked_overridable(ref, work):
+    from ui import release
+    verdicts = release.evaluate(ref, work, _a_case(ref, work))
+    by_gate = {v["gate"]: v for v in verdicts}
+    forbidden = db.rows(ref, "SELECT gate FROM release_rule WHERE override_allowed = 0")
+    assert forbidden, "the fixture data no longer marks any gate as non-overridable"
+    for row in forbidden:
+        v = by_gate.get(row["gate"])
+        if v:
+            assert v["override_allowed"] is False, \
+                f"{row['gate']} is marked overridable although the table forbids it"
+
+
+def test_b06_a_gate_the_table_allows_overriding_stays_overridable(ref, work):
+    from ui import release
+    by_gate = {v["gate"]: v for v in release.evaluate(ref, work, _a_case(ref, work))}
+    for row in db.rows(ref, "SELECT gate FROM release_rule WHERE override_allowed = 1"):
+        v = by_gate.get(row["gate"])
+        if v:
+            assert v["override_allowed"] is True, \
+                f"{row['gate']} can no longer be signed past, which closes the bench"
+
+
+# ------------------------------------------------------------- B-07 --------
+# A gate in the `ask` state was answered by a click. The answer is now the
+# answer: a written note and a named person, on the page.
+
+def test_b07_an_ask_gate_needs_a_written_answer_and_a_name():
+    source = open(os.path.join(PAGES, "7_Release.py"), encoding="utf-8").read()
+    assert "disabled=not (note.strip() and state.actor())" in source, \
+        "an open question is settled again by a click with nothing written"
+
+
+def test_b07_a_block_that_cannot_be_overridden_offers_no_signature():
+    source = open(os.path.join(PAGES, "7_Release.py"), encoding="utf-8").read()
+    assert 'v["override_allowed"]' in source, \
+        "the release page does not read override_allowed, so it signs past anything"
+
+
+# ------------------------------------------------------------- B-09 --------
+# qc_cover() matched any passing control on the target. 81 of 131 targets carry
+# more than one scheduled control, so a growth control answered for an
+# inhibition control that was never run.
+
+def _two_controls(ref):
+    row = db.one(ref, """SELECT target_type, target_id FROM qc_schedule
+                         GROUP BY target_type, target_id HAVING count(*) > 1 LIMIT 1""")
+    scheds = db.rows(ref, """SELECT * FROM qc_schedule
+                             WHERE target_type = ? AND target_id = ?""",
+                     (row["target_type"], row["target_id"]))
+    return row["target_type"], row["target_id"], scheds
+
+
+def test_b09_one_control_does_not_answer_for_another(ref, work):
+    target_type, target_id, scheds = _two_controls(ref)
+    lot = "L-1"
+    _qc_result(work, scheds[0]["qc_id"], target_type, target_id, lot, "2026-12-17T08:00:00")
+    out = rules.qc_cover(ref, work, target_type, target_id, lot, "2026-12-17T09:00:00")
+    assert out.state == rules.BLOCK, \
+        "a single control covered a target that has more than one scheduled"
+    assert scheds[1]["qc_id"] in out.reason or scheds[1]["qc_id"] == out.rule_ref
+
+
+def test_b09_every_scheduled_control_together_covers_the_target(ref, work):
+    target_type, target_id, scheds = _two_controls(ref)
+    lot = "L-1"
+    for sched in scheds:
+        _qc_result(work, sched["qc_id"], target_type, target_id, lot,
+                   "2026-12-17T08:00:00")
+    out = rules.qc_cover(ref, work, target_type, target_id, lot, "2026-12-17T09:00:00")
+    assert out.state != rules.BLOCK, out.reason
+
+
+# ------------------------------------------------------------- B-10 --------
+# 179 of 212 scheduled controls are per lot or per shipment and carry no time
+# window, so with no lot recorded the newest pass on any lot covered the work.
+
+def _per_lot_target(ref):
+    row = db.one(ref, """SELECT target_type, target_id FROM qc_schedule
+                         WHERE frequency IN ('each_lot','each_shipment')
+                         GROUP BY target_type, target_id HAVING count(*) = 1 LIMIT 1""")
+    sched = db.one(ref, """SELECT * FROM qc_schedule
+                           WHERE target_type = ? AND target_id = ?""",
+                   (row["target_type"], row["target_id"]))
+    return row["target_type"], row["target_id"], sched
+
+
+def test_b10_a_pass_on_another_lot_does_not_cover_this_one(ref, work):
+    target_type, target_id, sched = _per_lot_target(ref)
+    _qc_result(work, sched["qc_id"], target_type, target_id, "OLD-LOT",
+               "2026-12-17T08:00:00")
+    out = rules.qc_cover(ref, work, target_type, target_id, "NEW-LOT",
+                         "2026-12-17T09:00:00")
+    assert out.state == rules.BLOCK and "lot" in out.reason.lower()
+
+
+def test_b10_a_lot_that_was_never_recorded_is_not_covered(ref, work):
+    target_type, target_id, sched = _per_lot_target(ref)
+    _qc_result(work, sched["qc_id"], target_type, target_id, "ANY-LOT",
+               "2026-12-17T08:00:00")
+    out = rules.qc_cover(ref, work, target_type, target_id, "", "2026-12-17T09:00:00")
+    assert out.state == rules.BLOCK and "not recorded" in out.reason, \
+        "a control covered a lot that nobody wrote down"
+
+
+def test_b10_the_control_on_the_lot_in_use_covers_it(ref, work):
+    target_type, target_id, sched = _per_lot_target(ref)
+    _qc_result(work, sched["qc_id"], target_type, target_id, "NEW-LOT",
+               "2026-12-17T08:00:00")
+    out = rules.qc_cover(ref, work, target_type, target_id, "NEW-LOT",
+                         "2026-12-17T09:00:00")
+    assert out.state != rules.BLOCK, out.reason
+
+
+# ------------------------------------------------------------- B-11 --------
+# work_ast.lot_number was written by the bench and read by nothing, so the AST
+# panel's own lot was never put to QC.
+
+def test_b11_every_target_carries_the_lot_it_was_used_on():
+    source = open(os.path.join(ROOT, "ui", "release.py"), encoding="utf-8").read()
+    tree = ast.parse(source)
+    fn = next(n for n in ast.walk(tree)
+              if isinstance(n, ast.FunctionDef) and n.name == "_targets_used")
+    collected = [n for n in ast.walk(fn)
+                 if isinstance(n, ast.Call) and isinstance(n.func, ast.Attribute)
+                 and n.func.attr == "append"]
+    assert collected, "_targets_used collects nothing"
+    for call in collected:
+        assert isinstance(call.args[0], ast.Tuple) and len(call.args[0].elts) == 3, \
+            "a target is collected without the lot it was used on"
+    assert 'result["lot_number"]' in ast.get_source_segment(source, fn), \
+        "the AST method's own lot is still not put to QC"
+
+
+def test_b11_qc_cover_is_asked_about_that_lot():
+    source = open(os.path.join(ROOT, "ui", "release.py"), encoding="utf-8").read()
+    assert "for target_type, target_id, lot in targets:" in source
+    assert "rules.qc_cover(ref, work, target_type, target_id, lot)" in source, \
+        "the release gate asks about the target without saying which lot"
+
+
+# ------------------------------------------------------------- B-15 --------
+# Six identification states are allowed on an isolate and the release gate read
+# one of them, so an isolate still in progress, stopped or referred passed.
+
+def _case_with_isolates(ref, work, states):
+    from ui import cases
+    spec = db.one(ref, "SELECT * FROM specimen_master LIMIT 1")
+    case_id = cases.create_case(work, {"accession": cases.next_accession(work),
+                                       "specimen_id": spec["specimen_id"],
+                                       "received_at": cases.now()}, [], "tester")
+    for state in states:
+        isolate_id = cases.add_isolate(work, case_id, "", "iso", "tester")
+        work.execute("UPDATE work_isolate SET id_status = ? WHERE isolate_id = ?",
+                     (state, isolate_id))
+    work.commit()
+    return cases.case(work, case_id)
+
+
+def _id_gate(ref, work, case):
+    from ui import release
+    return next(v for v in release.evaluate(ref, work, case)
+                if v["gate"] == "identification_confirmed")
+
+
+@pytest.mark.parametrize("state", ["needs_confirmation", "in_progress"])
+def test_b15_an_unfinished_identification_blocks_the_release(ref, work, state):
+    assert _id_gate(ref, work, _case_with_isolates(ref, work, [state]))["state"] == "block", \
+        f"an isolate in state {state} passed the identification gate"
+
+
+@pytest.mark.parametrize("state", ["presumptive", "referred", "stopped"])
+def test_b15_an_identification_that_stopped_short_asks_before_release(ref, work, state):
+    verdict = _id_gate(ref, work, _case_with_isolates(ref, work, [state]))
+    assert verdict["state"] == "ask", \
+        f"an isolate in state {state} left the identification gate green"
+    assert state.replace("_", " ") in verdict["detail"]
+
+
+def test_b15_a_finished_identification_passes(ref, work):
+    assert _id_gate(ref, work,
+                    _case_with_isolates(ref, work, ["identified"]))["state"] == "pass"

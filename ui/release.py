@@ -31,17 +31,23 @@ def _gate_rows(ref) -> dict:
 
 
 def _targets_used(ref, work, case: dict) -> list:
-    """Every medium, method, reagent and stain this case's result rests on."""
+    """Every medium, method, reagent and stain this case's result rests on.
+
+    (kind, id, lot). The lot is what the work was actually done on, so that QC
+    coverage can be asked about that lot and not merely about the target. Until
+    the December review only media carried their lot here, and work_ast.lot_number
+    was never used at all.
+    """
     out = []
     for plate in cases.plates(work, case["case_id"]):
-        out.append(("medium", plate["media_id"]))
+        out.append(("medium", plate["media_id"], (plate["lot_number"] or "").strip()))
     for iso in cases.isolates(work, case["case_id"]):
         for step in cases.id_steps(work, iso["isolate_id"]):
             if step["test_id"]:
                 row = db.one(ref, "SELECT test_class FROM identification_test WHERE test_id = ?",
                              (step["test_id"],))
                 kind = "stain" if row and row["test_class"] == "microscopy" else "reagent"
-                out.append((kind, step["test_id"]))
+                out.append((kind, step["test_id"], ""))
         for result in cases.ast_results(work, iso["isolate_id"]):
             group = db.one(ref, "SELECT group_id FROM ast_group_member WHERE organism_id = ?",
                            (iso["organism_id"],))
@@ -49,7 +55,8 @@ def _targets_used(ref, work, case: dict) -> list:
                 method = db.one(ref, "SELECT method_id FROM ast_method WHERE group_id = ? "
                                      "AND method = ?", (group["group_id"], result["method"]))
                 if method:
-                    out.append(("ast_method", method["method_id"]))
+                    out.append(("ast_method", method["method_id"],
+                                (result["lot_number"] or "").strip()))
     return sorted(set(out))
 
 
@@ -112,10 +119,14 @@ def evaluate(ref, work, case: dict) -> list:
             return
         verdicts.append({"gate": gate, "state": state, "detail": detail,
                          "rule": rule, "severity": rule["severity"],
-                         # Every gate can be passed by a named person saying so.
-                         # What the data decides is who the screen names, not
-                         # whether a signature is possible at all.
-                         "override_allowed": True,
+                         # release_rule.override_allowed, as the data says it.
+                         # This was hard-coded True until the December review, so
+                         # a name in the sidebar passed gates the table marks as
+                         # never passable - qc_passed and rules_approved among
+                         # them. Answering a gate that asks a question is not an
+                         # override: that is settling it, and it stays open to a
+                         # named person with an answer.
+                         "override_allowed": bool(rule["override_allowed"]),
                          "override_by": rule["override_by_en"] or
                                         rules.SPECIALIST_ACKNOWLEDGEMENT})
 
@@ -167,9 +178,8 @@ def evaluate(ref, work, case: dict) -> list:
 
     # 4. and 5. the controls
     targets = _targets_used(ref, work, case)
-    lots = {(p["media_id"]): p["lot_number"] for p in cases.plates(work, case["case_id"])}
-    unknown_strain, not_covered, failed_qc = [], [], []
-    for target_type, target_id in targets:
+    unknown_strain, not_covered, failed_qc, part_covered = [], [], [], []
+    for target_type, target_id, lot in targets:
         sched = db.rows(ref, "SELECT * FROM qc_schedule WHERE target_type = ? AND target_id = ?",
                         (target_type, target_id))
         if any(s["strain_available"] != "yes" for s in sched) or not sched:
@@ -179,8 +189,9 @@ def evaluate(ref, work, case: dict) -> list:
             failed_qc.append(f"{target_type} {target_id}")
             continue
         # The lot the work was actually done on, not merely the last control run.
-        cover = rules.qc_cover(ref, work, target_type, target_id,
-                               lots.get(target_id, "") if target_type == "medium" else "")
+        cover = rules.qc_cover(ref, work, target_type, target_id, lot)
+        if cover.state == rules.CONDITIONAL:
+            part_covered.append(f"{target_type} {target_id}: {cover.reason}")
         if cover.state == rules.BLOCK:
             not_covered.append(f"{target_type} {target_id}: {cover.reason}")
     missing_qc = not_covered
@@ -201,18 +212,41 @@ def evaluate(ref, work, case: dict) -> list:
         elif missing_qc:
             add("qc_passed", "block", " | ".join(missing_qc[:4]) +
                 (" ..." if len(missing_qc) > 4 else ""))
+        elif part_covered:
+            # Partial cover is not cover. Only BLOCK was collected until the
+            # December review, so a conditional cover passed this gate in silence.
+            add("qc_passed", "ask", " | ".join(part_covered[:4]) +
+                (" ..." if len(part_covered) > 4 else ""))
         else:
             add("qc_passed", "pass",
                 f"All {len(targets)} targets are covered by a passing control on the lot "
                 f"that was used, within its interval.")
 
     # 6. the identification
-    unconfirmed = [i for i in isolates if i["id_status"] == "needs_confirmation"]
-    if unconfirmed:
-        add("identification_confirmed", "block",
-            f"{len(unconfirmed)} isolate(s) wait on a confirmatory test.")
+    # Six states are allowed on an isolate, and until the December review this
+    # gate read only one of them, so an isolate still in progress, stopped, or
+    # sent away left the gate green.
+    def _by_state(*states):
+        return [i for i in isolates if i["id_status"] in states]
+
+    unconfirmed = _by_state("needs_confirmation")
+    unfinished = _by_state("in_progress")
+    explainable = _by_state("presumptive", "referred", "stopped")
+    if unconfirmed or unfinished:
+        said = []
+        if unconfirmed:
+            said.append(f"{len(unconfirmed)} isolate(s) wait on a confirmatory test")
+        if unfinished:
+            said.append(f"{len(unfinished)} isolate(s) are still being identified")
+        add("identification_confirmed", "block", " and ".join(said) + ".")
+    elif explainable:
+        add("identification_confirmed", "ask",
+            "; ".join(f"{i['isolate_id']}: {i['id_status'].replace('_', ' ')}"
+                      for i in explainable[:4]) +
+            (" ..." if len(explainable) > 4 else "") +
+            ". Say in the report what is being released and what is still to come.")
     elif isolates:
-        add("identification_confirmed", "pass", "No identification waits on confirmation.")
+        add("identification_confirmed", "pass", "Every isolate is identified.")
     else:
         add("identification_confirmed", "pass", "No isolate to confirm.")
 

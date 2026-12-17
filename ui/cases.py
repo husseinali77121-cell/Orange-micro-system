@@ -186,8 +186,21 @@ def save_report(con, case_id: str, body: str, actor: str = "", ref=None,
         verdicts = _release.evaluate(ref, con, case(con, case_id))
         settled = {e["rule_ref"] for e in events(con, case_id)
                    if e["step"] in ("release_gate", "override")}
-        open_gates = [v["gate"] for v in verdicts
+        still_open = [v for v in verdicts
                       if v["state"] != "pass" and v["gate"] not in settled]
+        # A gate the reference table marks as blocking without override is not
+        # passed by an acknowledgement. Until the December review every gate was
+        # treated as overridable, so a name in the sidebar released a case over
+        # failed QC or unapproved rules.
+        unpassable = [v["gate"] for v in still_open
+                      if v["state"] == "block" and not v["override_allowed"]]
+        if unpassable:
+            raise ReleaseRefused(
+                "these release gates cannot be passed by a signature: " +
+                ", ".join(unpassable) +
+                ". The reference table marks them as blocking without override, so the "
+                "condition itself has to be met before this report can be issued.")
+        open_gates = [v["gate"] for v in still_open]
         if open_gates:
             if not acknowledged or not actor.strip():
                 raise ReleaseRefused(
