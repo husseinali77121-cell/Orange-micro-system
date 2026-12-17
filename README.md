@@ -322,3 +322,38 @@ What phase 4 cannot answer without you is listed in
 6. **Whether a transferable colistin resistance gene is notifiable in Egypt.**
 7. **Whether anaerobe and tuberculosis susceptibility testing happen here at
    all.** Both are modelled and neither is claimed.
+
+## The bench application (Streamlit)
+
+```bash
+pip install -r requirements.txt
+python3 db/build_db.py        # compile the knowledge base from data/
+streamlit run app.py          # the entry point
+```
+
+`app.py` is the file to point Streamlit at - locally, or as the main file on
+Streamlit Cloud. The database is not committed (it is generated from `data/`),
+and `app.py` builds it on first run if it is missing.
+
+The program follows one specimen from receipt to report:
+
+| Page | What the microbiologist does |
+|---|---|
+| Dashboard (`app.py`) | what is in the laboratory, what needs attention |
+| New culture | patient and specimen, the acceptance rules, the media the plan calls for |
+| Worklist | open a case, read each plate, match the growth to an interpretation rule |
+| Identification | enter the tree by Gram and morphology, one biochemical test at a time |
+| AST | the panel for that organism, the measured value read against the breakpoint |
+| Report | the final report, built only from recorded steps, with the audit trail |
+| Reference | the approved tables themselves |
+| Review and approval | what still waits on a signature, and the button that signs a layer |
+
+Two rules the screens keep. The program never names an organism, chooses a
+medium or calls a result susceptible on its own: every option shown is a row in
+`data/`, and where the tables are silent the screen says so and asks. And the
+laboratory statement about an organism is kept apart from the therapeutic note
+about a patient, on the AST page as in the schema.
+
+Bench records are written to `work/orange_work.db`, which is patient data and is
+not committed. See `docs/INTEGRATION.md` for the boundary that a later merge with
+Microbiology CDSS / Orange Microbiology New is meant to use.

@@ -8,3 +8,6 @@ __pycache__/
 # The raw CLSI toolkit workbook, if it is downloaded into the working tree.
 # The parsed extracts in data/source/ are what the import reads.
 part_b.xlsb
+
+# bench records are patient data: never committed
+work/

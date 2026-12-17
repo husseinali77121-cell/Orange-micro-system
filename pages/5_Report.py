@@ -1,0 +1,106 @@
+"""The final report, built from what was recorded and nothing else."""
+
+from __future__ import annotations
+
+import json
+
+import streamlit as st
+
+from ui import cases, engine, state, theme
+
+theme.page("Report", "📄")
+ref = state.reference_connection()
+work = state.work_connection()
+state.actor_box()
+theme.header("Final report", "Everything on this page came from a recorded step")
+
+case = state.require_case(work)
+spec = engine.specimen(ref, case["specimen_id"])
+theme.stepper("reported" if case["status"] == "reported" else "ast")
+
+lines = [f"Accession: {case['accession']}",
+         f"Patient: {case['patient_ref']} {case['patient_name']}".strip(),
+         f"Age/Sex: {case['age_years']} {case['sex']}".strip(),
+         f"Ward: {case['ward']}   Requested by: {case['requested_by']}",
+         f"Specimen: {spec['name_en']} ({spec['specimen_code']})",
+         f"Received: {case['received_at'][:16].replace('T', ' ')}",
+         ""]
+
+if case["acceptance"] != "accepted":
+    lines += [f"Specimen acceptance: {case['acceptance'].replace('_', ' ')}",
+              case["acceptance_note"], ""]
+
+reads = cases.reads(work, case["case_id"])
+if reads:
+    lines.append("Culture:")
+    for r in reads:
+        bit = f"  - {r['growth'].replace('_', ' ')}"
+        if r["colony_count"]:
+            bit += f", {r['colony_count']} {r['count_unit']}".rstrip()
+        if r["significance"]:
+            bit += f" - {r['significance']} ({r['rule_id']})"
+        lines.append(bit)
+    lines.append("")
+
+for iso in cases.isolates(work, case["case_id"]):
+    if iso["organism_id"]:
+        o = engine.organism(ref, iso["organism_id"])
+        name = o["name_en"]
+        if iso["id_status"] == "presumptive":
+            name = f"{name} (presumptive)"
+        if iso["id_status"] == "needs_confirmation":
+            name = f"{name} - NOT REPORTED, confirmatory test outstanding"
+        lines.append(f"Organism: {name}")
+        if iso["id_comment"]:
+            lines.append(f"  {iso['id_comment']}")
+        results = [r for r in cases.ast_results(work, iso["isolate_id"]) if r["reported"]]
+        if results:
+            lines.append("  Susceptibility:")
+            for r in results:
+                agent = engine.db.one(ref, "SELECT name_en FROM antimicrobial_master "
+                                           "WHERE agent_id = ?", (r["agent_id"],)) or {}
+                lines.append(f"    {agent.get('name_en', r['agent_id']):<32} "
+                             f"{r['raw_value']:>8}  {r['category']}")
+            lines.append(f"  Method: {results[0]['method']}; interpreted against the "
+                         f"approved breakpoint table.")
+        lines.append("")
+    elif iso["outcome_type"] == "refer":
+        lines.append(f"Isolate {iso['label']}: referred for identification.")
+    elif iso["outcome_type"] == "stop_safety":
+        lines.append(f"Isolate {iso['label']}: bench work stopped on safety grounds.")
+
+body = "\n".join(lines)
+edited = st.text_area("Report", value=body, height=420)
+
+c1, c2, c3 = st.columns(3)
+if c1.button("Issue this report", type="primary"):
+    cases.save_report(work, case["case_id"], edited, state.actor())
+    cases.set_status(work, case["case_id"], "reported", state.actor())
+    st.success("Report issued.")
+    st.rerun()
+
+c2.download_button("Download as text", edited, file_name=f"{case['accession']}.txt")
+
+payload = {
+    "accession": case["accession"],
+    "specimen_id": case["specimen_id"],
+    "patient_factors": cases.factors(work, case["case_id"]),
+    "reads": cases.reads(work, case["case_id"]),
+    "isolates": [dict(i, ast=cases.ast_results(work, i["isolate_id"]))
+                 for i in cases.isolates(work, case["case_id"])],
+    "events": cases.events(work, case["case_id"]),
+}
+c3.download_button("Export the case as JSON", json.dumps(payload, indent=2, ensure_ascii=False),
+                   file_name=f"{case['accession']}.json", mime="application/json",
+                   help="The handover format for an external system. Every entry carries the "
+                        "reference id it was decided from.")
+
+st.divider()
+st.markdown("#### Audit trail")
+st.dataframe([{"At": e["at"][:16].replace("T", " "), "Who": e["actor"], "Step": e["step"],
+               "Detail": e["detail"], "Rule": e["rule_ref"]}
+              for e in cases.events(work, case["case_id"])],
+             use_container_width=True, hide_index=True)
+
+for r in cases.reports(work, case["case_id"]):
+    st.caption(f"Issued {r['issued_at'][:16].replace('T', ' ')} by {r['issued_by'] or '-'}")

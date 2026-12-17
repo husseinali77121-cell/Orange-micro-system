@@ -1,7 +1,4 @@
-# Only needed to re-parse the raw CLSI toolkit workbook with
-# db/import_clsi_breakpoints.py --file part_b.xlsb. The default import reads the
-# parsed extracts in data/source/ and needs nothing beyond the standard library.
+streamlit>=1.40
+pandas>=2.0
 pyxlsb>=1.0.10
-
-# Tests
 pytest
