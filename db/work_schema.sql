@@ -117,12 +117,16 @@ CREATE TABLE IF NOT EXISTS work_ast (
     recorded_at   TEXT NOT NULL
 );
 
+-- body is what left the laboratory. generated_body is what the engines built
+-- from the record. They differ only when somebody edited the text by hand, and
+-- keeping both is what makes that edit visible afterwards.
 CREATE TABLE IF NOT EXISTS work_report (
-    report_id   TEXT PRIMARY KEY,
-    case_id     TEXT NOT NULL,
-    body        TEXT NOT NULL,
-    issued_at   TEXT NOT NULL,
-    issued_by   TEXT NOT NULL DEFAULT ''
+    report_id      TEXT PRIMARY KEY,
+    case_id        TEXT NOT NULL,
+    body           TEXT NOT NULL,
+    issued_at      TEXT NOT NULL,
+    issued_by      TEXT NOT NULL DEFAULT '',
+    generated_body TEXT NOT NULL DEFAULT ''
 );
 
 -- Every bench action, in order. This is the table an external system reads to

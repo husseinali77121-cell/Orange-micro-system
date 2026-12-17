@@ -263,31 +263,92 @@ def released_agents(work, isolate_id: str) -> dict:
             db.rows(work, "SELECT * FROM work_ast_release WHERE isolate_id = ?", (isolate_id,))}
 
 
+# An identification in one of these states carries no susceptibility on the
+# report. The report used to print "NOT REPORTED, confirmatory test outstanding"
+# and the susceptibility table underneath it, which reads as a result.
+ID_STATES_WITHOUT_SUSCEPTIBILITY = {"needs_confirmation", "in_progress", "stopped", "referred"}
+
+
 def reportable(ref, work, case_id: str, isolate_id: str, results: list,
-               panel_by_agent: dict) -> list:
+               panel_by_agent: dict, id_status: str = "") -> list:
     """Filter finished results down to the ones that may be printed.
 
     This is the function the report is built from. It is the engine, not the
     screen, that decides, so hiding or disabling a button cannot change it.
     """
+    return [row for row, reason
+            in _report_decisions(ref, work, isolate_id, results, panel_by_agent, id_status)
+            if reason is None]
+
+
+def withheld(ref, work, isolate_id: str, results: list, panel_by_agent: dict,
+             id_status: str = "") -> list:
+    """The results reportable() did not print, each with the reason it was held.
+
+    The bench has to be able to see what was withheld and why, otherwise
+    fail-closed looks like data loss. This is for the screen, not the report.
+    """
+    return [dict(r, withheld_reason=reason)
+            for r, reason in _report_decisions(ref, work, isolate_id, results,
+                                               panel_by_agent, id_status)
+            if reason is not None]
+
+
+def _report_decisions(ref, work, isolate_id: str, results: list, panel_by_agent: dict,
+                      id_status: str = "") -> list:
+    """(row, None) for a result that is printed, (row, reason) for one that is not.
+
+    Fail closed. A result reaches the report when the panel says it may, or when
+    a named person released it; anything else is withheld. Until the December
+    review an agent with no panel row was printed "as recorded", and the
+    reported flag on the result was never read at all.
+    """
     released = released_agents(work, isolate_id)
     out = []
     for r in results:
-        panel_row = panel_by_agent.get(r["agent_id"])
-        if panel_row is None:
-            out.append(dict(r, report_note="no panel row; reported as recorded"))
-            continue
-        policy = report_policy(ref, panel_row)
-        if policy.state == BLOCK:
-            continue
-        if policy.state == CONDITIONAL and r["agent_id"] not in released:
-            continue
         note = ""
         if r["agent_id"] in released:
             note = f"released by {released[r['agent_id']]['released_by']}: " \
                    f"{released[r['agent_id']]['reason_en']}"
-        out.append(dict(r, report_note=note))
+        if id_status in ID_STATES_WITHOUT_SUSCEPTIBILITY and not note:
+            out.append((r, f"the identification is {id_status.replace('_', ' ')}; no "
+                           f"susceptibility is reported until it is confirmed"))
+            continue
+        panel_row = panel_by_agent.get(r["agent_id"])
+        if panel_row is None:
+            if note:
+                out.append((dict(r, report_note=note + " (not on this organism's panel)"), None))
+            else:
+                out.append((r, "not on this organism's panel; a named release is needed "
+                               "before it can be reported"))
+            continue
+        if not _is_reported(r):
+            if note:
+                out.append((dict(r, report_note=note + " (recorded as not reported)"), None))
+            else:
+                out.append((r, "recorded as not reported at the bench"))
+            continue
+        policy = report_policy(ref, panel_row)
+        if policy.state == BLOCK:
+            out.append((r, policy.reason))
+            continue
+        if policy.state == CONDITIONAL and r["agent_id"] not in released:
+            out.append((r, policy.reason))
+            continue
+        out.append((dict(r, report_note=note), None))
     return out
+
+
+def _is_reported(row) -> bool:
+    """work_ast.reported, defaulting to reported when the column is absent."""
+    try:
+        keys = row.keys()
+    except AttributeError:
+        keys = row
+    if "reported" not in keys:
+        return True
+    value = row["reported"]
+    return value is None or int(value) == 1
 
 
 # ---------------------------------------------------------------------- QC ---

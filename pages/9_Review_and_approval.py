@@ -78,8 +78,23 @@ if c1.button("Approve this layer", type="primary", disabled=not (name.strip() an
     st.code(result.stdout[-1500:] or result.stderr[-1500:])
     st.cache_resource.clear()
 
-if c2.button("Undo the approval of this layer"):
-    cleared = sum(approve_rows.revoke_table(c["table"]) for c in counts)
-    subprocess.run([sys.executable, "db/build_db.py"], capture_output=True, text=True)
-    st.warning(f"{cleared} rows unsigned again, and their audit rows removed.")
-    st.cache_resource.clear()
+with c2.expander("Withdraw the approval of this layer"):
+    st.caption("Withdrawing is itself an act on the record: the signature it reverses "
+               "stays in the audit file and the withdrawal is written beside it.")
+    why = st.text_input("Why is the approval being withdrawn?",
+                        placeholder="e.g. the CLSI table this layer was signed against "
+                                    "has been superseded")
+    sure = st.checkbox(f"I am withdrawing my approval of the {choice} rows, in my own name")
+    if st.button("Withdraw the approval", type="secondary",
+                 disabled=not (name.strip() and why.strip() and sure)):
+        try:
+            cleared = sum(approve_rows.revoke_table(c["table"], name.strip(),
+                                                   when.isoformat(), why.strip())
+                          for c in counts)
+        except ValueError as exc:
+            st.error(str(exc))
+        else:
+            subprocess.run([sys.executable, "db/build_db.py"], capture_output=True, text=True)
+            st.warning(f"{cleared} signatures withdrawn by {name}. Each one is recorded; "
+                       f"nothing was removed from the audit file.")
+            st.cache_resource.clear()

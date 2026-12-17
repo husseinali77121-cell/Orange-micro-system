@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import difflib
 import uuid
 from datetime import datetime
 
@@ -171,7 +172,7 @@ class ReleaseRefused(Exception):
 
 
 def save_report(con, case_id: str, body: str, actor: str = "", ref=None,
-                acknowledged: bool = False) -> str:
+                acknowledged: bool = False, generated_body: str | None = None) -> str:
     """Issue a report.
 
     The check lives here, in the service, not in the screen. Hiding a button
@@ -195,12 +196,43 @@ def save_report(con, case_id: str, body: str, actor: str = "", ref=None,
             log(con, case_id, "release_gate",
                 "issued with open gates, acknowledged by " + actor + ": " +
                 ", ".join(open_gates), "acknowledged_open_gates", actor)
+    # A report that was typed over is not the report the engines built. The
+    # difference is recorded here, in the service, because the screen cannot be
+    # trusted to report its own editing.
+    edited_lines = []
+    if generated_body is not None:
+        edited_lines = _body_difference(generated_body, body)
+        if edited_lines and not actor.strip():
+            raise ReleaseRefused(
+                "the report text was edited by hand. An edited report can only be issued "
+                "by a named person, because the edit is recorded against that name.")
     report_id = _id("REP")
-    con.execute("""INSERT INTO work_report (report_id, case_id, body, issued_at, issued_by)
-                   VALUES (?,?,?,?,?)""", (report_id, case_id, body, now(), actor))
+    con.execute("""INSERT INTO work_report
+                       (report_id, case_id, body, issued_at, issued_by, generated_body)
+                   VALUES (?,?,?,?,?,?)""",
+                (report_id, case_id, body, now(), actor,
+                 generated_body if generated_body is not None else body))
     con.commit()
+    if edited_lines:
+        log(con, case_id, "report_edited",
+            f"the issued text differs from the generated report in {len(edited_lines)} "
+            f"line(s): " + "; ".join(edited_lines[:6]),
+            "hand_edited_report", actor)
     log(con, case_id, "reported", "final report issued", actor=actor)
     return report_id
+
+
+def _body_difference(generated: str, issued: str) -> list:
+    """A short, readable account of how an issued report differs from the built one."""
+    changes = []
+    for line in difflib.unified_diff(generated.splitlines(), issued.splitlines(), n=0,
+                                     lineterm=""):
+        if line.startswith("+++") or line.startswith("---") or line.startswith("@@"):
+            continue
+        if line.startswith(("+", "-")) and line[1:].strip():
+            mark = "added" if line.startswith("+") else "removed"
+            changes.append(f"{mark}: {line[1:].strip()[:90]}")
+    return changes
 
 
 def reports(con, case_id: str) -> list:

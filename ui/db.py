@@ -55,6 +55,7 @@ ADDED_COLUMNS = {
     "work_plate": [("lot_number", "TEXT NOT NULL DEFAULT ''"),
                    ("lot_expiry", "TEXT NOT NULL DEFAULT ''")],
     "work_ast": [("lot_number", "TEXT NOT NULL DEFAULT ''")],
+    "work_report": [("generated_body", "TEXT NOT NULL DEFAULT ''")],
 }
 
 

@@ -18,7 +18,8 @@ Two rules it will not bend:
 Usage:
     python3 db/approve_rows.py --layer specimen --as "Hussein (scientific officer)"
     python3 db/approve_rows.py --layer all --as "..." --dry-run
-    python3 db/approve_rows.py --layer identification --revoke
+    python3 db/approve_rows.py --layer identification --revoke \
+            --as "Hussein (scientific officer)" --reason "CLSI table superseded"
 """
 
 from __future__ import annotations
@@ -151,21 +152,42 @@ def approve_table(table: str, who: str, when: str, dry_run: bool = False) -> int
     return signed
 
 
-def revoke_table(table: str) -> int:
-    """Unsign every row of one table and remove its audit entries."""
+def revoke_table(table: str, who: str = "", when: str = "", reason: str = "") -> int:
+    """Unsign every row of one table. Returns how many signatures were withdrawn.
+
+    A revocation is an act, not an erasure. Until the December review this
+    deleted the table's approve rows from rule_audit.csv, which meant a signature
+    could be made to have never happened. The approval now stays on the record
+    and the withdrawal is written beside it, with a name and a reason, exactly
+    like the signature it reverses.
+    """
+    if not who.strip():
+        raise ValueError('who is withdrawing the approval? pass a name, '
+                         'e.g. "Hussein (scientific officer)"')
+    if not reason.strip():
+        raise ValueError("a withdrawal needs a reason: it is what the next person to "
+                         "sign this layer will read")
     csv_name, id_col, _ = TABLES[table]
+    when = when or date.today().isoformat()
     header, body = _read(csv_name)
     col = {n: i for i, n in enumerate(header)}
     audit_header, audit_body = _read("rule_audit.csv")
     cleared = 0
     for row in body:
         if row[col["review_date"]].strip() or row[col["reviewed_by"]].strip():
+            audit_body.append([
+                table, row[col[id_col]], "revoke", who, when,
+                f"review_date={row[col['review_date']]}"
+                f";reviewed_by={row[col['reviewed_by']]}",
+                "review_date=;reviewed_by=",
+                reason,
+            ])
             row[col["review_date"]] = ""
             row[col["reviewed_by"]] = ""
             cleared += 1
-    audit_body = [r for r in audit_body if not (r[0] == table and r[2] == "approve")]
-    _write(csv_name, header, body)
-    _write("rule_audit.csv", audit_header, audit_body)
+    if cleared:
+        _write(csv_name, header, body)
+        _write("rule_audit.csv", audit_header, audit_body)
     return cleared
 
 
@@ -176,6 +198,8 @@ def main() -> int:
     ap.add_argument("--on", dest="when", default=date.today().isoformat())
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--revoke", action="store_true")
+    ap.add_argument("--reason", default="",
+                    help="required with --revoke: why the approval is being withdrawn")
     args = ap.parse_args()
 
     layers = list(LAYERS) if args.layer == "all" else [args.layer]
@@ -183,7 +207,11 @@ def main() -> int:
     for layer in layers:
         for table in LAYERS[layer]:
             if args.revoke:
-                n = revoke_table(table)
+                try:
+                    n = revoke_table(table, args.who, args.when, args.reason)
+                except ValueError as exc:
+                    print(exc)
+                    return 1
                 verb = "unsigned"
             else:
                 try:
