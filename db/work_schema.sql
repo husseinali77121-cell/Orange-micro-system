@@ -139,3 +139,39 @@ CREATE INDEX IF NOT EXISTS ix_read_case    ON work_read(case_id);
 CREATE INDEX IF NOT EXISTS ix_isolate_case ON work_isolate(case_id);
 CREATE INDEX IF NOT EXISTS ix_ast_isolate  ON work_ast(isolate_id);
 CREATE INDEX IF NOT EXISTS ix_event_case   ON work_event(case_id);
+
+-- Phase 5: the control results themselves. Knowledge says what must be
+-- controlled and how often; this says what was actually run, by whom, on which
+-- lot. A control with no lot number proves nothing, so lot_number is required
+-- by qc_rule QCR-010 even though the column allows an empty string for a
+-- control that has not been completed yet.
+CREATE TABLE IF NOT EXISTS work_qc_result (
+    qc_result_id TEXT PRIMARY KEY,
+    qc_id        TEXT NOT NULL,
+    target_type  TEXT NOT NULL,
+    target_id    TEXT NOT NULL,
+    run_at       TEXT NOT NULL,
+    run_by       TEXT NOT NULL DEFAULT '',
+    lot_number   TEXT NOT NULL DEFAULT '',
+    expiry       TEXT NOT NULL DEFAULT '',
+    outcome      TEXT NOT NULL CHECK (outcome IN ('pass','fail','not_run')),
+    observed_en  TEXT NOT NULL DEFAULT '',
+    action_taken TEXT NOT NULL DEFAULT '',
+    qc_rule_id   TEXT NOT NULL DEFAULT ''
+);
+
+-- A critical result that was telephoned. The call is part of the result, so it
+-- is recorded beside it rather than in a notebook.
+CREATE TABLE IF NOT EXISTS work_critical_call (
+    call_id     TEXT PRIMARY KEY,
+    case_id     TEXT NOT NULL,
+    crit_id     TEXT NOT NULL,
+    called_at   TEXT NOT NULL,
+    called_by   TEXT NOT NULL DEFAULT '',
+    called_whom TEXT NOT NULL,
+    said_en     TEXT NOT NULL DEFAULT '',
+    reached     INTEGER NOT NULL DEFAULT 1 CHECK (reached IN (0,1))
+);
+
+CREATE INDEX IF NOT EXISTS ix_qc_target ON work_qc_result(target_type, target_id, run_at);
+CREATE INDEX IF NOT EXISTS ix_call_case ON work_critical_call(case_id);

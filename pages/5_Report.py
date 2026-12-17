@@ -6,7 +6,7 @@ import json
 
 import streamlit as st
 
-from ui import cases, engine, state, theme
+from ui import cases, db, engine, release, state, theme
 
 theme.page("Report", "📄")
 ref = state.reference_connection()
@@ -17,6 +17,13 @@ theme.header("Final report", "Everything on this page came from a recorded step"
 case = state.require_case(work)
 spec = engine.specimen(ref, case["specimen_id"])
 theme.stepper("reported" if case["status"] == "reported" else "ast")
+
+template = db.one(ref, """SELECT * FROM report_template
+                          WHERE scope_type = 'specimen' AND scope_value = ?""",
+                  (case["specimen_id"],)) or db.one(ref, """
+                  SELECT * FROM report_template WHERE scope_type = 'group'
+                  AND scope_value = ?""", (spec["specimen_group"],)) or db.one(ref, """
+                  SELECT * FROM report_template WHERE scope_type = 'all'""")
 
 lines = [f"Accession: {case['accession']}",
          f"Patient: {case['patient_ref']} {case['patient_name']}".strip(),
@@ -31,11 +38,13 @@ if case["acceptance"] != "accepted":
               case["acceptance_note"], ""]
 
 reads = cases.reads(work, case["case_id"])
-if reads:
-    lines.append("Culture:")
+if reads and all(r["growth"] == "no_growth" for r in reads):
+    lines += [template["no_growth_en"], template["no_growth_ar"], ""]
+elif reads:
+    lines.append(template["growth_header_en"] or "Culture:")
     for r in reads:
         bit = f"  - {r['growth'].replace('_', ' ')}"
-        if r["colony_count"]:
+        if r["colony_count"] and template["quantity_shown"]:
             bit += f", {r['colony_count']} {r['count_unit']}".rstrip()
         if r["significance"]:
             bit += f" - {r['significance']} ({r['rule_id']})"
@@ -69,11 +78,24 @@ for iso in cases.isolates(work, case["case_id"]):
     elif iso["outcome_type"] == "stop_safety":
         lines.append(f"Isolate {iso['label']}: bench work stopped on safety grounds.")
 
+if template["footer_en"]:
+    lines += ["", template["footer_en"], template["footer_ar"]]
+
 body = "\n".join(lines)
 edited = st.text_area("Report", value=body, height=420)
 
+verdicts = release.evaluate(ref, work, case)
+settled = {e["rule_ref"] for e in cases.events(work, case["case_id"])
+           if e["step"] == "release_gate"}
+open_gates = [v for v in verdicts if v["state"] != "pass" and v["gate"] not in settled]
+if open_gates:
+    st.error(f"{len(open_gates)} release gate(s) are open: "
+             f"{', '.join(v['gate'].replace('_', ' ') for v in open_gates)}. "
+             f"The report cannot be issued until each one is passed or settled by name.")
+    st.page_link("pages/7_Release.py", label="Open the release gate", icon="🚦")
+
 c1, c2, c3 = st.columns(3)
-if c1.button("Issue this report", type="primary"):
+if c1.button("Issue this report", type="primary", disabled=bool(open_gates)):
     cases.save_report(work, case["case_id"], edited, state.actor())
     cases.set_status(work, case["case_id"], "reported", state.actor())
     st.success("Report issued.")

@@ -176,3 +176,52 @@ def reports(con, case_id: str) -> list:
 
 def events(con, case_id: str) -> list:
     return db.rows(con, "SELECT * FROM work_event WHERE case_id = ? ORDER BY event_id", (case_id,))
+
+
+# ------------------------------------------------------------- phase 5 ------
+
+def record_qc(con, qc_id: str, target_type: str, target_id: str, outcome: str,
+              lot_number: str, expiry: str, observed: str, action: str,
+              qc_rule_id: str = "", actor: str = "") -> str:
+    qc_result_id = _id("QCR")
+    con.execute("""INSERT INTO work_qc_result (qc_result_id, qc_id, target_type, target_id,
+                                               run_at, run_by, lot_number, expiry, outcome,
+                                               observed_en, action_taken, qc_rule_id)
+                   VALUES (?,?,?,?,?,?,?,?,?,?,?,?)""",
+                (qc_result_id, qc_id, target_type, target_id, now(), actor, lot_number,
+                 expiry, outcome, observed, action, qc_rule_id))
+    con.commit()
+    return qc_result_id
+
+
+def qc_results(con, target_type: str = "", target_id: str = "") -> list:
+    if target_type:
+        return db.rows(con, """SELECT * FROM work_qc_result
+                               WHERE target_type = ? AND target_id = ?
+                               ORDER BY run_at DESC""", (target_type, target_id))
+    return db.rows(con, "SELECT * FROM work_qc_result ORDER BY run_at DESC LIMIT 500")
+
+
+def record_call(con, case_id: str, crit_id: str, whom: str, said: str, reached: int,
+                actor: str = "") -> str:
+    call_id = _id("CALL")
+    con.execute("""INSERT INTO work_critical_call (call_id, case_id, crit_id, called_at,
+                                                   called_by, called_whom, said_en, reached)
+                   VALUES (?,?,?,?,?,?,?,?)""",
+                (call_id, case_id, crit_id, now(), actor, whom, said, reached))
+    con.commit()
+    log(con, case_id, "critical_call",
+        f"{crit_id} telephoned to {whom}" if reached else f"{crit_id}: could not reach {whom}",
+        crit_id, actor)
+    return call_id
+
+
+def calls(con, case_id: str) -> list:
+    return db.rows(con, "SELECT * FROM work_critical_call WHERE case_id = ? ORDER BY called_at",
+                   (case_id,))
+
+
+def record_release(con, case_id: str, gate: str, decision: str, note: str,
+                   actor: str = "") -> None:
+    """A gate a person settled. It goes in the audit trail, never in a flag."""
+    log(con, case_id, "release_gate", f"{gate}: {decision}. {note}".strip(), gate, actor)

@@ -95,13 +95,15 @@ with right:
         "Organisms": db.scalar(ref, "SELECT COUNT(*) FROM organism_master"),
         "Antimicrobials": db.scalar(ref, "SELECT COUNT(*) FROM antimicrobial_master"),
         "Breakpoints": db.scalar(ref, "SELECT COUNT(*) FROM breakpoint"),
+        "QC schedules": db.scalar(ref, "SELECT COUNT(*) FROM qc_schedule"),
     }
     st.dataframe([{"Table": k, "Rows": v} for k, v in counts.items()],
                  use_container_width=True, hide_index=True)
     pending = (db.scalar(ref, "SELECT COUNT(*) FROM v_pending_scientific_review") +
                db.scalar(ref, "SELECT COUNT(*) FROM v_pending_culture_review") +
                db.scalar(ref, "SELECT COUNT(*) FROM v_pending_identification_review") +
-               db.scalar(ref, "SELECT COUNT(*) FROM v_pending_ast_review"))
+               db.scalar(ref, "SELECT COUNT(*) FROM v_pending_ast_review") +
+               db.scalar(ref, "SELECT COUNT(*) FROM v_pending_qc_review"))
     if pending:
         st.warning(f"{pending} rows still wait on scientific review.")
-        st.page_link("pages/7_Review_and_approval.py", label="Review and approve", icon="✅")
+        st.page_link("pages/9_Review_and_approval.py", label="Review and approve", icon="✅")

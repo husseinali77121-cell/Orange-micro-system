@@ -28,9 +28,10 @@ LAYERS = {
     "Culture workflow": ("culture", "v_pending_culture_review"),
     "Identification": ("identification", "v_pending_identification_review"),
     "AST intelligence": ("ast", "v_pending_ast_review"),
+    "QC and reporting": ("qc", "v_pending_qc_review"),
 }
 
-cols = st.columns(4)
+cols = st.columns(len(LAYERS))
 for col, (title, (layer, view)) in zip(cols, LAYERS.items()):
     counts = approve_rows.layer_counts(layer)
     theme.kpi(col, title, sum(c["unsigned"] for c in counts), "#FFF0E2")

@@ -26,6 +26,9 @@ CREATE TABLE IF NOT EXISTS guideline_source (
     edition_verified  INTEGER NOT NULL DEFAULT 0 CHECK (edition_verified IN (0,1)),
     scope             TEXT,                      -- what this source is used for in the system
     adopted_by_lab    INTEGER NOT NULL DEFAULT 0 CHECK (adopted_by_lab IN (0,1)),
+    -- The date the edition stops being current, where the publisher states one.
+    -- An expired source blocks release (release_rule REL-004); it is not a warning.
+    valid_until       TEXT NOT NULL DEFAULT '',
     review_date       TEXT DEFAULT '',
     reviewed_by       TEXT DEFAULT '',
     notes             TEXT DEFAULT ''
@@ -1068,3 +1071,178 @@ FROM breakpoint WHERE review_date = '' OR needs_decision = 1
 UNION ALL
 SELECT 'therapeutic_appropriateness', ta_id, agent_id || ' at ' || site_scope_value, source_ref, needs_decision
 FROM therapeutic_appropriateness WHERE review_date = '' OR needs_decision = 1;
+
+-- ===========================================================================
+-- Phase 5: QC and Reporting Engine (schema 0.5.0)
+--
+-- The layer that decides whether a result may leave the laboratory at all.
+-- Three ideas hold it together:
+--
+--   * A control that was never run is not a control that passed. Nothing here
+--     treats a missing QC record as a pass.
+--   * A medium, a method or an agent whose control strain the laboratory does
+--     not hold cannot be quality controlled, and therefore cannot release a
+--     result. The strain inventory is data, not an assumption.
+--   * Releasing is a gate, not a formatting step. Every gate in release_rule is
+--     a reason a result is held, and each one names who may lift it, if anyone.
+--
+-- The recorded control results themselves are NOT here: they are bench records
+-- and live in work_schema.sql with the patient data, for the same reason the
+-- culture reads do.
+-- ===========================================================================
+
+-- What must be controlled, with what, and how often.
+CREATE TABLE IF NOT EXISTS qc_schedule (
+    qc_id               TEXT PRIMARY KEY,
+    target_type         TEXT NOT NULL CHECK (target_type IN
+                            ('medium','ast_method','agent','stain','reagent','equipment')),
+    target_id           TEXT NOT NULL,
+    control_organism_id TEXT NOT NULL DEFAULT '',
+    strain_designation  TEXT NOT NULL DEFAULT '',
+    qc_role             TEXT NOT NULL DEFAULT '' CHECK (qc_role IN
+                            ('','growth','inhibition','differential','susceptibility',
+                             'reaction','sterility','performance')),
+    frequency           TEXT NOT NULL CHECK (frequency IN
+                            ('each_lot','each_shipment','each_run','daily','weekly',
+                             'monthly','on_repair','per_lab_policy')),
+    trigger_event_en    TEXT NOT NULL DEFAULT '',
+    acceptance_en       TEXT NOT NULL,
+    -- Deliberately not a boolean: the laboratory has not yet said which strains
+    -- it holds, and 'unknown' must stay sayable.
+    strain_available    TEXT NOT NULL DEFAULT 'unknown'
+                        CHECK (strain_available IN ('yes','no','unknown')),
+    documented_in_en    TEXT NOT NULL DEFAULT '',
+    source_ref          TEXT NOT NULL,
+    rule_version        TEXT NOT NULL DEFAULT '',
+    review_date         TEXT NOT NULL DEFAULT '',
+    reviewed_by         TEXT NOT NULL DEFAULT '',
+    needs_decision      INTEGER NOT NULL DEFAULT 0 CHECK (needs_decision IN (0,1)),
+    FOREIGN KEY (source_ref) REFERENCES guideline_source(source_ref)
+);
+
+-- What a failed control does to the results around it.
+CREATE TABLE IF NOT EXISTS qc_rule (
+    qc_rule_id      TEXT PRIMARY KEY,
+    scope_type      TEXT NOT NULL CHECK (scope_type IN
+                        ('all','target_type','target','frequency')),
+    scope_value     TEXT NOT NULL DEFAULT '*',
+    condition_en    TEXT NOT NULL,
+    hold_scope      TEXT NOT NULL CHECK (hold_scope IN
+                        ('none','current_run','since_last_pass','all_on_target',
+                         'all_using_lot')),
+    blocks_release  INTEGER NOT NULL DEFAULT 1 CHECK (blocks_release IN (0,1)),
+    action_en       TEXT NOT NULL,
+    repeat_en       TEXT NOT NULL DEFAULT '',
+    escalate_en     TEXT NOT NULL DEFAULT '',
+    report_comment_en TEXT NOT NULL DEFAULT '',
+    source_ref      TEXT NOT NULL,
+    rule_version    TEXT NOT NULL DEFAULT '',
+    review_date     TEXT NOT NULL DEFAULT '',
+    reviewed_by     TEXT NOT NULL DEFAULT '',
+    needs_decision  INTEGER NOT NULL DEFAULT 0 CHECK (needs_decision IN (0,1)),
+    FOREIGN KEY (source_ref) REFERENCES guideline_source(source_ref)
+);
+
+-- The shape of the released report, per specimen group.
+CREATE TABLE IF NOT EXISTS report_template (
+    template_id       TEXT PRIMARY KEY,
+    scope_type        TEXT NOT NULL CHECK (scope_type IN ('all','group','specimen')),
+    scope_value       TEXT NOT NULL DEFAULT '*',
+    section_order     TEXT NOT NULL,
+    no_growth_en      TEXT NOT NULL DEFAULT '',
+    no_growth_ar      TEXT NOT NULL DEFAULT '',
+    growth_header_en  TEXT NOT NULL DEFAULT '',
+    growth_header_ar  TEXT NOT NULL DEFAULT '',
+    quantity_shown    INTEGER NOT NULL DEFAULT 0 CHECK (quantity_shown IN (0,1)),
+    show_therapeutic  INTEGER NOT NULL DEFAULT 0 CHECK (show_therapeutic IN (0,1)),
+    footer_en         TEXT NOT NULL DEFAULT '',
+    footer_ar         TEXT NOT NULL DEFAULT '',
+    notes             TEXT NOT NULL DEFAULT '',
+    source_ref        TEXT NOT NULL,
+    rule_version      TEXT NOT NULL DEFAULT '',
+    review_date       TEXT NOT NULL DEFAULT '',
+    reviewed_by       TEXT NOT NULL DEFAULT '',
+    needs_decision    INTEGER NOT NULL DEFAULT 0 CHECK (needs_decision IN (0,1)),
+    FOREIGN KEY (source_ref) REFERENCES guideline_source(source_ref)
+);
+
+-- The final gate. Each row is a reason a result is held back.
+CREATE TABLE IF NOT EXISTS release_rule (
+    release_id      TEXT PRIMARY KEY,
+    gate            TEXT NOT NULL UNIQUE CHECK (gate IN
+                        ('rules_approved','qc_passed','strain_inventory_known',
+                         'source_in_date','identification_confirmed','breakpoint_present',
+                         'phenotype_workup_complete','no_holding_report_rule',
+                         'critical_result_called','specimen_accepted')),
+    condition_en    TEXT NOT NULL,
+    blocks_release  INTEGER NOT NULL DEFAULT 1 CHECK (blocks_release IN (0,1)),
+    severity        TEXT NOT NULL CHECK (severity IN ('block','warn')),
+    override_allowed INTEGER NOT NULL DEFAULT 0 CHECK (override_allowed IN (0,1)),
+    override_by_en  TEXT NOT NULL DEFAULT '',
+    action_en       TEXT NOT NULL,
+    rationale_en    TEXT NOT NULL,
+    source_ref      TEXT NOT NULL,
+    rule_version    TEXT NOT NULL DEFAULT '',
+    review_date     TEXT NOT NULL DEFAULT '',
+    reviewed_by     TEXT NOT NULL DEFAULT '',
+    needs_decision  INTEGER NOT NULL DEFAULT 0 CHECK (needs_decision IN (0,1)),
+    FOREIGN KEY (source_ref) REFERENCES guideline_source(source_ref)
+);
+
+-- What is telephoned rather than printed.
+CREATE TABLE IF NOT EXISTS critical_result (
+    crit_id         TEXT PRIMARY KEY,
+    trigger_type    TEXT NOT NULL CHECK (trigger_type IN
+                        ('organism','phenotype','specimen_group','growth','stain')),
+    trigger_value   TEXT NOT NULL,
+    condition_en    TEXT NOT NULL,
+    call_within_min TEXT NOT NULL DEFAULT '',
+    call_whom_en    TEXT NOT NULL,
+    message_en      TEXT NOT NULL,
+    record_en       TEXT NOT NULL,
+    unreachable_en  TEXT NOT NULL DEFAULT '',
+    also_notify_en  TEXT NOT NULL DEFAULT '',
+    source_ref      TEXT NOT NULL,
+    rule_version    TEXT NOT NULL DEFAULT '',
+    review_date     TEXT NOT NULL DEFAULT '',
+    reviewed_by     TEXT NOT NULL DEFAULT '',
+    needs_decision  INTEGER NOT NULL DEFAULT 0 CHECK (needs_decision IN (0,1)),
+    FOREIGN KEY (source_ref) REFERENCES guideline_source(source_ref)
+);
+
+-- What is controlled, and whether the control can be run at all.
+CREATE VIEW IF NOT EXISTS v_qc_plan AS
+SELECT q.qc_id, q.target_type, q.target_id,
+       COALESCE(m.name_en, am.name_en, q.target_id) AS target_name_en,
+       q.control_organism_id, o.name_en AS control_organism_en, q.strain_designation,
+       q.qc_role, q.frequency, q.acceptance_en, q.strain_available,
+       q.source_ref, q.needs_decision
+FROM qc_schedule q
+LEFT JOIN culture_media_master m   ON m.media_id = q.target_id
+LEFT JOIN antimicrobial_master am  ON am.agent_id = q.target_id
+LEFT JOIN organism_master o        ON o.organism_id = q.control_organism_id;
+
+-- Everything that stands between a finished bench result and a released report.
+CREATE VIEW IF NOT EXISTS v_release_gates AS
+SELECT release_id, gate, condition_en, severity, blocks_release, override_allowed,
+       override_by_en, action_en, needs_decision
+FROM release_rule
+ORDER BY CASE severity WHEN 'block' THEN 0 ELSE 1 END, release_id;
+
+-- Fail-safe view: QC and reporting rows not yet approved.
+CREATE VIEW IF NOT EXISTS v_pending_qc_review AS
+SELECT 'qc_schedule' AS table_name, qc_id AS row_key,
+       target_type || ' ' || target_id AS label, source_ref, needs_decision
+FROM qc_schedule WHERE review_date = '' OR needs_decision = 1
+UNION ALL
+SELECT 'qc_rule', qc_rule_id, condition_en, source_ref, needs_decision
+FROM qc_rule WHERE review_date = '' OR needs_decision = 1
+UNION ALL
+SELECT 'report_template', template_id, scope_type || ' ' || scope_value, source_ref, needs_decision
+FROM report_template WHERE review_date = '' OR needs_decision = 1
+UNION ALL
+SELECT 'release_rule', release_id, gate, source_ref, needs_decision
+FROM release_rule WHERE review_date = '' OR needs_decision = 1
+UNION ALL
+SELECT 'critical_result', crit_id, trigger_type || ' ' || trigger_value, source_ref, needs_decision
+FROM critical_result WHERE review_date = '' OR needs_decision = 1;

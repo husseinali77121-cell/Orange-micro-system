@@ -60,6 +60,11 @@ TABLES = {
     "ast_reporting_rule": ("ast_reporting_rule.csv", "ast_rule_id", "condition_en"),
     "breakpoint": ("breakpoint.csv", "breakpoint_id", "agent_id"),
     "therapeutic_appropriateness": ("therapeutic_appropriateness.csv", "ta_id", "agent_id"),
+    "qc_schedule": ("qc_schedule.csv", "qc_id", "target_id"),
+    "qc_rule": ("qc_rule.csv", "qc_rule_id", "condition_en"),
+    "report_template": ("report_template.csv", "template_id", "scope_value"),
+    "release_rule": ("release_rule.csv", "release_id", "gate"),
+    "critical_result": ("critical_result.csv", "crit_id", "trigger_value"),
 }
 
 LAYERS = {
@@ -73,6 +78,7 @@ LAYERS = {
             "intrinsic_resistance", "ast_method", "ast_panel", "ast_panel_agent",
             "resistance_phenotype", "ast_reporting_rule", "breakpoint",
             "therapeutic_appropriateness"],
+    "qc": ["qc_schedule", "qc_rule", "report_template", "release_rule", "critical_result"],
 }
 
 JUSTIFICATION = (

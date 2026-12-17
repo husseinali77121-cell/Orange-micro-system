@@ -345,6 +345,8 @@ The program follows one specimen from receipt to report:
 | Identification | enter the tree by Gram and morphology, one biochemical test at a time |
 | AST | the panel for that organism, the measured value read against the breakpoint |
 | Report | the final report, built only from recorded steps, with the audit trail |
+| QC | what must be controlled, what was run, and what a failed control holds |
+| Release | every gate between a finished result and a released report |
 | Reference | the approved tables themselves |
 | Review and approval | what still waits on a signature, and the button that signs a layer |
 
@@ -357,3 +359,34 @@ about a patient, on the AST page as in the schema.
 Bench records are written to `work/orange_work.db`, which is patient data and is
 not committed. See `docs/INTEGRATION.md` for the boundary that a later merge with
 Microbiology CDSS / Orange Microbiology New is meant to use.
+
+## Phase 5: QC and Reporting Engine
+
+The layer that decides whether a result may leave the laboratory at all.
+
+| Table | Rows | What it settles |
+|---|---|---|
+| `qc_schedule` | 212 | what is controlled, with which strain, how often, and what counts as a pass |
+| `qc_rule` | 14 | what a failed control holds, how far back, and what is repeated |
+| `report_template` | 18 | the shape of the released report per specimen group, in Arabic and English |
+| `release_rule` | 10 | the gates; `rules_approved`, `qc_passed` and `breakpoint_present` are the fail-safe and the build refuses to run without them |
+| `critical_result` | 40 | what is telephoned rather than printed, and how the call is recorded |
+
+The recorded control results are not here: they are bench records and live in
+`work/orange_work.db` beside the patient data, with the lot number and the
+operator, because a control with no lot number proves nothing.
+
+`ui/release.py` answers one question per gate and has three answers, not two:
+pass, block, and **ask**. A gate the record cannot settle is never passed
+quietly - it is put to the person releasing the report and their answer is
+written into the audit trail with their name on it. A missing QC record counts
+as block, not ask.
+
+`guideline_source` gained a `valid_until` column so that an expired edition is a
+blocker rather than a note: EUCAST v 16.1 expires on 31 December 2026.
+
+What phase 5 asks the laboratory, in `review/qc_open_questions.md`: which control
+strains it holds (212 scheduled controls name one and none is confirmed), how
+often susceptibility control is run, the call list and the time limit for a
+critical result, the control strains for five AST methods, and the Egyptian
+notification route.

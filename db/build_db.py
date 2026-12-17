@@ -63,6 +63,12 @@ LOAD_ORDER = [
     ("ast_reporting_rule", "ast_reporting_rule.csv"),
     ("breakpoint", "breakpoint.csv"),
     ("therapeutic_appropriateness", "therapeutic_appropriateness.csv"),
+    # phase 5
+    ("qc_schedule", "qc_schedule.csv"),
+    ("qc_rule", "qc_rule.csv"),
+    ("report_template", "report_template.csv"),
+    ("release_rule", "release_rule.csv"),
+    ("critical_result", "critical_result.csv"),
 ]
 
 # Columns that are declared INTEGER in the schema but may legitimately carry a
@@ -585,6 +591,121 @@ def build(check_only: bool = False) -> int:
         if sst == "all" and ssv != "*":
             problems.append(f"therapeutic row {tid} has site scope all but a value of {ssv}")
 
+
+    # ---- phase 5: QC and reporting ----------------------------------------
+    media_ids = {r[0] for r in conn.execute("SELECT media_id FROM culture_media_master")}
+    method_ids = {r[0] for r in conn.execute("SELECT method_id FROM ast_method")}
+    test_ids = {r[0] for r in conn.execute("SELECT test_id FROM identification_test")}
+    agent_ids_all = {r[0] for r in conn.execute("SELECT agent_id FROM antimicrobial_master")}
+    organism_ids_all = {r[0] for r in conn.execute("SELECT organism_id FROM organism_master")}
+    phenotype_ids = {r[0] for r in conn.execute("SELECT phenotype_id FROM resistance_phenotype")}
+
+    for (qid, ttype, tid, org, strain, avail, acc) in conn.execute(
+        """SELECT qc_id, target_type, target_id, control_organism_id, strain_designation,
+                  strain_available, acceptance_en FROM qc_schedule"""):
+        known = {"medium": media_ids, "ast_method": method_ids, "agent": agent_ids_all,
+                 "stain": test_ids, "reagent": test_ids}.get(ttype)
+        if known is not None and tid not in known:
+            problems.append(f"QC schedule {qid} controls {ttype} {tid}, which does not exist")
+        if org and org not in organism_ids_all:
+            problems.append(f"QC schedule {qid} names control organism {org}, which does not exist")
+        if not org and not strain.strip():
+            problems.append(f"QC schedule {qid} names neither a control organism nor a strain")
+        if not acc.strip():
+            problems.append(f"QC schedule {qid} says what to run but not what counts as a pass")
+        # The capability rule of the whole project, applied to QC: nothing claims
+        # a strain the laboratory has not said it holds.
+        if avail == "yes":
+            held = conn.execute(
+                "SELECT strain_held_by_lab FROM media_qc_organism WHERE media_id = ? "
+                "AND organism_id = ?", (tid, org)).fetchone()
+            if not held or held[0] != "yes":
+                problems.append(
+                    f"QC schedule {qid} says the control strain is available, which no "
+                    f"inventory row supports")
+
+    # Every target that can be controlled must be, or a result from it can never be released.
+    scheduled = {r[0] for r in conn.execute(
+        "SELECT target_id FROM qc_schedule WHERE target_type = 'medium'")}
+    for mid, name, available in conn.execute(
+        "SELECT media_id, name_en, lab_available FROM culture_media_master"):
+        if mid not in scheduled:
+            problems.append(f"medium {mid} ({name}) has no QC schedule, so nothing it grows "
+                            f"could be released")
+    for mid, in conn.execute("SELECT method_id FROM ast_method"):
+        if not conn.execute("SELECT 1 FROM qc_schedule WHERE target_type = 'ast_method' "
+                            "AND target_id = ?", (mid,)).fetchone():
+            problems.append(f"AST method {mid} has no QC schedule")
+
+    for (rid, scope_type, scope_value, hold, blocks, action) in conn.execute(
+        """SELECT qc_rule_id, scope_type, scope_value, hold_scope, blocks_release, action_en
+           FROM qc_rule"""):
+        if not action.strip():
+            problems.append(f"QC rule {rid} describes a failure and no action")
+        if blocks and hold == "none":
+            problems.append(f"QC rule {rid} blocks release but holds nothing; one of the two "
+                            f"is wrong")
+        if scope_type == "target_type" and scope_value not in (
+                "medium", "ast_method", "agent", "stain", "reagent", "equipment"):
+            problems.append(f"QC rule {rid} scopes to unknown target type {scope_value}")
+        if scope_type == "all" and scope_value != "*":
+            problems.append(f"QC rule {rid} has scope all but a value of {scope_value}")
+
+    seen_scope = set()
+    for (tid, stype, svalue, sections) in conn.execute(
+        "SELECT template_id, scope_type, scope_value, section_order FROM report_template"):
+        if stype == "group" and svalue not in specimen_groups:
+            problems.append(f"report template {tid} points at unknown specimen group {svalue}")
+        if stype == "specimen" and svalue not in specimen_ids:
+            problems.append(f"report template {tid} points at unknown specimen {svalue}")
+        if (stype, svalue) in seen_scope:
+            problems.append(f"two report templates claim the same scope {stype} {svalue}")
+        seen_scope.add((stype, svalue))
+        if "organism" not in sections or "released_by" not in sections:
+            problems.append(f"report template {tid} leaves out the organism or who released it")
+    if not conn.execute("SELECT 1 FROM report_template WHERE scope_type = 'all'").fetchone():
+        problems.append("no default report template; a specimen group without one would print "
+                        "nothing")
+
+    blocking = conn.execute(
+        "SELECT count(*) FROM release_rule WHERE blocks_release = 1").fetchone()[0]
+    if not blocking:
+        problems.append("no release rule blocks anything; the release gate would be decoration")
+    for (rid, gate, blocks, severity, override, by) in conn.execute(
+        """SELECT release_id, gate, blocks_release, severity, override_allowed, override_by_en
+           FROM release_rule"""):
+        if blocks and severity != "block":
+            problems.append(f"release rule {rid} blocks release but is marked {severity}")
+        if override and not by.strip():
+            problems.append(f"release rule {rid} may be overridden but names nobody who may "
+                            f"do it")
+    for gate in ("rules_approved", "qc_passed", "breakpoint_present"):
+        row = conn.execute("SELECT blocks_release FROM release_rule WHERE gate = ?",
+                           (gate,)).fetchone()
+        if not row or not row[0]:
+            problems.append(f"the {gate} gate is missing or does not block; this is the "
+                            f"fail-safe the whole project rests on")
+
+    for (cid, ttype, tvalue, whom, record) in conn.execute(
+        """SELECT crit_id, trigger_type, trigger_value, call_whom_en, record_en
+           FROM critical_result"""):
+        if ttype == "organism" and tvalue not in organism_ids_all:
+            problems.append(f"critical result {cid} names unknown organism {tvalue}")
+        if ttype == "phenotype" and tvalue not in phenotype_ids:
+            problems.append(f"critical result {cid} names unknown phenotype {tvalue}")
+        if ttype == "specimen_group" and tvalue not in specimen_groups:
+            problems.append(f"critical result {cid} names unknown specimen group {tvalue}")
+        if ttype == "stain" and tvalue not in test_ids:
+            problems.append(f"critical result {cid} names unknown test {tvalue}")
+        if not whom.strip() or not record.strip():
+            problems.append(f"critical result {cid} must say who is called and how the call "
+                            f"is recorded")
+    for org, in conn.execute("SELECT organism_id FROM high_risk_organism"):
+        if not conn.execute("SELECT 1 FROM critical_result WHERE trigger_type = 'organism' "
+                            "AND trigger_value = ?", (org,)).fetchone():
+            problems.append(f"high risk organism {org} has no critical result rule, so nothing "
+                            f"would be telephoned")
+
     # The reference hierarchy must be a strict order, or 'CLSI first' means nothing.
     prec = [r[0] for r in conn.execute(
         "SELECT precedence FROM reference_hierarchy ORDER BY precedence")]
@@ -602,7 +723,7 @@ def build(check_only: bool = False) -> int:
                     f"reference hierarchy {hid} lets {src} set breakpoints but its edition is not verified")
 
     # ---- report -----------------------------------------------------------
-    print("Orange Microbiology Intelligence System - build (specimen + culture + identification + AST layers)")
+    print("Orange Microbiology Intelligence System - build (specimen + culture + identification + AST + QC layers)")
     print(f"built at {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M UTC')}")
     print("-" * 62)
     for table, count in summary:
@@ -619,6 +740,8 @@ def build(check_only: bool = False) -> int:
     print(f"  identification layer rows awaiting review  {pending3}")
     pending4 = conn.execute("SELECT count(*) FROM v_pending_ast_review").fetchone()[0]
     print(f"  AST layer rows awaiting review         {pending4}")
+    pending5 = conn.execute("SELECT count(*) FROM v_pending_qc_review").fetchone()[0]
+    print(f"  QC and reporting rows awaiting review  {pending5}")
     print(f"  specimens flagged needs_decision  {flagged}")
 
     if problems:
