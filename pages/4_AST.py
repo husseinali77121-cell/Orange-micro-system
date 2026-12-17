@@ -210,9 +210,18 @@ for agent in panel:
                 st.caption("Recorded for the laboratory and never printed.")
 
         if value.strip() and result["category"]:
+            # save_ast supersedes rather than replaces, and returns early when
+            # nothing changed, so this does not rewrite the row on every rerun.
             cases.save_ast(work, case["case_id"], iso["isolate_id"], agent["panel_id"], aid,
                            method, value, result["category"], bp_id, state.actor(),
                            1 if on_report else 0, "; ".join(notes), lot)
+        earlier = [h for h in cases.ast_history(work, iso["isolate_id"], aid)
+                   if h["superseded_at"]]
+        if earlier:
+            st.caption("Earlier readings: " + "; ".join(
+                f"{h['raw_value']} {h['category']} "
+                f"(replaced by {h['superseded_by'] or 'nobody named'} "
+                f"{h['superseded_at'][:16].replace('T', ' ')})" for h in earlier[:3]))
 
 st.divider()
 st.markdown("#### Phenotypes looked for on this isolate")

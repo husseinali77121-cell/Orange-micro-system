@@ -655,3 +655,90 @@ def test_b23_an_unfinished_phenotype_workup_blocks_the_release(ref, work):
                 if v["gate"] == "phenotype_workup_complete")
     assert gate["state"] == "block", \
         "a phenotype screened positive and never confirmed passed the release gate"
+
+
+# ------------------------------------------------------------- B-13 --------
+# save_ast deleted the previous row before writing the new one, so a corrected
+# value left nothing behind: no earlier reading, no time, no name. It is also
+# called while the page renders, so every interaction rewrote every row.
+
+def test_b13_a_corrected_reading_keeps_the_one_it_replaced(ref, work):
+    from ui import cases
+    case_id, isolate_id = _a_case_with_an_isolate(ref, work)
+    cases.save_ast(work, case_id, isolate_id, "P-1", "AB-001", "disk_diffusion",
+                   "22", "S", "BP-1", "first reader", 1, "")
+    cases.save_ast(work, case_id, isolate_id, "P-1", "AB-001", "disk_diffusion",
+                   "12", "R", "BP-1", "second reader", 1, "")
+    standing = cases.ast_results(work, isolate_id)
+    assert len(standing) == 1 and standing[0]["category"] == "R", \
+        "the reading that stands is not the newest one"
+    history = cases.ast_history(work, isolate_id, "AB-001")
+    assert len(history) == 2, "the corrected reading was deleted instead of superseded"
+    old = [h for h in history if h["superseded_at"]]
+    assert len(old) == 1 and old[0]["raw_value"] == "22"
+    assert old[0]["superseded_by"] == "second reader", \
+        "nobody is named against the correction"
+
+
+def test_b13_the_correction_is_written_into_the_audit_trail(ref, work):
+    from ui import cases
+    case_id, isolate_id = _a_case_with_an_isolate(ref, work)
+    cases.save_ast(work, case_id, isolate_id, "P-1", "AB-001", "disk_diffusion",
+                   "22", "S", "BP-1", "first reader", 1, "")
+    cases.save_ast(work, case_id, isolate_id, "P-1", "AB-001", "disk_diffusion",
+                   "12", "R", "BP-1", "second reader", 1, "")
+    changes = [e for e in cases.events(work, case_id) if e["step"] == "ast_changed"]
+    assert len(changes) == 1, "a changed susceptibility result left no event"
+    assert "'S' to 'R'" in changes[0]["detail"] and "second reader" in changes[0]["actor"]
+
+
+def test_b13_saving_the_same_reading_again_changes_nothing(ref, work):
+    from ui import cases
+    case_id, isolate_id = _a_case_with_an_isolate(ref, work)
+    first = cases.save_ast(work, case_id, isolate_id, "P-1", "AB-001", "disk_diffusion",
+                           "22", "S", "BP-1", "reader", 1, "")
+    for _ in range(4):  # the page calls this on every rerun
+        again = cases.save_ast(work, case_id, isolate_id, "P-1", "AB-001", "disk_diffusion",
+                               "22", "S", "BP-1", "reader", 1, "")
+        assert again == first
+    assert len(cases.ast_history(work, isolate_id, "AB-001")) == 1, \
+        "rendering the page rewrote the result"
+    assert [e for e in cases.events(work, case_id) if e["step"] == "ast_changed"] == []
+
+
+# ------------------------------------------------------------- B-12 --------
+# "Go back one step" deleted the identification step outright: a test done on a
+# patient's isolate disappeared on one click, with no name and no reason.
+
+def test_b12_a_withdrawn_step_is_kept_with_a_name_and_a_reason(ref, work):
+    from ui import cases
+    case_id, isolate_id = _a_case_with_an_isolate(ref, work)
+    cases.add_id_step(work, isolate_id, "ND-1", "IDT-001", "gram positive cocci", "", "tester")
+    step = cases.id_steps(work, isolate_id)[0]
+    cases.withdraw_id_step(work, case_id, step["step_id"], "wrong tube", "Dr Ahmed")
+    assert cases.id_steps(work, isolate_id) == [], "the step still stands"
+    gone = cases.withdrawn_id_steps(work, isolate_id)
+    assert len(gone) == 1, "the step was deleted instead of withdrawn"
+    assert gone[0]["withdrawn_by"] == "Dr Ahmed" and gone[0]["withdrawn_why"] == "wrong tube"
+    assert gone[0]["result"] == "gram positive cocci", "the reading itself was lost"
+    assert [e for e in cases.events(work, case_id) if e["step"] == "id_step_withdrawn"]
+
+
+def test_b12_a_step_is_not_withdrawn_without_a_name_or_a_reason(ref, work):
+    from ui import cases
+    case_id, isolate_id = _a_case_with_an_isolate(ref, work)
+    cases.add_id_step(work, isolate_id, "ND-1", "IDT-001", "cocci", "", "tester")
+    step = cases.id_steps(work, isolate_id)[0]
+    for why, who in (("", "Dr Ahmed"), ("wrong tube", "")):
+        with pytest.raises(ValueError):
+            cases.withdraw_id_step(work, case_id, step["step_id"], why, who)
+    assert len(cases.id_steps(work, isolate_id)) == 1, "the step went anyway"
+
+
+def test_b12_no_page_deletes_a_recorded_step_or_result():
+    for name in sorted(os.listdir(PAGES)):
+        if not name.endswith(".py"):
+            continue
+        source = open(os.path.join(PAGES, name), encoding="utf-8").read()
+        assert "DELETE FROM work_" not in source, \
+            f"{name} deletes a record of work instead of superseding it"

@@ -143,28 +143,103 @@ def add_id_step(con, isolate_id: str, node_id: str, test_id: str, result: str,
 
 
 def id_steps(con, isolate_id: str) -> list:
-    return db.rows(con, "SELECT * FROM work_id_step WHERE isolate_id = ? ORDER BY recorded_at",
-                   (isolate_id,))
+    """The steps that stand. A withdrawn step is history, not a deleted row."""
+    return db.rows(con, """SELECT * FROM work_id_step
+                           WHERE isolate_id = ? AND withdrawn_at = ''
+                           ORDER BY recorded_at""", (isolate_id,))
+
+
+def withdrawn_id_steps(con, isolate_id: str) -> list:
+    return db.rows(con, """SELECT * FROM work_id_step
+                           WHERE isolate_id = ? AND withdrawn_at != ''
+                           ORDER BY recorded_at""", (isolate_id,))
+
+
+def withdraw_id_step(con, case_id: str, step_id: str, why: str, actor: str = "") -> None:
+    """Take back an identification step without erasing it.
+
+    "Go back one step" deleted the row until the December review: a test that was
+    done on a patient's isolate disappeared on one click, with no name and no
+    reason. The step stays and is marked withdrawn instead.
+    """
+    if not actor.strip() or not why.strip():
+        raise ValueError("a step is withdrawn by a named person, with a reason")
+    step = db.one(con, "SELECT * FROM work_id_step WHERE step_id = ?", (step_id,))
+    if not step:
+        return
+    con.execute("""UPDATE work_id_step SET withdrawn_at = ?, withdrawn_by = ?, withdrawn_why = ?
+                   WHERE step_id = ?""", (now(), actor, why, step_id))
+    log(con, case_id, "id_step_withdrawn",
+        f"{step['test_id'] or step['node_id']} read as {step['result']!r} on "
+        f"{step['isolate_id']}, withdrawn: {why}", step["node_id"], actor)
+    con.commit()
+
+
+#: The fields a reading is made of. A save that changes none of them changes
+#: nothing, which is what stops the page rewriting every row on every rerun.
+AST_FIELDS = ("method", "raw_value", "category", "breakpoint_id", "reported",
+              "comment", "lot_number")
 
 
 def save_ast(con, case_id: str, isolate_id: str, panel_id: str, agent_id: str, method: str,
              raw_value: str, category: str, breakpoint_id: str, decided_by: str,
-             reported: int, comment: str, lot_number: str = "") -> None:
-    con.execute("DELETE FROM work_ast WHERE isolate_id = ? AND agent_id = ?",
-                (isolate_id, agent_id))
+             reported: int, comment: str, lot_number: str = "") -> str:
+    """Record a susceptibility reading, keeping the one it replaces.
+
+    This deleted the previous row until the December review, so a value that was
+    corrected left nothing behind: no previous reading, no time, no name. A
+    patient's result is not the laboratory's to erase, and a laboratory that
+    cannot show what a result used to say cannot answer a query about it.
+
+    It is also called while the page renders, not from a button, so returning
+    early when nothing changed is what keeps one reading from being rewritten
+    on every interaction.
+    """
+    incoming = {"method": method, "raw_value": raw_value, "category": category,
+                "breakpoint_id": breakpoint_id, "reported": int(reported),
+                "comment": comment, "lot_number": lot_number}
+    current = db.one(con, """SELECT * FROM work_ast
+                             WHERE isolate_id = ? AND agent_id = ? AND superseded_at = ''
+                             ORDER BY recorded_at DESC LIMIT 1""", (isolate_id, agent_id))
+    if current:
+        changed = [f for f in AST_FIELDS
+                   if str(current.get(f, "")) != str(incoming[f])]
+        if not changed:
+            return current["ast_id"]
+        con.execute("""UPDATE work_ast SET superseded_at = ?, superseded_by = ?
+                       WHERE ast_id = ?""", (now(), decided_by, current["ast_id"]))
+        log(con, case_id, "ast_changed",
+            f"{agent_id} on {isolate_id}: " + "; ".join(
+                f"{f} {current.get(f, '')!r} to {incoming[f]!r}" for f in changed),
+            breakpoint_id, decided_by)
+
+    ast_id = _id("AST")
     con.execute("""INSERT INTO work_ast (ast_id, isolate_id, case_id, panel_id, agent_id,
                                          method, raw_value, category, breakpoint_id,
                                          decided_by, reported, comment, recorded_at,
                                          lot_number)
                    VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
-                (_id("AST"), isolate_id, case_id, panel_id, agent_id, method, raw_value,
+                (ast_id, isolate_id, case_id, panel_id, agent_id, method, raw_value,
                  category, breakpoint_id, decided_by, reported, comment, now(), lot_number))
     con.commit()
+    return ast_id
 
 
 def ast_results(con, isolate_id: str) -> list:
-    return db.rows(con, "SELECT * FROM work_ast WHERE isolate_id = ? ORDER BY agent_id",
-                   (isolate_id,))
+    """The reading that stands for each agent. Superseded rows are history."""
+    return db.rows(con, """SELECT * FROM work_ast
+                           WHERE isolate_id = ? AND superseded_at = ''
+                           ORDER BY agent_id""", (isolate_id,))
+
+
+def ast_history(con, isolate_id: str, agent_id: str = "") -> list:
+    """Every reading recorded for an agent, newest first, superseded ones included."""
+    sql = "SELECT * FROM work_ast WHERE isolate_id = ?"
+    params = [isolate_id]
+    if agent_id:
+        sql += " AND agent_id = ?"
+        params.append(agent_id)
+    return db.rows(con, sql + " ORDER BY recorded_at DESC", params)
 
 
 class ReleaseRefused(Exception):

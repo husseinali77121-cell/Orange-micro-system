@@ -97,9 +97,17 @@ CREATE TABLE IF NOT EXISTS work_id_step (
     result     TEXT NOT NULL DEFAULT '',
     next_node  TEXT NOT NULL DEFAULT '',
     recorded_at TEXT NOT NULL,
-    recorded_by TEXT NOT NULL DEFAULT ''
+    recorded_by TEXT NOT NULL DEFAULT '',
+    -- A step that was taken back. The row stays: a test was done on a patient's
+    -- isolate and the record of it is not the laboratory's to erase. Until the
+    -- December review "go back one step" deleted it outright, with no name.
+    withdrawn_at TEXT NOT NULL DEFAULT '',
+    withdrawn_by TEXT NOT NULL DEFAULT '',
+    withdrawn_why TEXT NOT NULL DEFAULT ''
 );
 
+-- A susceptibility result. A row is never rewritten: a new reading supersedes
+-- the old one, which stays with the time and the name of whoever replaced it.
 CREATE TABLE IF NOT EXISTS work_ast (
     ast_id        TEXT PRIMARY KEY,
     isolate_id    TEXT NOT NULL,
@@ -114,7 +122,9 @@ CREATE TABLE IF NOT EXISTS work_ast (
     decided_by    TEXT NOT NULL DEFAULT '',
     reported      INTEGER NOT NULL DEFAULT 1,
     comment       TEXT NOT NULL DEFAULT '',
-    recorded_at   TEXT NOT NULL
+    recorded_at   TEXT NOT NULL,
+    superseded_at TEXT NOT NULL DEFAULT '',
+    superseded_by TEXT NOT NULL DEFAULT ''
 );
 
 -- body is what left the laboratory. generated_body is what the engines built
