@@ -922,7 +922,22 @@ def test_a_breakpoint_is_loaded_unsigned_and_signed_separately(conn):
         "SELECT count(*) FROM rule_audit WHERE table_name = 'breakpoint'").fetchone()[0]
     assert unsigned + signed == conn.execute(
         "SELECT count(*) FROM breakpoint").fetchone()[0]
-    assert audit == signed
+    # Every signed row has an act behind it. The reverse does not hold: the audit
+    # records acts, not the table as it stands now, so a breakpoint that was
+    # signed and later removed keeps its approval row. Three were removed on
+    # 17 December 2026, each the unrestricted half of a pair whose numbers were
+    # identical, so the audit carries three more rows than the table.
+    keys = {r[0] for r in conn.execute("SELECT breakpoint_id FROM breakpoint")}
+    audited = {r[0] for r in conn.execute(
+        "SELECT row_key FROM rule_audit WHERE table_name = 'breakpoint'")}
+    unaudited = sorted(r[0] for r in conn.execute(
+        "SELECT breakpoint_id FROM breakpoint WHERE review_date != '' "
+        "AND reviewed_by != ''") if r[0] not in audited)
+    assert unaudited == [], f"these rows were signed with no act behind them: {unaudited}"
+    removed = sorted(audited - keys)
+    assert removed == ["BP-0017", "BP-0022", "BP-0270"], \
+        f"the audit names breakpoints the table no longer holds: {removed}"
+    assert audit >= signed
 
 
 def test_the_therapeutic_rows_rest_on_a_clinical_source_not_a_laboratory_one(conn):

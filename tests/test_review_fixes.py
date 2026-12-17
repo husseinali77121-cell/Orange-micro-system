@@ -937,13 +937,22 @@ def test_b24_an_agent_published_two_ways_is_not_read_off_the_first_row(ref):
 
 
 def test_b24_identical_rows_do_not_ask_the_bench_to_choose(ref):
-    """Two rows that differ only by a narrowing note are not a choice."""
-    rows = db.rows(ref, """SELECT * FROM breakpoint
-                           WHERE agent_id = 'AB-079' AND organism_id = 'ORG-052'
-                             AND method = 'broth_microdilution'""")
-    assert len(rows) > 1, "the reference data no longer carries this pair"
-    assert len(engine.distinct_breakpoints(rows)) == 1, \
+    """Two rows that differ only by a narrowing note are not a choice.
+
+    The three pairs that were in the data when this was written - cefiderocol
+    and colistin against the Acinetobacter baumannii complex, and ofloxacin
+    against the Enterobacterales - were removed on 17 December 2026 because the
+    unrestricted row of each pair said nothing the restricted one did not. The
+    rule still has to hold for any pair that arrives later, so the pair is built
+    here instead of being read out of the data.
+    """
+    row = dict(db.one(ref, "SELECT * FROM breakpoint WHERE breakpoint_id = 'BP-0039'"))
+    twin = dict(row, breakpoint_id="BP-9999", applies_to_note="")
+    assert len(engine.distinct_breakpoints([row, twin])) == 1, \
         "rows with the same numbers were offered as a choice"
+    different = dict(row, breakpoint_id="BP-9998", mic_s_max="8")
+    assert len(engine.distinct_breakpoints([row, different])) == 2, \
+        "two rows that really do disagree were collapsed into one"
 
 
 def test_b24_distinct_breakpoints_keeps_the_hierarchy_order(ref):
