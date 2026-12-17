@@ -71,10 +71,18 @@ for iso in cases.isolates(work, case["case_id"]):
         # The engine decides, and it is given the identification state too: an
         # isolate that is not confirmed carries no susceptibility block, because a
         # table printed under "NOT REPORTED" is still read as a result.
+        # The organism's AST group and the specimen group are given too, because
+        # the reporting rules are written against those scopes and a report built
+        # without them silently skips every one of them.
+        group = engine.db.one(ref, "SELECT group_id FROM ast_group_member WHERE organism_id = ?",
+                              (iso["organism_id"],)) or {}
+        group_id = group.get("group_id", "")
         results = rules.reportable(ref, work, case["case_id"], iso["isolate_id"],
-                                   ast_rows, panel_by_agent, iso["id_status"])
+                                   ast_rows, panel_by_agent, iso["id_status"],
+                                   iso["organism_id"], group_id, spec["specimen_group"])
         held = rules.withheld(ref, work, iso["isolate_id"], ast_rows, panel_by_agent,
-                              iso["id_status"])
+                              iso["id_status"], iso["organism_id"], group_id,
+                              spec["specimen_group"])
         if held:
             st.caption(f"Isolate {iso['label']}, not printed: " + "; ".join(
                 f"{h['agent_id']} - {h['withheld_reason']}" for h in held[:8]))
@@ -83,8 +91,11 @@ for iso in cases.isolates(work, case["case_id"]):
             for r in results:
                 agent = engine.db.one(ref, "SELECT name_en FROM antimicrobial_master "
                                            "WHERE agent_id = ?", (r["agent_id"],)) or {}
+                shown = r["category"]
+                if r.get("forced_by"):
+                    shown = f"{r['category']} (rule {r['forced_by']})"
                 lines.append(f"    {agent.get('name_en', r['agent_id']):<32} "
-                             f"{r['raw_value']:>8}  {r['category']}"
+                             f"{r['raw_value']:>8}  {shown}"
                              + (f"   [{r['report_note']}]" if r.get("report_note") else ""))
             lines.append(f"  Method: {results[0]['method']}; interpreted against the "
                          f"approved breakpoint table.")

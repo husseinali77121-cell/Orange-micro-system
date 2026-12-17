@@ -279,7 +279,7 @@ def test_b16_a_confirmed_isolate_still_carries_its_susceptibility(ref, work):
 
 def test_b16_the_report_page_gives_the_engine_the_identification_state():
     source = open(os.path.join(PAGES, "5_Report.py"), encoding="utf-8").read()
-    assert 'panel_by_agent, iso["id_status"])' in source, \
+    assert 'panel_by_agent, iso["id_status"],' in source, \
         "the report page decides this itself again instead of asking the engine"
 
 
@@ -503,3 +503,155 @@ def test_b15_an_identification_that_stopped_short_asks_before_release(ref, work,
 def test_b15_a_finished_identification_passes(ref, work):
     assert _id_gate(ref, work,
                     _case_with_isolates(ref, work, ["identified"]))["state"] == "pass"
+
+
+# ------------------------------------------------------------- B-20 --------
+# 29 of 37 reporting rules were never carried out, and the AST page listed all
+# of them under the word "applied". Two things were missing: nothing resolved
+# action_target, and nothing recorded a phenotype, so the 13 rules scoped to one
+# could never match.
+
+def test_b20_an_agent_target_resolves_to_that_agent(ref):
+    assert rules.agents_in_target(ref, "AB-001") == {"AB-001"}
+
+
+def test_b20_a_drug_class_target_resolves_to_every_agent_in_it(ref):
+    agents = rules.agents_in_target(ref, "beta_lactam")
+    expected = {r["agent_id"] for r in db.rows(
+        ref, "SELECT agent_id FROM antimicrobial_master WHERE drug_class = 'beta_lactam'")}
+    assert agents == expected and len(agents) > 5, \
+        "a rule written against a drug class still names no agent"
+
+
+def test_b20_a_subclass_and_a_flag_target_resolve_too(ref):
+    assert rules.agents_in_target(ref, "cephalosporin_3"), "a subclass target names no agent"
+    flagged = rules.agents_in_target(ref, "urinary_only")
+    assert flagged == {r["agent_id"] for r in db.rows(
+        ref, "SELECT agent_id FROM antimicrobial_master WHERE urinary_only = 1")}
+
+
+def test_b20_an_empty_target_names_no_agent(ref):
+    assert rules.agents_in_target(ref, "") == set()
+
+
+def test_b20_a_phenotype_rule_is_in_force_only_once_it_is_confirmed(ref, work):
+    from ui import cases
+    rule = db.one(ref, """SELECT * FROM ast_reporting_rule
+                          WHERE action = 'force_resistant' AND scope_type = 'phenotype'
+                            AND action_target LIKE 'AB-%' LIMIT 1""")
+    case_id, isolate_id = _a_case_with_an_isolate(ref, work)
+    args = (ref, work, isolate_id, "", "", "")
+    assert rule["ast_rule_id"] not in {i["rule"]["ast_rule_id"]
+                                       for i in rules.reporting_actions(*args)}, \
+        "a phenotype rule was in force with no phenotype recorded"
+
+    cases.record_phenotype(work, case_id, isolate_id, rule["scope_value"],
+                           "positive", "pending", "", "tester")
+    assert rule["ast_rule_id"] not in {i["rule"]["ast_rule_id"]
+                                       for i in rules.reporting_actions(*args)}, \
+        "a positive screen was taken for a confirmation"
+
+    cases.record_phenotype(work, case_id, isolate_id, rule["scope_value"],
+                           "positive", "confirmed", "", "tester")
+    in_force = {i["rule"]["ast_rule_id"]: i for i in rules.reporting_actions(*args)}
+    assert rule["ast_rule_id"] in in_force, "a confirmed phenotype left its rule out of force"
+    assert rule["action_target"] in in_force[rule["ast_rule_id"]]["agents"]
+
+
+def test_b20_a_confirmed_phenotype_forces_the_category_on_the_report(ref, work):
+    from ui import cases
+    rule = db.one(ref, """SELECT * FROM ast_reporting_rule
+                          WHERE action = 'force_resistant' AND scope_type = 'phenotype'
+                            AND action_target LIKE 'AB-%' LIMIT 1""")
+    agent_id = rule["action_target"]
+    case_id, isolate_id = _a_case_with_an_isolate(ref, work)
+    cases.record_phenotype(work, case_id, isolate_id, rule["scope_value"],
+                           "positive", "confirmed", "", "tester")
+    panel = {agent_id: {"agent_id": agent_id, "report_mode": "routine",
+                        "cascade_trigger_en": "", "report_comment_en": ""}}
+    results = [{"agent_id": agent_id, "category": "S", "raw_value": "22", "reported": 1}]
+    out = rules.reportable(ref, work, case_id, isolate_id, results, panel, "identified",
+                           "", "", "")
+    assert len(out) == 1, "the result vanished instead of being reported resistant"
+    assert out[0]["category"] == "R", \
+        "a susceptible category reached the report although the phenotype forbids it"
+    assert out[0]["measured_category"] == "S", "the measured value was lost"
+    assert rule["ast_rule_id"] in out[0]["report_note"]
+
+
+def test_b20_a_site_rule_holds_its_agent_off_the_report(ref, work):
+    rule = db.one(ref, """SELECT * FROM ast_reporting_rule
+                          WHERE action = 'suppress_agent' AND scope_type = 'specimen_group'
+                            AND action_target LIKE 'AB-%' LIMIT 1""")
+    agent_id = rule["action_target"]
+    case_id, isolate_id = _a_case_with_an_isolate(ref, work)
+    panel = {agent_id: {"agent_id": agent_id, "report_mode": "routine",
+                        "cascade_trigger_en": "", "report_comment_en": ""}}
+    results = [{"agent_id": agent_id, "category": "S", "raw_value": "22", "reported": 1}]
+    assert rules.reportable(ref, work, case_id, isolate_id, results, panel, "identified",
+                            "", "", rule["scope_value"]) == [], \
+        f"{agent_id} was printed for a {rule['scope_value']} isolate"
+    assert rules.reportable(ref, work, case_id, isolate_id, results, panel, "identified",
+                            "", "", "other_site"), \
+        "the suppression reached a site the rule says nothing about"
+
+
+def test_b20_the_ast_page_no_longer_calls_every_rule_applied():
+    source = open(os.path.join(PAGES, "4_AST.py"), encoding="utf-8").read()
+    assert "applied: nothing is reported for this isolate" not in source, \
+        "the page tells the technologist a rule was applied when it was not"
+    assert "rules.reporting_actions(" in source, \
+        "the page lists the rules without asking which are in force"
+
+
+def test_b20_the_isolate_check_reads_group_scope_too():
+    source = open(os.path.join(ROOT, "ui", "rules.py"), encoding="utf-8").read()
+    body = source[source.index("def ast_for_isolate"):source.index("def agent_policy")]
+    assert "scope_type = 'group'" in body, "a rule written against the AST group is skipped"
+    assert "scope_type = 'all'" not in body, \
+        "an all-scope rule read here would refuse every isolate in the laboratory"
+
+
+# ------------------------------------------------------------- B-23 --------
+# critical_due() read two of the four trigger types, so the 10 phenotype rules
+# and the 2 stain rules could not be triggered by anything.
+
+def test_b23_a_confirmed_phenotype_raises_its_telephone_call(ref, work):
+    from ui import cases, release
+    rule = db.one(ref, "SELECT * FROM critical_result WHERE trigger_type = 'phenotype' LIMIT 1")
+    case = _a_case(ref, work)
+    isolate_id = cases.add_isolate(work, case["case_id"], "", "iso", "tester")
+    assert rule["crit_id"] not in {c["crit_id"] for c in release.critical_due(ref, work, case)}
+    cases.record_phenotype(work, case["case_id"], isolate_id, rule["trigger_value"],
+                           "positive", "confirmed", "", "tester")
+    assert rule["crit_id"] in {c["crit_id"] for c in release.critical_due(ref, work, case)}, \
+        "a confirmed phenotype on the critical list raised no call"
+
+
+def test_b23_a_positive_stain_raises_its_telephone_call(ref, work):
+    from ui import cases, release
+    rule = db.one(ref, "SELECT * FROM critical_result WHERE trigger_type = 'stain' LIMIT 1")
+    case = _a_case(ref, work)
+    isolate_id = cases.add_isolate(work, case["case_id"], "", "iso", "tester")
+    cases.add_id_step(work, isolate_id, "", rule["trigger_value"], "negative", "", "tester")
+    assert rule["crit_id"] not in {c["crit_id"] for c in release.critical_due(ref, work, case)}, \
+        "a stain read as negative raised a call"
+    cases.add_id_step(work, isolate_id, "", rule["trigger_value"],
+                      "gram positive cocci seen", "", "tester")
+    assert rule["crit_id"] in {c["crit_id"] for c in release.critical_due(ref, work, case)}, \
+        "organisms seen on a sterile site stain raised no call"
+
+
+def test_b23_an_unfinished_phenotype_workup_blocks_the_release(ref, work):
+    from ui import cases, release
+    case = _a_case(ref, work)
+    isolate_id = cases.add_isolate(work, case["case_id"], "", "iso", "tester")
+    work.execute("UPDATE work_isolate SET id_status = 'identified' WHERE isolate_id = ?",
+                 (isolate_id,))
+    pheno = db.one(ref, "SELECT phenotype_id FROM resistance_phenotype LIMIT 1")
+    cases.record_phenotype(work, case["case_id"], isolate_id, pheno["phenotype_id"],
+                           "positive", "not_done", "", "tester")
+    gate = next(v for v in release.evaluate(ref, work, case)
+                if v["gate"] == "phenotype_workup_complete")
+    assert gate["state"] == "block", \
+        "a phenotype screened positive and never confirmed passed the release gate"

@@ -210,3 +210,26 @@ CREATE TABLE IF NOT EXISTS work_ast_release (
 
 CREATE INDEX IF NOT EXISTS ix_override_case ON work_override(case_id);
 CREATE INDEX IF NOT EXISTS ix_astrel_isolate ON work_ast_release(isolate_id);
+
+-- A resistance phenotype looked for on an isolate: what the screen showed and
+-- what the confirmation showed. 21 phenotypes are described in the reference
+-- tables, 10 critical result rules and 13 reporting rules key on one, and until
+-- the December review the bench had nowhere to write one down, so every one of
+-- those rules was unreachable. A screen that was read is a finding whatever it
+-- showed, so a negative screen is recorded too.
+CREATE TABLE IF NOT EXISTS work_phenotype (
+    pheno_id     TEXT PRIMARY KEY,
+    case_id      TEXT NOT NULL,
+    isolate_id   TEXT NOT NULL,
+    phenotype_id TEXT NOT NULL,
+    screen       TEXT NOT NULL DEFAULT 'not_done'
+                 CHECK (screen IN ('not_done','positive','negative','equivocal')),
+    confirmation TEXT NOT NULL DEFAULT 'not_done'
+                 CHECK (confirmation IN ('not_done','pending','confirmed','excluded')),
+    note_en      TEXT NOT NULL DEFAULT '',
+    recorded_by  TEXT NOT NULL DEFAULT '',
+    recorded_at  TEXT NOT NULL
+);
+
+CREATE UNIQUE INDEX IF NOT EXISTS ix_pheno_isolate
+    ON work_phenotype(isolate_id, phenotype_id);

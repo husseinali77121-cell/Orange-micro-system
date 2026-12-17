@@ -264,9 +264,32 @@ def evaluate(ref, work, case: dict) -> list:
         add("breakpoint_present", "pass",
             "Every reported category names the breakpoint it came from.")
 
-    # 8. and 9. the two that a person settles
-    add("phenotype_workup_complete", "ask",
-        "Confirm that any phenotype screened positive has been worked up.")
+    # 9. the one that a person settles
+    # 8. the phenotypes, which the bench can now record. A screen that was read
+    # as positive and never confirmed is the gap this gate was written for, and
+    # it asked the question blindly until the December review.
+    open_screens, confirmed_now = [], []
+    for iso in isolates:
+        for pheno in cases.phenotypes(work, iso["isolate_id"]):
+            name = db.one(ref, "SELECT name_en FROM resistance_phenotype WHERE phenotype_id = ?",
+                          (pheno["phenotype_id"],)) or {}
+            said = f"{iso['isolate_id']} {name.get('name_en', pheno['phenotype_id'])}"
+            if pheno["screen"] in ("positive", "equivocal") and \
+                    pheno["confirmation"] in ("not_done", "pending"):
+                open_screens.append(f"{said}: screen {pheno['screen']}, "
+                                    f"confirmation {pheno['confirmation'].replace('_', ' ')}")
+            elif pheno["confirmation"] == "confirmed":
+                confirmed_now.append(said)
+    if open_screens:
+        add("phenotype_workup_complete", "block", " | ".join(open_screens[:4]) +
+            (" ..." if len(open_screens) > 4 else ""))
+    elif confirmed_now:
+        add("phenotype_workup_complete", "ask",
+            "Confirmed: " + "; ".join(confirmed_now[:4]) +
+            ". Confirm the reporting consequence and the infection control notice.")
+    else:
+        add("phenotype_workup_complete", "ask",
+            "No phenotype was screened on this case. Confirm that none was indicated.")
     add("no_holding_report_rule", "ask",
         "Confirm that the reporting rules in force have been applied, not bypassed.")
 
@@ -289,18 +312,56 @@ def evaluate(ref, work, case: dict) -> list:
     return verdicts
 
 
+#: How the bench writes a stain that showed nothing. A microscopy result is free
+#: text ("gram positive cocci in clusters"), so the negatives are listed and
+#: anything else counts as something seen. Which words the laboratory uses is
+#: Hussein's to settle; until he does, this fails safe by calling an unfamiliar
+#: reading positive rather than silently skipping the telephone call.
+STAIN_NOT_SEEN = ("", "not done", "pending", "negative", "no", "none",
+                  "none seen", "not seen", "no organisms seen", "no organisms",
+                  "no growth", "nil")
+
+
+def _stain_is_positive(result: str) -> bool:
+    return (result or "").strip().lower() not in STAIN_NOT_SEEN
+
+
 def critical_due(ref, work, case: dict) -> list:
-    """Which critical result rules this case has triggered."""
+    """Which critical result rules this case has triggered.
+
+    All four trigger types are read. Until the December review only organism and
+    growth were, so the 10 phenotype rules and the 2 stain rules - the carbapenemase
+    call, the vancomycin resistant enterococcus call, the acid fast stain - were
+    rules nobody could trigger.
+    """
     spec = db.one(ref, "SELECT specimen_group FROM specimen_master WHERE specimen_id = ?",
                   (case["specimen_id"],))
     group = spec["specimen_group"] if spec else ""
     due = []
-    organisms = {i["organism_id"] for i in cases.isolates(work, case["case_id"])
-                 if i["organism_id"]}
+    isolates = cases.isolates(work, case["case_id"])
+    organisms = {i["organism_id"] for i in isolates if i["organism_id"]}
+    phenotypes = set()
+    stains = {}
+    for iso in isolates:
+        phenotypes |= {p["phenotype_id"] for p in cases.confirmed_phenotypes(work,
+                                                                            iso["isolate_id"])}
+        for step in cases.id_steps(work, iso["isolate_id"]):
+            if step["test_id"] and _stain_is_positive(step["result"]):
+                stains[step["test_id"]] = step["result"]
     for rule in db.rows(ref, "SELECT * FROM critical_result"):
-        if rule["trigger_type"] == "organism" and rule["trigger_value"] in organisms:
+        kind, value = rule["trigger_type"], rule["trigger_value"]
+        if kind == "organism" and value in organisms:
             due.append(rule)
-        elif rule["trigger_type"] == "growth" and rule["trigger_value"] == group:
+        elif kind == "phenotype" and value in phenotypes:
+            due.append(rule)
+        elif kind == "stain" and value in stains:
+            # Only a stain that is read as positive, and only where the test the
+            # rule names is the one that was done.
+            row = db.one(ref, """SELECT test_class FROM identification_test
+                                 WHERE test_id = ?""", (value,))
+            if row and row["test_class"] == "microscopy":
+                due.append(rule)
+        elif kind == "growth" and value == group:
             if any(r["growth"] in ("growth", "mixed") for r in
                    cases.reads(work, case["case_id"])):
                 due.append(rule)

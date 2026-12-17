@@ -273,6 +273,49 @@ def record_qc(con, qc_id: str, target_type: str, target_id: str, outcome: str,
     return qc_result_id
 
 
+def record_phenotype(con, case_id: str, isolate_id: str, phenotype_id: str,
+                     screen: str, confirmation: str, note: str = "",
+                     actor: str = "") -> str:
+    """What the bench looked for on this isolate and what it found.
+
+    One row per isolate and phenotype, rewritten as the work goes on: the screen
+    is read first and the confirmation follows it.
+    """
+    existing = db.one(con, """SELECT pheno_id FROM work_phenotype
+                              WHERE isolate_id = ? AND phenotype_id = ?""",
+                      (isolate_id, phenotype_id))
+    pheno_id = existing["pheno_id"] if existing else _id("PHE")
+    if existing:
+        con.execute("""UPDATE work_phenotype SET screen = ?, confirmation = ?, note_en = ?,
+                                                 recorded_by = ?, recorded_at = ?
+                       WHERE pheno_id = ?""",
+                    (screen, confirmation, note, actor, now(), pheno_id))
+    else:
+        con.execute("""INSERT INTO work_phenotype (pheno_id, case_id, isolate_id, phenotype_id,
+                                                   screen, confirmation, note_en,
+                                                   recorded_by, recorded_at)
+                       VALUES (?,?,?,?,?,?,?,?,?)""",
+                    (pheno_id, case_id, isolate_id, phenotype_id, screen, confirmation,
+                     note, actor, now()))
+    log(con, case_id, "phenotype",
+        f"{phenotype_id} on {isolate_id}: screen {screen}, confirmation {confirmation}",
+        phenotype_id, actor)
+    con.commit()
+    return pheno_id
+
+
+def phenotypes(con, isolate_id: str) -> list:
+    return db.rows(con, "SELECT * FROM work_phenotype WHERE isolate_id = ? ORDER BY phenotype_id",
+                   (isolate_id,))
+
+
+def confirmed_phenotypes(con, isolate_id: str) -> list:
+    """Only the ones a person recorded as confirmed. A positive screen is not one."""
+    return db.rows(con, """SELECT * FROM work_phenotype
+                           WHERE isolate_id = ? AND confirmation = 'confirmed'
+                           ORDER BY phenotype_id""", (isolate_id,))
+
+
 def qc_results(con, target_type: str = "", target_id: str = "") -> list:
     if target_type:
         return db.rows(con, """SELECT * FROM work_qc_result
