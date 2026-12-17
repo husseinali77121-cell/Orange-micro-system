@@ -1,0 +1,28 @@
+panel_id,group_id,scope_type,scope_value,indication_en,notes,source_ref,rule_version,review_date,reviewed_by,needs_decision
+P-001,AG-01,all,*,Systemic Enterobacterales isolate from any site other than urine,The urinary agents are deliberately absent: they belong to the urine panel only.,CLSI-M100,1.0,,,0
+P-002,AG-01,group,urine,Enterobacterales isolate from urine,Adds the urinary agents and the urinary cefazolin result. The systemic agents still come from the systemic panel for a patient with pyelonephritis or bacteraemia.,CLSI-M100,1.0,,,0
+P-003,AG-02,all,*,Salmonella or Shigella isolate,"A deliberately short panel. Aminoglycosides and first and second generation cephalosporins are active in vitro and fail in the patient, so they are never reported.",CLSI-M100,1.0,,,0
+P-004,AG-03,all,*,Pseudomonas aeruginosa from any site,,CLSI-M100,1.0,,,0
+P-005,AG-04,all,*,Acinetobacter from any site,,CLSI-M100,1.0,,,0
+P-006,AG-05,all,*,Burkholderia cepacia complex,,CLSI-M100,1.0,,,0
+P-007,AG-06,all,*,Stenotrophomonas maltophilia,Trimethoprim-sulfamethoxazole is the agent of record and the only one with a firm breakpoint.,CLSI-M100,1.0,,,0
+P-008,AG-07,all,*,Other non-Enterobacterales Gram negative bacilli,,CLSI-M100,1.0,,,0
+P-009,AG-08,all,*,Staphylococcus from any site other than urine or a screening swab,,CLSI-M100,1.0,,,0
+P-010,AG-08,group,urine,Staphylococcus from urine,"Staphylococcus saprophyticus in a young woman with cystitis is treated on the syndrome, not on the panel.",CLSI-M100,1.0,,,0
+P-011,AG-08,group,screening,Staphylococcus aureus from a colonisation screen,A screening isolate is not an infection. Only the decolonisation agents are reported and the report says the isolate is a coloniser.,CLSI-M100,1.0,,,0
+P-012,AG-09,all,*,Enterococcus from any site other than urine,,CLSI-M100,1.0,,,0
+P-013,AG-09,group,urine,Enterococcus from urine,"Urinary enterococci need fewer agents, not more: nitrofurantoin and fosfomycin cover Enterococcus faecalis cystitis.",CLSI-M100,1.0,,,0
+P-014,AG-10,all,*,Haemophilus influenzae or parainfluenzae,,CLSI-M100,1.0,,,0
+P-015,AG-11,all,*,Neisseria gonorrhoeae,"Therapy is governed by the national treatment guideline, not by the panel. The panel exists for surveillance and for treatment failure.",CLSI-M100,1.0,,,0
+P-016,AG-12,all,*,Streptococcus pneumoniae from a non-meningeal site,,CLSI-M100,1.0,,,0
+P-017,AG-12,group,csf_cns,Streptococcus pneumoniae from cerebrospinal fluid,The meningitis breakpoints apply and vancomycin is added. The non-meningeal penicillin result must never be issued for a CSF isolate.,CLSI-M100,1.0,,,0
+P-018,AG-13,all,*,Beta-haemolytic streptococcus,Penicillin is reported susceptible without testing. Macrolide and clindamycin results are the reason the panel exists.,CLSI-M100,1.0,,,0
+P-019,AG-14,all,*,Viridans group streptococcus from a sterile site,,CLSI-M100,1.0,,,0
+P-020,AG-15,all,*,Neisseria meningitidis,Reported for surveillance and for prophylaxis decisions. Therapy never waits for it.,CLSI-M100,1.0,,,0
+P-021,AG-16,all,*,Anaerobe from a sterile site or a serious infection,"Released only for sterile site isolates, brain abscess, endocarditis, osteomyelitis, prosthetic infection and treatment failure. Routine anaerobe testing is not performed.",CLSI-M11,1.0,,,0
+P-022,AG-17,all,*,Fastidious or infrequently isolated organism,,CLSI-M45,1.0,,,0
+P-023,AG-18,all,*,"Mycobacterium tuberculosis complex, first line agents",,CLSI-M24,1.0,,,0
+P-024,AG-19,all,*,Non-tuberculous mycobacterium,,CLSI-M24,1.0,,,0
+P-025,AG-20,all,*,Yeast from a sterile site or an invasive infection,A yeast from a non-sterile site is usually colonisation and the panel is not released for it.,CLSI-M60,1.0,,,0
+P-026,AG-21,all,*,Mould from an invasive infection,,CLSI-M38,1.0,,,0
+P-027,AG-22,all,*,Dermatophyte with suspected terbinafine resistance,,CLSI-M38,1.0,,,0

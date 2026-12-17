@@ -1,0 +1,73 @@
+source_id,source_name_en,source_name_ar,body_system,site_sterility,normal_flora,flora_notes,source_ref,rule_version,review_date,reviewed_by,needs_decision
+SRC-BLOOD,Bloodstream,مجرى الدم,cardiovascular,sterile,none,Any growth is significant until proven to be skin contamination,CLSI-M47,,,,0
+SRC-BONEMARROW,Bone marrow,نخاع العظم,haematopoietic,sterile,none,Sterile site; used for brucella typhoid leishmania and disseminated fungal or mycobacterial disease,ASM-CMPH,,,,0
+SRC-CSF,Cerebrospinal fluid,السائل النخاعي,central_nervous,sterile,none,Sterile; any organism is potentially significant; never discard as contaminant without review,ASM-CMPH,,,,0
+SRC-CNS-TISSUE,Brain and CNS tissue,أنسجة المخ والجهاز العصبي,central_nervous,sterile,none,Sterile; obtained surgically,ASM-CMPH,,,,0
+SRC-CNS-DEVICE,CNS shunt or drain,تحويلة أو مصرف للسائل النخاعي,central_nervous,sterile,none,Device-associated; coagulase negative staphylococci and cutibacterium are often true pathogens here,IDSA-CPG,,,,0
+SRC-BLADDER,Bladder urine,بول المثانة,urinary,sterile,none,Urine in the bladder is sterile; flora is picked up during passage through the urethra,ASM-SPEC-MGMT,,,,0
+SRC-URETHRA,Urethra,مجرى البول,urinary,non_sterile,moderate,Distal urethra carries skin and genital flora,ASM-CMPH,,,,0
+SRC-UPPER-URINARY,Kidney ureter and nephrostomy,الكلية والحالب وفغر الكلية,urinary,sterile,none,Sterile when collected directly; bypasses the urethra,ASM-CMPH,,,,0
+SRC-URINARY-DIVERSION,Ileal conduit or urostomy,التحويلة البولية أو فغر البول,urinary,non_sterile,moderate,Conduit is colonised; growth must be read against the clinical picture not the count alone,ASM-SPEC-MGMT,,,,1
+SRC-PROSTATE,Prostate,البروستاتا,genital_male,variable,sparse,Specimen passes the urethra; localisation needs sequential urine fractions,ASM-CMPH,,,,0
+SRC-OROPHARYNX,Oropharynx and throat,البلعوم الفموي والحلق,upper_respiratory,non_sterile,heavy,Heavy mixed flora including viridans streptococci neisseria and anaerobes,ASM-CMPH,,,,0
+SRC-NASOPHARYNX,Nasopharynx,البلعوم الأنفي,upper_respiratory,non_sterile,heavy,Carriage site for pneumococcus meningococcus and haemophilus; carriage is not infection,ASM-CMPH,,,,0
+SRC-ANTERIOR-NARES,Anterior nares,فتحتا الأنف الأماميتان,upper_respiratory,non_sterile,moderate,Screening site for staphylococcus aureus carriage; not a site for diagnosing sinusitis,IDSA-CPG,,,,0
+SRC-SINUS,Paranasal sinus,الجيوب الأنفية,upper_respiratory,sterile,none,Normally sterile; a swab of the nose does not represent the sinus,IDSA-CPG,,,,0
+SRC-ORAL-CAVITY,Oral cavity and buccal mucosa,تجويف الفم والغشاء المخاطي,upper_respiratory,non_sterile,heavy,Heavy flora; routine aerobic culture of oral lesions is of limited value,ASM-SPEC-MGMT,,,,0
+SRC-LARYNX-EPIGLOTTIS,Larynx and epiglottis,الحنجرة ولسان المزمار,upper_respiratory,non_sterile,heavy,Swabbing a suspected acute epiglottitis can obstruct the airway; collection is a clinician decision,IDSA-CPG,,,,0
+SRC-TONSIL,Tonsil and peritonsillar space,اللوزة والمسافة حول اللوزة,upper_respiratory,variable,heavy,Surface is colonised; the abscess cavity itself is normally sterile,ASM-CMPH,,,,0
+SRC-LOWER-RESP-UNPROTECTED,Lower airway through the upper airway,المجرى التنفسي السفلي عبر المجرى العلوي,lower_respiratory,non_sterile,moderate,Always contaminated by upper airway flora; needs cytological screening before culture,ASM-SPEC-MGMT,,,,0
+SRC-LOWER-RESP-PROTECTED,Lower airway sampled by protected technique,المجرى التنفسي السفلي بطريقة محمية,lower_respiratory,variable,sparse,Lower contamination; interpreted by quantitative counts,IDSA-CPG,,,,1
+SRC-LUNG-TISSUE,Lung tissue and pleural-free aspirate,نسيج الرئة والرشف المباشر,lower_respiratory,sterile,none,Sterile when obtained percutaneously or surgically,ASM-CMPH,,,,0
+SRC-STOMACH,Stomach,المعدة,gastrointestinal,variable,sparse,Gastric aspirate is used for AFB in children who cannot expectorate,CLSI-M54,,,,0
+SRC-SKIN-SURFACE,Skin surface,سطح الجلد,skin_soft_tissue,non_sterile,heavy,Surface flora; a surface swab rarely represents a deep infection,ASM-SPEC-MGMT,,,,0
+SRC-SKIN-DEEP,Dermis and subcutaneous tissue,الأدمة والنسيج تحت الجلد,skin_soft_tissue,sterile,none,Sterile below intact skin,ASM-CMPH,,,,0
+SRC-SOFT-TISSUE,Soft tissue and muscle,النسيج الرخو والعضلات,skin_soft_tissue,sterile,none,Sterile; tissue is preferred over a swab,ASM-SPEC-MGMT,,,,0
+SRC-BURN,Burn wound,جرح الحرق,skin_soft_tissue,non_sterile,heavy,Rapidly colonised; colonisation must be separated from invasive burn infection,ASM-CMPH,,,,1
+SRC-BONE,Bone,العظم,musculoskeletal,sterile,none,Sterile; bone biopsy is the reference specimen for osteomyelitis,IDSA-CPG,,,,0
+SRC-JOINT,Native joint,المفصل الطبيعي,musculoskeletal,sterile,none,Sterile synovial space,IDSA-CPG,,,,0
+SRC-BURSA,Bursa,الجراب,musculoskeletal,sterile,none,Sterile; olecranon and prepatellar bursitis are usually staphylococcal,ASM-CMPH,,,,0
+SRC-PROSTHETIC-SITE,Prosthetic joint or implant bed,مفصل صناعي أو موضع الزرعة,musculoskeletal,sterile,none,Low virulence organisms count as pathogens here; multiple tissue samples are required,IDSA-CPG,,,,0
+SRC-LYMPH-NODE,Lymph node,العقدة اللمفاوية,lymphatic,sterile,none,Sterile; think tuberculosis cat scratch and fungal disease alongside pyogenic causes,ASM-CMPH,,,,0
+SRC-LIVER,Liver,الكبد,hepatobiliary,sterile,none,Sterile; abscess is often polymicrobial with anaerobes and entamoeba in the differential,IDSA-CPG,,,,0
+SRC-SPLEEN,Spleen,الطحال,lymphatic,sterile,none,Sterile,ASM-CMPH,,,,0
+SRC-PANCREAS,Pancreas and pseudocyst,البنكرياس والكيس الكاذب,gastrointestinal,sterile,none,Sterile; infected necrosis is usually gut derived,IDSA-CPG,,,,0
+SRC-BILIARY,Biliary tract and gallbladder,القناة الصفراوية والمرارة,hepatobiliary,variable,sparse,Sterile in health; colonised after stenting or instrumentation,ASM-CMPH,,,,1
+SRC-PLEURAL-SPACE,Pleural space,الحيز الجنبي,lower_respiratory,sterile,none,Sterile; empyema is frequently anaerobic or polymicrobial,IDSA-CPG,,,,0
+SRC-PERITONEAL-CAVITY,Peritoneal cavity,التجويف البريتوني,gastrointestinal,sterile,none,Sterile; secondary peritonitis is polymicrobial,IDSA-CPG,,,,0
+SRC-PERICARDIAL-SPACE,Pericardial space,الحيز التأموري,cardiovascular,sterile,none,Sterile; consider tuberculosis in endemic settings,WHO-GUIDE,,,,0
+SRC-SURGICAL-WOUND,Surgical wound,الجرح الجراحي,skin_soft_tissue,variable,moderate,Interpretation depends on depth and on whether the specimen is surface or deep,IDSA-CPG,,,,0
+SRC-DRAIN,Surgical drain,المصرف الجراحي,other,non_sterile,moderate,Drains colonise with time; fluid from an old drain reflects the drain not the cavity,ASM-SPEC-MGMT,,,,1
+SRC-ENDOCERVIX,Endocervix,عنق الرحم الداخلي,genital_female,variable,sparse,Canal itself is sterile but the swab crosses the vagina so a few flora are expected,ASM-CMPH,,,,0
+SRC-VAGINA,Vagina,المهبل,genital_female,non_sterile,heavy,Lactobacillus predominant flora; routine culture does not diagnose bacterial vaginosis,ASM-SPEC-MGMT,,,,0
+SRC-VULVA-PERINEUM,Vulva and perineum,الفرج والعجان,genital_female,non_sterile,heavy,Skin and faecal flora,ASM-CMPH,,,,0
+SRC-UTERUS,Uterine cavity,تجويف الرحم,genital_female,sterile,none,Sterile; specimen is contaminated if it passes the cervix without protection,ASM-CMPH,,,,0
+SRC-FALLOPIAN-ADNEXA,Fallopian tube and adnexa,قناة فالوب والملحقات,genital_female,sterile,none,Sterile; obtained at laparoscopy or culdocentesis,ASM-CMPH,,,,0
+SRC-AMNIOTIC,Amniotic cavity,التجويف السلوي,genital_female,sterile,none,Sterile; intra-amniotic infection includes genital mycoplasma which routine culture misses,IDSA-CPG,,,,1
+SRC-PLACENTA,Placenta and products of conception,المشيمة ونواتج الحمل,genital_female,variable,moderate,Contaminated by vaginal flora during vaginal delivery,ASM-CMPH,,,,1
+SRC-SEMEN-TRACT,Seminal tract,السبيل المنوي,genital_male,variable,moderate,Semen passes the urethra; low counts of skin flora are expected,ASM-SPEC-MGMT,,,,1
+SRC-EPIDIDYMIS,Epididymis and testis,البربخ والخصية,genital_male,sterile,none,Sterile,ASM-CMPH,,,,0
+SRC-PENIS-SKIN,Penile skin and foreskin,جلد القضيب والقلفة,genital_male,non_sterile,heavy,Skin flora including anaerobes under the foreskin,ASM-CMPH,,,,0
+SRC-GENITAL-ULCER,Genital ulcer,قرحة تناسلية,genital_shared,non_sterile,heavy,Surface flora overgrows; syphilis and herpes need methods other than routine culture,IDSA-CPG,,,,0
+SRC-COLON,Colon,القولون,gastrointestinal,non_sterile,heavy,Dense anaerobic flora; only defined enteric pathogens are reported,ASM-SPEC-MGMT,,,,0
+SRC-RECTUM-ANUS,Rectum and anal canal,المستقيم والقناة الشرجية,gastrointestinal,non_sterile,heavy,Screening site for MDRO carriage and for rectal STI sampling,IDSA-CPG,,,,0
+SRC-SMALL-INTESTINE,Small intestine and duodenum,الأمعاء الدقيقة والاثنا عشر,gastrointestinal,variable,sparse,Sparse flora proximally; used for giardia strongyloides and bacterial overgrowth,ASM-CMPH,,,,1
+SRC-STOMA,Ileostomy or colostomy,فغر اللفائفي أو القولون,gastrointestinal,non_sterile,heavy,Output is colonised; same interpretation limits as stool,ASM-SPEC-MGMT,,,,1
+SRC-CONJUNCTIVA,Conjunctiva,الملتحمة,eye,non_sterile,sparse,Sparse flora mainly coagulase negative staphylococci and corynebacteria,ASM-CMPH,,,,0
+SRC-CORNEA,Cornea,القرنية,eye,sterile,none,Sterile; scrapings are small volume and must be plated at the bedside,ASM-CMPH,,,,0
+SRC-VITREOUS,Vitreous humour,الجسم الزجاجي,eye,sterile,none,Sterile; endophthalmitis is sight threatening and the specimen is irreplaceable,IDSA-CPG,,,,0
+SRC-AQUEOUS,Aqueous humour,الخلط المائي,eye,sterile,none,Sterile; very small volume,ASM-CMPH,,,,0
+SRC-LACRIMAL,Lacrimal apparatus,الجهاز الدمعي,eye,variable,sparse,Canaliculitis is associated with actinomyces,ASM-CMPH,,,,0
+SRC-EYELID,Eyelid margin,حافة الجفن,eye,non_sterile,moderate,Skin flora; blepharitis culture is of limited value,ASM-SPEC-MGMT,,,,1
+SRC-EAR-EXTERNAL,External ear canal,قناة الأذن الخارجية,ear,non_sterile,moderate,Skin flora; pseudomonas and aspergillus are common in otitis externa,ASM-CMPH,,,,0
+SRC-EAR-MIDDLE,Middle ear,الأذن الوسطى,ear,sterile,none,Sterile behind an intact drum; drainage through a perforation is contaminated by canal flora,IDSA-CPG,,,,0
+SRC-MASTOID,Mastoid,الخشاء,ear,sterile,none,Sterile; obtained surgically,ASM-CMPH,,,,0
+SRC-INTRAVASCULAR-DEVICE,Intravascular catheter,قسطرة وريدية,cardiovascular,sterile,none,Catheter tip culture is interpreted only with paired blood cultures,IDSA-CPG,,,,0
+SRC-IMPLANTED-DEVICE,Implanted device or foreign material,جهاز مزروع أو مادة غريبة,other,sterile,none,Biofilm; sonication improves yield where the lab can do it,IDSA-CPG,,,,1
+SRC-UMBILICUS,Umbilicus,السرة,skin_soft_tissue,non_sterile,moderate,Neonatal omphalitis; rapidly colonised after birth,ASM-CMPH,,,,0
+SRC-CARDIAC-VALVE,Cardiac valve,صمام القلب,cardiovascular,sterile,none,Sterile; culture-negative endocarditis needs molecular and serological work the lab may not offer,IDSA-CPG,,,,1
+SRC-VASCULAR-GRAFT,Vascular graft,طعم وعائي,cardiovascular,sterile,none,Biofilm on prosthetic material,IDSA-CPG,,,,0
+SRC-PERITONEAL-DIALYSIS,Peritoneal dialysis circuit,دائرة الغسيل البريتوني,gastrointestinal,sterile,none,Effluent is sterile in health; large volume culture raises yield,IDSA-CPG,,,,0
+SRC-ENVIRONMENT,Environment and equipment,البيئة والأجهزة,non_clinical,non_sterile,heavy,Non-clinical; results never go on a patient report,LAB-SOP,,,,1
+SRC-PRODUCT,Product or medium under test,منتج أو وسط تحت الاختبار,non_clinical,sterile,none,Quality control material; separate workflow from patient specimens,LAB-SOP,,,,1
+SRC-AUTOPSY,Post-mortem tissue,نسيج بعد الوفاة,other,variable,moderate,Post-mortem overgrowth; interpret with the time since death,ASM-CMPH,,,,1

@@ -1,0 +1,86 @@
+media_id,organism_id,qc_role,strain_designation,expected_result_en,strain_held_by_lab,source_ref,rule_version,review_date,reviewed_by,needs_decision
+MED-001,ORG-008,growth,ATCC 19615,Growth with clear beta haemolysis,unknown,CLSI-M22,,,,0
+MED-002,ORG-057,growth,ATCC 10211,Growth after 24 h in 5 percent CO2,unknown,CLSI-M22,,,,0
+MED-003,ORG-033,growth,ATCC 25922,E. coli grows pink; E. faecalis inhibited,unknown,CLSI-M22,,,,0
+MED-003,ORG-015,inhibition,ATCC 29212,E. coli grows pink; E. faecalis inhibited,unknown,CLSI-M22,,,,0
+MED-004,ORG-033,growth,ATCC 25922,Sorbitol fermenter grows pink; E. faecalis inhibited,unknown,CLSI-M22,,,,0
+MED-004,ORG-015,inhibition,ATCC 29212,Sorbitol fermenter grows pink; E. faecalis inhibited,unknown,CLSI-M22,,,,0
+MED-005,ORG-033,growth,ATCC 25922,Yellow lactose fermenting colonies without swarming,unknown,CLSI-M22,,,,0
+MED-006,ORG-001,growth,ATCC 25923,S. aureus grows; E. coli inhibited,unknown,CLSI-M22,,,,0
+MED-006,ORG-033,inhibition,ATCC 25922,S. aureus grows; E. coli inhibited,unknown,CLSI-M22,,,,0
+MED-007,ORG-001,growth,ATCC 25923,S. aureus grows; Proteus swarming suppressed,unknown,CLSI-M22,,,,0
+MED-007,ORG-042,inhibition,ATCC 12453,S. aureus grows; Proteus swarming suppressed,unknown,CLSI-M22,,,,0
+MED-008,ORG-001,growth,ATCC 25923,S. aureus yellow; E. coli inhibited,unknown,CLSI-M22,,,,0
+MED-008,ORG-033,inhibition,ATCC 25922,S. aureus yellow; E. coli inhibited,unknown,CLSI-M22,,,,0
+MED-009,ORG-033,growth,ATCC 25922,Typical chromogenic colour for E. coli,unknown,CLSI-M22,,,,0
+MED-010,ORG-001,growth,ATCC 43300,Resistant strain grows coloured; susceptible strain inhibited,unknown,CLSI-M22,,,,0
+MED-010,ORG-001,inhibition,ATCC 25923,Resistant strain grows coloured; susceptible strain inhibited,unknown,CLSI-M22,,,,0
+MED-011,ORG-035,growth,ATCC 700603,Resistant control grows; susceptible control inhibited,unknown,CLSI-M22,,,,0
+MED-011,ORG-033,inhibition,ATCC 25922,Resistant control grows; susceptible control inhibited,unknown,CLSI-M22,,,,0
+MED-012,ORG-095,growth,ATCC 10231,Typical green colonies for C. albicans,unknown,CLSI-M22,,,,0
+MED-013,ORG-047,growth,ATCC 14028,Red colonies with black centres; coliforms yellow or inhibited,unknown,CLSI-M22,,,,0
+MED-013,ORG-033,inhibition,ATCC 25922,Red colonies with black centres; coliforms yellow or inhibited,unknown,CLSI-M22,,,,0
+MED-014,ORG-047,growth,ATCC 14028,Green colonies with black centres,unknown,CLSI-M22,,,,0
+MED-014,ORG-033,inhibition,ATCC 25922,Green colonies with black centres,unknown,CLSI-M22,,,,0
+MED-015,ORG-047,growth,ATCC 14028,Colourless colonies with black centres,unknown,CLSI-M22,,,,0
+MED-015,ORG-015,inhibition,ATCC 29212,Colourless colonies with black centres,unknown,CLSI-M22,,,,0
+MED-016,ORG-047,growth,ATCC 14028,Growth then recovery on subculture,unknown,CLSI-M22,,,,0
+MED-017,ORG-072,growth,ATCC 33291,Growth at 42 C in microaerophilic atmosphere,unknown,CLSI-M22,,,,0
+MED-017,ORG-033,inhibition,ATCC 25922,Growth at 42 C in microaerophilic atmosphere,unknown,CLSI-M22,,,,0
+MED-018,ORG-075,growth,strain to be named by the lab,Yellow sucrose fermenting colonies,unknown,CLSI-M22,,,,1
+MED-018,ORG-033,inhibition,ATCC 25922,Yellow sucrose fermenting colonies,unknown,CLSI-M22,,,,0
+MED-019,ORG-075,growth,strain to be named by the lab,Growth and successful subculture,unknown,CLSI-M22,,,,1
+MED-020,ORG-049,growth,strain to be named by the lab,Bull eye colonies at 25-30 C,unknown,CLSI-M22,,,,1
+MED-020,ORG-033,inhibition,ATCC 25922,Bull eye colonies at 25-30 C,unknown,CLSI-M22,,,,0
+MED-021,ORG-086,growth,ATCC 700057,Growth anaerobically with typical colonies,unknown,CLSI-M22,,,,0
+MED-021,ORG-033,inhibition,ATCC 25922,Growth anaerobically with typical colonies,unknown,CLSI-M22,,,,0
+MED-022,ORG-079,growth,ATCC 25285,Growth anaerobically within 48 h,unknown,CLSI-M22,,,,0
+MED-023,ORG-079,growth,ATCC 25285,Growth of B. fragilis; facultative flora inhibited,unknown,CLSI-M22,,,,0
+MED-023,ORG-033,inhibition,ATCC 25922,Growth of B. fragilis; facultative flora inhibited,unknown,CLSI-M22,,,,0
+MED-024,ORG-079,growth,ATCC 25285,Growth with esculin blackening,unknown,CLSI-M22,,,,0
+MED-025,ORG-084,growth,ATCC 13124,Growth of C. perfringens; Proteus suppressed,unknown,CLSI-M22,,,,0
+MED-025,ORG-042,inhibition,ATCC 12453,Growth of C. perfringens; Proteus suppressed,unknown,CLSI-M22,,,,0
+MED-026,ORG-079,growth,ATCC 25285,Growth in the reduced zone of the tube,unknown,CLSI-M22,,,,0
+MED-027,ORG-010,growth,ATCC 49619,Turbid growth within 24-48 h,unknown,CLSI-M22,,,,0
+MED-028,ORG-060,growth,ATCC 43069,N. gonorrhoeae grows; staphylococci inhibited,unknown,CLSI-M22,,,,0
+MED-028,ORG-001,inhibition,ATCC 25923,N. gonorrhoeae grows; staphylococci inhibited,unknown,CLSI-M22,,,,0
+MED-029,ORG-068,growth,strain to be named by the lab,Growth after 3-7 days,unknown,CLSI-M22,,,,1
+MED-029,ORG-001,inhibition,ATCC 25923,Growth after 3-7 days,unknown,CLSI-M22,,,,0
+MED-030,ORG-071,growth,ATCC 33152,Growth by day 3-5 with no growth on blood agar,unknown,CLSI-M22,,,,0
+MED-031,ORG-071,growth,ATCC 33152,Legionella grows; flora suppressed,unknown,CLSI-M22,,,,0
+MED-031,ORG-033,inhibition,ATCC 25922,Legionella grows; flora suppressed,unknown,CLSI-M22,,,,0
+MED-032,ORG-095,growth,ATCC 10231,Growth within 48-72 h,unknown,CLSI-M22,,,,0
+MED-033,ORG-108,growth,strain to be named by the lab,Dermatophyte grows; cycloheximide sensitive mould inhibited,unknown,CLSI-M22,,,,1
+MED-034,ORG-095,growth,ATCC 10231,Growth within 72 h,unknown,CLSI-M22,,,,0
+MED-035,ORG-108,growth,strain to be named by the lab,Red colour change with growth,unknown,CLSI-M22,,,,1
+MED-036,ORG-089,growth,H37Rv ATCC 27294,Growth within 3-6 weeks,unknown,CLSI-M22,,,,0
+MED-037,ORG-089,growth,H37Rv ATCC 27294,Positive signal within 1-3 weeks,unknown,CLSI-M22,,,,0
+MED-038,ORG-089,growth,H37Rv ATCC 27294,Growth within 2-4 weeks,unknown,CLSI-M22,,,,0
+MED-039,ORG-001,growth,ATCC 25923,Signal positive within 24 h at a controlled inoculum,unknown,CLSI-M22,,,,0
+MED-040,ORG-079,growth,ATCC 25285,Signal positive within 48 h,unknown,CLSI-M22,,,,0
+MED-041,ORG-001,growth,ATCC 25923,Signal positive within 24 h,unknown,CLSI-M22,,,,0
+MED-042,ORG-095,growth,ATCC 10231,Signal positive within 48 h,unknown,CLSI-M22,,,,0
+MED-043,ORG-015,growth,ATCC 29212,Growth with blackening; S. pyogenes inhibited,unknown,CLSI-M22,,,,0
+MED-043,ORG-008,inhibition,ATCC 19615,Growth with blackening; S. pyogenes inhibited,unknown,CLSI-M22,,,,0
+MED-044,ORG-009,growth,ATCC 13813,Growth then recovery on subculture,unknown,CLSI-M22,,,,0
+MED-044,ORG-033,inhibition,ATCC 25922,Growth then recovery on subculture,unknown,CLSI-M22,,,,0
+MED-045,ORG-020,growth,strain to be named by the lab,Black colonies,unknown,CLSI-M22,,,,1
+MED-045,ORG-008,inhibition,ATCC 19615,Black colonies,unknown,CLSI-M22,,,,0
+MED-047,ORG-051,growth,ATCC 27853,Countable colonies after prolonged incubation,unknown,CLSI-M22,,,,0
+MED-048,ORG-001,growth,ATCC 25923,Countable growth with neutraliser performance confirmed,unknown,CLSI-M22,,,,0
+MED-049,ORG-001,growth,ATCC 25923,Growth within 24 h,unknown,CLSI-M22,,,,0
+MED-050,ORG-060,growth,ATCC 43069,Growth in CO2 within 48 h,unknown,CLSI-M22,,,,0
+MED-050,ORG-001,inhibition,ATCC 25923,Growth in CO2 within 48 h,unknown,CLSI-M22,,,,0
+MED-051,ORG-047,growth,ATCC 14028,Typical coloured colonies,unknown,CLSI-M22,,,,0
+MED-051,ORG-033,inhibition,ATCC 25922,Typical coloured colonies,unknown,CLSI-M22,,,,0
+MED-052,ORG-079,growth,ATCC 25285,Growth within 48 h,unknown,CLSI-M22,,,,0
+MED-053,ORG-057,growth,ATCC 10211,Haemophilus grows; staphylococci inhibited,unknown,CLSI-M22,,,,0
+MED-053,ORG-001,inhibition,ATCC 25923,Haemophilus grows; staphylococci inhibited,unknown,CLSI-M22,,,,0
+MED-054,ORG-054,growth,strain to be named by the lab,B. cepacia grows; P. aeruginosa suppressed,unknown,CLSI-M22,,,,1
+MED-054,ORG-051,inhibition,ATCC 27853,B. cepacia grows; P. aeruginosa suppressed,unknown,CLSI-M22,,,,0
+MED-055,ORG-001,growth,ATCC 25923,S. aureus coloured; coagulase negative staphylococci a different colour or inhibited,unknown,CLSI-M22,,,,0
+MED-055,ORG-002,inhibition,ATCC 12228,S. aureus coloured; coagulase negative staphylococci a different colour or inhibited,unknown,CLSI-M22,,,,0
+MED-056,ORG-084,growth,ATCC 13124,Opacity around colonies,unknown,CLSI-M22,,,,0
+MED-024,ORG-079,reaction,Bacteroides thetaiotaomicron control strain to be named by the lab,Group control: growth with esculin blackening as for the group,unknown,CLSI-M22,,,,1
+MED-033,ORG-116,inhibition,ATCC 16404,Dermatophyte grows; cycloheximide sensitive mould inhibited,unknown,CLSI-M22,,,,0
+MED-046,ORG-033,reaction,ATCC 25922 as the overlay organism,A confluent bacterial lawn that will support amoebic tracks,unknown,CLSI-M22,,,,1

@@ -1,0 +1,151 @@
+specimen_id,method_id,is_default,acceptability,notes,source_ref,rule_version,review_date,reviewed_by,needs_decision
+SPC-001,M-VENEPUNCT,1,preferred,Two sets from two separate venepuncture sites,CLSI-M47,,,,0
+SPC-001,M-LINE-DRAW,0,discouraged,Only when paired with a simultaneous peripheral set,IDSA-CPG,,,,0
+SPC-002,M-VENEPUNCT,1,preferred,Inoculated with the paired aerobic bottle,CLSI-M47,,,,0
+SPC-003,M-VENEPUNCT,1,preferred,Volume by weight band,CLSI-M47,,,,1
+SPC-004,M-VENEPUNCT,1,preferred,Dedicated fungal system,ASM-CMPH,,,,0
+SPC-005,M-VENEPUNCT,1,preferred,Dedicated mycobacterial tube,CLSI-M54,,,,0
+SPC-006,M-LINE-DRAW,1,preferred,Draw times must be recorded to the minute,IDSA-CPG,,,,0
+SPC-007,M-MARROW-ASP,1,preferred,Bedside inoculation,ASM-CMPH,,,,0
+SPC-008,M-VENEPUNCT,1,acceptable,Antisepsis of the cord surface first,NEEDS-DECISION,,,,1
+SPC-009,M-LP,1,preferred,Microbiology tube is second or third,ASM-CMPH,,,,0
+SPC-010,M-SHUNT-TAP,1,preferred,Record the device,IDSA-CPG,,,,0
+SPC-011,M-SHUNT-TAP,1,preferred,Sample from the port never the bag,IDSA-CPG,,,,0
+SPC-012,M-ASPIRATE-NEEDLE,1,preferred,Image guided,ASM-CMPH,,,,0
+SPC-013,M-SURG-BX,1,preferred,Divide with histopathology,ASM-CMPH,,,,0
+SPC-014,M-MIDSTREAM,1,preferred,Written instruction required,ASM-SPEC-MGMT,,,,0
+SPC-015,M-STRAIGHT-CATH,1,preferred,Discard the first urine,ASM-CMPH,,,,0
+SPC-016,M-INDWELL-PORT,1,preferred,Never from the drainage bag,ASM-SPEC-MGMT,,,,0
+SPC-017,M-SPA,1,preferred,Reference method,ASM-CMPH,,,,0
+SPC-018,M-PED-BAG,1,acceptable,Negative result useful positive needs confirmation,IDSA-CPG,,,,0
+SPC-018,M-STRAIGHT-CATH,0,preferred,Preferred where a positive result would change management,IDSA-CPG,,,,0
+SPC-019,M-STRAIGHT-CATH,1,preferred,Catheterise the stoma after cleaning,ASM-SPEC-MGMT,,,,1
+SPC-020,M-INDWELL-PORT,1,preferred,Aspirate from the nephrostomy tube,ASM-CMPH,,,,0
+SPC-021,M-STRAIGHT-CATH,1,acceptable,Collected at cystoscopy,ASM-CMPH,,,,0
+SPC-022,M-MIDSTREAM,1,preferred,First morning whole void on three days,CLSI-M54,,,,0
+SPC-023,M-MASSAGE-EPS,1,preferred,All fractions together,ASM-CMPH,,,,0
+SPC-024,M-SWAB-SURFACE,1,preferred,Tonsillar pillars and posterior pharynx,ASM-CMPH,,,,0
+SPC-025,M-SWAB-SURFACE,1,preferred,Flexible minitip swab,ASM-CMPH,,,,1
+SPC-026,M-SUCTION-CATH,1,preferred,Mucus trap kept upright,ASM-CMPH,,,,1
+SPC-027,M-SWAB-SURFACE,1,preferred,Both nares with one swab,IDSA-CPG,,,,0
+SPC-028,M-ASPIRATE-NEEDLE,1,preferred,Antral puncture,IDSA-CPG,,,,0
+SPC-029,M-SWAB-SURFACE,1,acceptable,Endoscopically guided only,NEEDS-DECISION,,,,1
+SPC-030,M-SWAB-SURFACE,1,acceptable,State the clinical question,ASM-SPEC-MGMT,,,,0
+SPC-031,M-ASPIRATE-NEEDLE,1,preferred,Aspirate before incision,ASM-CMPH,,,,0
+SPC-032,M-SWAB-SURFACE,1,acceptable,Clinician decision with the airway secured,IDSA-CPG,,,,0
+SPC-033,M-EXPECTORATE,1,preferred,Mouth rinse first,ASM-SPEC-MGMT,,,,0
+SPC-034,M-SPUTUM-INDUCE,1,preferred,Label as induced,CLSI-M54,,,,1
+SPC-035,M-EXPECTORATE,1,preferred,Serial specimens per programme,CLSI-M54,,,,1
+SPC-035,M-SPUTUM-INDUCE,0,acceptable,Where the patient cannot expectorate,CLSI-M54,,,,0
+SPC-036,M-SUCTION-CATH,1,preferred,Avoid large saline instillation,IDSA-CPG,,,,0
+SPC-037,M-SUCTION-CATH,1,preferred,Same as endotracheal aspirate,IDSA-CPG,,,,0
+SPC-038,M-BRONCH-BAL,1,preferred,Discard the first aliquot,IDSA-CPG,,,,0
+SPC-039,M-BLIND-BAL,1,acceptable,Threshold differs from directed lavage,NEEDS-DECISION,,,,1
+SPC-040,M-BRONCH-BAL,1,acceptable,Washing not lavage,ASM-CMPH,,,,0
+SPC-041,M-PSB,1,preferred,Exactly one millilitre of diluent,ASM-CMPH,,,,0
+SPC-042,M-ASPIRATE-NEEDLE,1,preferred,Image guided percutaneous,ASM-CMPH,,,,0
+SPC-043,M-SURG-BX,1,preferred,Divide with histopathology,ASM-CMPH,,,,0
+SPC-044,M-GASTRIC-LAVAGE,1,preferred,Fasting early morning,CLSI-M54,,,,1
+SPC-045,M-SWAB-SURFACE,1,acceptable,Clean before swabbing,ASM-SPEC-MGMT,,,,0
+SPC-046,M-SWAB-DEEP,1,acceptable,Levine technique,IDSA-CPG,,,,1
+SPC-046,M-ASPIRATE-NEEDLE,0,preferred,Aspirate or tissue is better than a swab,ASM-SPEC-MGMT,,,,0
+SPC-047,M-ASPIRATE-NEEDLE,1,preferred,Through intact prepared skin,ASM-SPEC-MGMT,,,,0
+SPC-048,M-SWAB-DEEP,1,acceptable,Sample the cavity wall,ASM-CMPH,,,,1
+SPC-049,M-SURG-BX,1,preferred,Tissue is the reference specimen,ASM-SPEC-MGMT,,,,0
+SPC-049,M-PUNCH-BX,0,acceptable,Where open surgery is not indicated,ASM-CMPH,,,,0
+SPC-050,M-ASPIRATE-SALINE,1,preferred,Non bacteriostatic saline only,ASM-CMPH,,,,0
+SPC-051,M-SWAB-SURFACE,1,acceptable,Surveillance only,ASM-CMPH,,,,1
+SPC-052,M-PUNCH-BX,1,preferred,Quantitative culture with histology,ASM-CMPH,,,,1
+SPC-053,M-CURETTAGE,1,preferred,After debridement,IDSA-CPG,,,,0
+SPC-053,M-SURG-BX,0,preferred,Deep tissue at surgery,IDSA-CPG,,,,0
+SPC-053,M-SWAB-SURFACE,0,unacceptable,Surface swab does not represent the infection,IDSA-CPG,,,,0
+SPC-054,M-CURETTAGE,1,preferred,After debridement,IDSA-CPG,,,,0
+SPC-054,M-SWAB-SURFACE,0,unacceptable,Surface swab of a pressure ulcer is not processed,IDSA-CPG,,,,0
+SPC-055,M-ASPIRATE-NEEDLE,1,preferred,Record the depth,IDSA-CPG,,,,0
+SPC-055,M-SURG-BX,0,preferred,Deep or organ space specimens,IDSA-CPG,,,,0
+SPC-056,M-ASPIRATE-NEEDLE,1,preferred,State the biting species,IDSA-CPG,,,,0
+SPC-057,M-CURETTAGE,1,acceptable,Clean the opening first,IDSA-CPG,,,,0
+SPC-058,M-SKIN-SCRAPE,1,preferred,Keep dry,ASM-CMPH,,,,0
+SPC-059,M-SKIN-SCRAPE,1,preferred,Include subungual debris,ASM-CMPH,,,,0
+SPC-060,M-HAIR-PLUCK,1,preferred,Pluck with the root,ASM-CMPH,,,,0
+SPC-061,M-SLIT-SMEAR,1,preferred,Record the sites,WHO-GUIDE,,,,1
+SPC-062,M-SWAB-SURFACE,1,preferred,Pair with blood culture,ASM-CMPH,,,,0
+SPC-063,M-SURG-BX,1,preferred,State the exact site,ASM-SPEC-MGMT,,,,0
+SPC-064,M-BONE-BX,1,preferred,Avoid the sinus tract,IDSA-CPG,,,,0
+SPC-065,M-SURG-BX,1,acceptable,Send dry,ASM-CMPH,,,,1
+SPC-066,M-SURG-BX,1,preferred,Three to six separate samples,IDSA-CPG,,,,0
+SPC-067,M-ASPIRATE-NEEDLE,1,preferred,Request AFB alongside,WHO-GUIDE,,,,0
+SPC-068,M-SURG-BX,1,preferred,Never the whole node in formalin,ASM-CMPH,,,,0
+SPC-069,M-ASPIRATE-NEEDLE,1,preferred,Image guided,IDSA-CPG,,,,0
+SPC-070,M-ASPIRATE-NEEDLE,1,preferred,Coordinate with the lab first,ASM-CMPH,,,,0
+SPC-071,M-ASPIRATE-NEEDLE,1,preferred,Record the route,IDSA-CPG,,,,1
+SPC-072,M-SURG-BX,1,preferred,Sample between chorion and amnion,ASM-CMPH,,,,1
+SPC-073,M-SURG-BX,1,preferred,Divide with histopathology,IDSA-CPG,,,,1
+SPC-074,M-SURG-BX,1,preferred,Sonication where offered,IDSA-CPG,,,,1
+SPC-074,M-SONICATION,0,preferred,Raises yield on prosthetic material,IDSA-CPG,,,,1
+SPC-075,M-SURG-BX,1,acceptable,Record the interval since death,ASM-CMPH,,,,1
+SPC-076,M-ENDOCERVICAL-SPEC,1,preferred,No lubricant,ASM-CMPH,,,,0
+SPC-077,M-HVS,1,preferred,Posterior fornix,ASM-CMPH,,,,0
+SPC-078,M-SELF-SWAB,1,acceptable,For defined tests only,NEEDS-DECISION,,,,1
+SPC-078,M-HVS,0,acceptable,Where a speculum examination is done,ASM-CMPH,,,,0
+SPC-079,M-GBS-SWAB,1,preferred,Vaginal and rectal with enrichment broth,IDSA-CPG,,,,0
+SPC-080,M-ASPIRATE-NEEDLE,1,preferred,Before incision,ASM-CMPH,,,,0
+SPC-081,M-ASPIRATE-NEEDLE,1,preferred,Protected sheathed catheter required,ASM-CMPH,,,,0
+SPC-082,M-ASPIRATE-NEEDLE,1,acceptable,Send the whole device,ASM-CMPH,,,,1
+SPC-083,M-ASPIRATE-NEEDLE,1,preferred,Record the route,ASM-CMPH,,,,1
+SPC-084,M-ASPIRATE-NEEDLE,1,preferred,Amniocentesis under imaging,IDSA-CPG,,,,1
+SPC-085,M-URETHRAL-SWAB,1,preferred,No urination for one hour before,ASM-CMPH,,,,0
+SPC-086,M-MASTURBATION,1,preferred,No spermicide or lubricant,ASM-CMPH,,,,0
+SPC-087,M-MASSAGE-EPS,1,preferred,With the paired urine fractions,ASM-CMPH,,,,0
+SPC-088,M-SWAB-SURFACE,1,preferred,Retract the foreskin,ASM-CMPH,,,,0
+SPC-089,M-SWAB-SURFACE,1,acceptable,Targets must be agreed first,IDSA-CPG,,,,1
+SPC-090,M-ASPIRATE-NEEDLE,1,preferred,Consider tuberculosis,IDSA-CPG,,,,0
+SPC-091,M-RECTAL-SWAB,1,preferred,Beyond the sphincter,IDSA-CPG,,,,0
+SPC-092,M-STOOL-PASS,1,preferred,Avoid urine and water,ASM-SPEC-MGMT,,,,1
+SPC-092,M-RECTAL-SWAB,0,acceptable,Infants and where stool cannot be obtained,ASM-CMPH,,,,0
+SPC-093,M-STOOL-PASS,1,preferred,Unformed stool only,IDSA-CPG,,,,0
+SPC-093,M-RECTAL-SWAB,0,unacceptable,A rectal swab is not acceptable for this test,IDSA-CPG,,,,1
+SPC-094,M-RECTAL-SWAB,1,preferred,Visible faecal material required,ASM-CMPH,,,,0
+SPC-095,M-RECTAL-SWAB,1,preferred,Per infection control policy,IDSA-CPG,,,,1
+SPC-096,M-STOOL-PASS,1,preferred,Three specimens on alternate days,ASM-CMPH,,,,1
+SPC-097,M-STOOL-PASS,1,acceptable,Heavy decontamination needed,CLSI-M54,,,,1
+SPC-098,M-DUOD-ASP,1,preferred,Examine immediately,ASM-CMPH,,,,0
+SPC-099,M-SURG-BX,1,preferred,State the test requested,ASM-CMPH,,,,1
+SPC-100,M-STOOL-PASS,1,acceptable,Collect freshly from the appliance,ASM-SPEC-MGMT,,,,1
+SPC-101,M-SWAB-SURFACE,1,preferred,One swab per eye,ASM-CMPH,,,,0
+SPC-101,M-DIRECT-INOC,0,preferred,Direct inoculation raises recovery,ASM-CMPH,,,,0
+SPC-102,M-CORNEAL-SCRAPE,1,preferred,Media present before scraping,ASM-CMPH,,,,0
+SPC-102,M-DIRECT-INOC,1,preferred,Bedside inoculation is mandatory,ASM-CMPH,,,,0
+SPC-103,M-VITREOUS-TAP,1,preferred,Record dilution status,IDSA-CPG,,,,0
+SPC-104,M-ASPIRATE-NEEDLE,1,preferred,Agree test priority first,ASM-CMPH,,,,0
+SPC-105,M-ENV-SWAB,1,acceptable,Send case lens and solution,ASM-CMPH,,,,1
+SPC-106,M-ASPIRATE-NEEDLE,1,preferred,Express the sac,ASM-CMPH,,,,0
+SPC-107,M-SWAB-SURFACE,1,acceptable,Lid margin and lash bases,NEEDS-DECISION,,,,1
+SPC-108,M-SWAB-SURFACE,1,preferred,Clean debris first,ASM-CMPH,,,,0
+SPC-109,M-TYMPANOCENTESIS,1,preferred,Canal disinfected first,IDSA-CPG,,,,0
+SPC-110,M-SWAB-SURFACE,1,acceptable,Clean the canal first,ASM-CMPH,,,,1
+SPC-111,M-SURG-BX,1,preferred,Request anaerobic and AFB,ASM-CMPH,,,,0
+SPC-112,M-THORACENTESIS,1,preferred,Keep a plain portion,IDSA-CPG,,,,0
+SPC-112,M-FLUID-BOTTLE-INOC,0,acceptable,Bottles in addition to a plain tube,IDSA-CPG,,,,1
+SPC-113,M-PARACENTESIS,1,preferred,Bedside bottle inoculation,IDSA-CPG,,,,0
+SPC-113,M-FLUID-BOTTLE-INOC,1,preferred,Raises yield in spontaneous bacterial peritonitis,IDSA-CPG,,,,0
+SPC-114,M-PD-DRAIN,1,preferred,Large volume,IDSA-CPG,,,,0
+SPC-115,M-PERICARDIOCENT,1,preferred,Split for AFB,WHO-GUIDE,,,,0
+SPC-116,M-ARTHROCENTESIS,1,preferred,Always keep a plain portion,IDSA-CPG,,,,1
+SPC-117,M-ARTHROCENTESIS,1,preferred,As for joint fluid,ASM-CMPH,,,,0
+SPC-118,M-ASPIRATE-NEEDLE,1,preferred,Record stent or drain,ASM-CMPH,,,,1
+SPC-119,M-ASPIRATE-NEEDLE,1,acceptable,Sample from the port,NEEDS-DECISION,,,,1
+SPC-120,M-MAKI-ROLL,1,preferred,Dry container only,IDSA-CPG,,,,1
+SPC-121,M-MAKI-ROLL,1,acceptable,Rarely indicated,IDSA-CPG,,,,1
+SPC-122,M-SURG-BX,1,preferred,Extended incubation,IDSA-CPG,,,,1
+SPC-123,M-SONICATION,1,preferred,Sealed container,IDSA-CPG,,,,1
+SPC-124,M-SURG-BX,1,preferred,Lead tip plus pocket tissue,IDSA-CPG,,,,0
+SPC-125,M-SURG-BX,1,preferred,Record implant date,IDSA-CPG,,,,0
+SPC-126,M-SURG-BX,1,preferred,Request mycobacterial work,IDSA-CPG,,,,0
+SPC-127,M-SURG-BX,1,acceptable,Describe the item and the site,ASM-CMPH,,,,1
+SPC-128,M-SWAB-SURFACE,1,acceptable,Outbreak investigation only,LAB-SOP,,,,1
+SPC-129,M-SWAB-SURFACE,1,acceptable,Label every site,NEEDS-DECISION,,,,1
+SPC-130,M-FLUID-BOTTLE-INOC,1,preferred,With the blood bank protocol,LAB-SOP,,,,1
+SPC-131,M-ENV-SWAB,1,preferred,Defined surface area,LAB-SOP,,,,1
+SPC-132,M-ENV-SWAB,1,preferred,Per the adopted water standard,NEEDS-DECISION,,,,1
+SPC-133,M-DIRECT-INOC,1,preferred,Separate workflow,LAB-SOP,,,,1

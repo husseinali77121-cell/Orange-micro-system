@@ -1,0 +1,110 @@
+node_id,tree_id,parent_node_id,entry_result,test_id,outcome_type,outcome_ref,confirm_test_id,confidence,report_comment_en,notes,source_ref,rule_version,review_date,reviewed_by,needs_decision
+ND-GPC-01,TREE-GPC,,,IDT-002,next_test,,,presumptive,,Catalase is the first branch of every gram positive coccus. It must be done off a blood free medium,ASM-CMPH,,,,0
+ND-GPC-02,TREE-GPC,ND-GPC-01,positive,IDT-003,next_test,,,presumptive,,Catalase positive means a staphylococcus or a micrococcus,ASM-CMPH,,,,0
+ND-GPC-03,TREE-GPC,ND-GPC-02,positive,,organism,ORG-001,,definitive,,Tube coagulase positive is Staphylococcus aureus,ASM-CMPH,,,,0
+ND-GPC-04,TREE-GPC,ND-GPC-02,negative,IDT-004,next_test,,,presumptive,,A tube coagulase negative isolate is still checked for clumping factor because of Staphylococcus lugdunensis,ASM-CMPH,,,,0
+ND-GPC-05,TREE-GPC,ND-GPC-04,positive,,needs_confirmation,ORG-005,IDT-046,probable,Reported with the clinical weight of Staphylococcus aureus rather than as a coagulase negative staphylococcus,Clumping factor positive with a negative tube coagulase is Staphylococcus lugdunensis until a definitive method says otherwise,ASM-CMPH,,,,0
+ND-GPC-06,TREE-GPC,ND-GPC-04,negative,IDT-006,next_test,,,presumptive,,Novobiocin is read only on a urinary isolate; elsewhere the isolate is reported as a coagulase negative staphylococcus,ASM-CMPH,,,,0
+ND-GPC-07,TREE-GPC,ND-GPC-06,susceptible,,organism,ORG-006,,presumptive,Species level identification adds nothing here unless the specimen is from a sterile site or a device,,ASM-CMPH,,,,0
+ND-GPC-08,TREE-GPC,ND-GPC-06,resistant,,presumptive,ORG-004,IDT-045,probable,A urinary pathogen in its own right and not a contaminant,Novobiocin resistance in a urinary coagulase negative staphylococcus is Staphylococcus saprophyticus,ASM-CMPH,,,,0
+ND-GPC-20,TREE-GPC,ND-GPC-01,negative,IDT-051,next_test,,,presumptive,,Catalase negative gram positive cocci branch on the haemolysis pattern,ASM-CMPH,,,,0
+ND-GPC-21,TREE-GPC,ND-GPC-20,beta,IDT-009,next_test,,,presumptive,,Grouping settles a beta haemolytic streptococcus; bacitracin is only a fallback,ASM-CMPH,,,,0
+ND-GPC-22,TREE-GPC,ND-GPC-21,group_A,,organism,ORG-008,,definitive,Susceptibility testing is not routinely reported for this organism because penicillin resistance has not been described,,IDSA-CPG,,,,0
+ND-GPC-23,TREE-GPC,ND-GPC-21,group_B,,organism,ORG-009,,definitive,,,IDSA-CPG,,,,0
+ND-GPC-24,TREE-GPC,ND-GPC-21,group_C,,organism,ORG-013,,definitive,,Groups C and G behave clinically like group A in skin and soft tissue infection,ASM-CMPH,,,,0
+ND-GPC-25,TREE-GPC,ND-GPC-21,group_G,,organism,ORG-013,,definitive,,,ASM-CMPH,,,,0
+ND-GPC-26,TREE-GPC,ND-GPC-21,non_groupable,IDT-007,next_test,,,presumptive,,A non groupable beta haemolytic streptococcus needs the anginosus group considered,ASM-CMPH,,,,0
+ND-GPC-27,TREE-GPC,ND-GPC-26,negative,,presumptive,ORG-012,IDT-046,probable,Reported by name because of its association with abscess formation,A tiny beta haemolytic colony with a caramel odour is the anginosus group,ASM-CMPH,,,,0
+ND-GPC-28,TREE-GPC,ND-GPC-26,positive,,needs_confirmation,ORG-015,IDT-014,probable,,Pyrrolidonyl arylamidase positive with beta haemolysis raises Enterococcus faecalis which bile esculin confirms,ASM-CMPH,,,,0
+ND-GPC-30,TREE-GPC,ND-GPC-20,alpha,IDT-010,next_test,,,presumptive,,Alpha haemolysis means pneumococcus until optochin and bile solubility say otherwise,ASM-CMPH,,,,0
+ND-GPC-31,TREE-GPC,ND-GPC-30,susceptible,,organism,ORG-010,IDT-011,definitive,,An optochin susceptible alpha haemolytic colony is Streptococcus pneumoniae,ASM-CMPH,,,,0
+ND-GPC-32,TREE-GPC,ND-GPC-30,intermediate_zone,,needs_confirmation,ORG-010,IDT-011,probable,,An equivocal optochin zone is settled by bile solubility and never by eye,ASM-CMPH,,,,0
+ND-GPC-33,TREE-GPC,ND-GPC-30,resistant,IDT-014,next_test,,,presumptive,,,ASM-CMPH,,,,0
+ND-GPC-34,TREE-GPC,ND-GPC-33,positive,IDT-015,next_test,,,presumptive,,Bile esculin positive separates the enterococci and group D streptococci from the viridans group,ASM-CMPH,,,,0
+ND-GPC-35,TREE-GPC,ND-GPC-34,growth,,needs_confirmation,ORG-015,IDT-046,probable,The species is named because Enterococcus faecalis and faecium differ in resistance,Growth in 6.5 percent salt with bile esculin positivity is an enterococcus; the species still has to be named,ASM-CMPH,,,,0
+ND-GPC-36,TREE-GPC,ND-GPC-34,no_growth,,needs_confirmation,ORG-014,IDT-046,probable,Bacteraemia with this organism is an indication to look for a colonic lesion,Bile esculin positive without salt tolerance raises Streptococcus gallolyticus,IDSA-CPG,,,,0
+ND-GPC-37,TREE-GPC,ND-GPC-33,negative,,organism,ORG-011,,presumptive,From a sterile site in a patient with a murmur this is not dismissed as a contaminant,,ASM-CMPH,,,,0
+ND-GPC-40,TREE-GPC,ND-GPC-20,gamma,IDT-014,next_test,,,presumptive,,,ASM-CMPH,,,,0
+ND-GPC-41,TREE-GPC,ND-GPC-40,positive,,needs_confirmation,ORG-015,IDT-046,probable,,,ASM-CMPH,,,,0
+ND-GPC-42,TREE-GPC,ND-GPC-40,negative,,refer,Nutritionally variant streptococci and other fastidious gram positive cocci,IDT-046,presumptive,,A non haemolytic catalase negative coccus that grows poorly raises Granulicatella or Abiotrophia; satellite growth around a staphylococcal streak is the bench clue,ASM-CMPH,,,,0
+ND-GPB-01,TREE-GPB,,,IDT-052,next_test,,,presumptive,,A spore former in a gram positive rod is the first thing to settle because it separates Bacillus and Clostridium from everything else,ASM-CMPH,,,,0
+ND-GPB-02,TREE-GPB,ND-GPB-01,spores_seen,IDT-023,next_test,,,presumptive,,An aerobic spore former is a Bacillus; motility and haemolysis then matter for safety reasons,ASM-CMPH,,,,0
+ND-GPB-03,TREE-GPB,ND-GPB-02,non_motile,,stop_safety,ORG-024,,presumptive,,A non motile non haemolytic Bacillus is treated as possible Bacillus anthracis. Work stops; the plate is sealed; the scientific officer is told before anything else is done,WHO-GUIDE,,,,0
+ND-GPB-04,TREE-GPB,ND-GPB-02,motile,,organism,ORG-025,,presumptive,Usually a contaminant. It is a genuine pathogen in eye infection; intravenous drug use and neonatal units,,ASM-CMPH,,,,0
+ND-GPB-10,TREE-GPB,ND-GPB-01,no_spores_seen,IDT-002,next_test,,,presumptive,,,ASM-CMPH,,,,0
+ND-GPB-11,TREE-GPB,ND-GPB-10,positive,IDT-039,next_test,,,presumptive,,A catalase positive gram positive rod is checked for partial acid fastness before it is called a diphtheroid,CLSI-M24,,,,0
+ND-GPB-12,TREE-GPB,ND-GPB-11,partially_acid_fast,,needs_confirmation,ORG-030,IDT-046,probable,Species identification and susceptibility testing are referred,Dry chalky adherent colonies that are partially acid fast are Nocardia,CLSI-M24,,,,0
+ND-GPB-13,TREE-GPB,ND-GPB-11,not_acid_fast,IDT-023,next_test,,,presumptive,,Motility at 25 C is the test that stops Listeria being discarded as a diphtheroid,IDSA-CPG,,,,0
+ND-GPB-14,TREE-GPB,ND-GPB-13,motile,,needs_confirmation,ORG-019,IDT-046,probable,From blood or CSF in a neonate or a pregnant patient this is telephoned,Tumbling motility at 25 C with narrow beta haemolysis is Listeria monocytogenes,IDSA-CPG,,,,0
+ND-GPB-15,TREE-GPB,ND-GPB-13,non_motile,IDT-018,next_test,,,presumptive,,,ASM-CMPH,,,,0
+ND-GPB-16,TREE-GPB,ND-GPB-15,positive,,presumptive,ORG-022,IDT-046,probable,Encrusted cystitis with alkaline urine; the organism is slow growing and is missed on a 24 hour read,A strongly urease positive diphtheroid from urine is Corynebacterium urealyticum,ASM-CMPH,,,,0
+ND-GPB-17,TREE-GPB,ND-GPB-15,negative,,organism,ORG-021,,presumptive,Skin flora in most specimens. From blood with a prosthesis or from several bottles it is worked up rather than dismissed,A toxigenic Corynebacterium diphtheriae is excluded on clinical grounds and on the medium used; it is not excluded by this branch alone,ASM-CMPH,,,,0
+ND-GPB-20,TREE-GPB,ND-GPB-10,negative,IDT-051,next_test,,,presumptive,,A catalase negative gram positive rod is a short list: Lactobacillus; Erysipelothrix; Actinomyces,ASM-CMPH,,,,0
+ND-GPB-21,TREE-GPB,ND-GPB-20,alpha,,needs_confirmation,ORG-032,IDT-046,presumptive,Intrinsic vancomycin resistance is both the clue and the treatment trap,Occupational exposure to fish or meat supports Erysipelothrix rhusiopathiae,ASM-CMPH,,,,0
+ND-GPB-22,TREE-GPB,ND-GPB-20,gamma,,organism,ORG-027,,presumptive,From a vaginal specimen this is a normal flora finding and is not reported as a pathogen,,ASM-CMPH,,,,0
+ND-GNB-01,TREE-GNB,,,IDT-020,next_test,,,presumptive,,Glucose fermentation splits the gram negative bacilli into the two families that behave differently in every later step,ASM-CMPH,,,,0
+ND-GNB-02,TREE-GNB,ND-GNB-01,A/A,IDT-017,next_test,,,presumptive,,A lactose fermenting Enterobacterales; indole is the next branch,ASM-CMPH,,,,0
+ND-GNB-03,TREE-GNB,ND-GNB-02,positive,,organism,ORG-033,,definitive,,Indole positive lactose fermenter with typical colonies is Escherichia coli. Shiga toxin producing strains are a separate question answered on sorbitol MacConkey,ASM-CMPH,,,,0
+ND-GNB-04,TREE-GNB,ND-GNB-02,negative,IDT-023,next_test,,,presumptive,,,ASM-CMPH,,,,0
+ND-GNB-05,TREE-GNB,ND-GNB-04,non_motile,,organism,ORG-035,,definitive,,A non motile indole negative mucoid lactose fermenter is Klebsiella pneumoniae,ASM-CMPH,,,,0
+ND-GNB-06,TREE-GNB,ND-GNB-04,motile,,needs_confirmation,ORG-038,IDT-046,probable,An inducible cephalosporinase means a susceptible third generation cephalosporin is reported with a comment or suppressed,A motile indole negative lactose fermenter raises the Enterobacter cloacae complex,ASM-CMPH,,,,0
+ND-GNB-10,TREE-GNB,ND-GNB-01,K/A,IDT-018,next_test,,,presumptive,,A non lactose fermenting Enterobacterales. Urease is the branch that pulls out Proteus,ASM-CMPH,,,,0
+ND-GNB-11,TREE-GNB,ND-GNB-10,positive,IDT-017,next_test,,,presumptive,,,ASM-CMPH,,,,0
+ND-GNB-12,TREE-GNB,ND-GNB-11,negative,,organism,ORG-042,,definitive,Urease production causes struvite stones and that is worth a comment in a urinary report,Urease positive indole negative swarming growth is Proteus mirabilis,ASM-CMPH,,,,0
+ND-GNB-13,TREE-GNB,ND-GNB-11,positive,,needs_confirmation,ORG-043,IDT-022,probable,,Urease positive and indole positive raises Proteus vulgaris and Morganella morganii which ornithine decarboxylase separates,ASM-CMPH,,,,0
+ND-GNB-14,TREE-GNB,ND-GNB-10,negative,IDT-021,next_test,,,presumptive,,A non lactose fermenting urease negative isolate is where Salmonella and Shigella live,ASM-CMPH,,,,0
+ND-GNB-15,TREE-GNB,ND-GNB-14,positive,IDT-023,next_test,,,presumptive,,Lysine positive non lactose fermenters include Salmonella,ASM-CMPH,,,,0
+ND-GNB-16,TREE-GNB,ND-GNB-15,motile,,needs_confirmation,ORG-047,IDT-047,probable,Notification applies. Antimicrobial therapy prolongs carriage in uncomplicated gastroenteritis and the report must not read as an instruction to treat,A motile lysine positive non lactose fermenter with hydrogen sulphide is Salmonella; serotyping confirms it and biochemistry must agree first,IDSA-CPG,,,,0
+ND-GNB-17,TREE-GNB,ND-GNB-15,non_motile,,needs_confirmation,ORG-048,IDT-047,probable,Notification applies and the very low infectious dose makes it an infection control finding too,A non motile non lactose fermenting isolate with no hydrogen sulphide raises Shigella,IDSA-CPG,,,,0
+ND-GNB-18,TREE-GNB,ND-GNB-14,negative,,needs_confirmation,ORG-039,IDT-046,presumptive,,A lysine negative hydrogen sulphide producer is Citrobacter freundii and is the organism most often mistaken for Salmonella,ASM-CMPH,,,,0
+ND-GNB-30,TREE-GNB,ND-GNB-01,K/K,IDT-016,next_test,,,presumptive,,A non fermenter. Oxidase is the branch and it must be read within 30 seconds with a plastic loop,ASM-CMPH,,,,0
+ND-GNB-31,TREE-GNB,ND-GNB-30,positive,,organism,ORG-051,,definitive,The mucoid phenotype in cystic fibrosis is reported explicitly,An oxidase positive non fermenter with green pigment and a grape odour is Pseudomonas aeruginosa,ASM-CMPH,,,,0
+ND-GNB-32,TREE-GNB,ND-GNB-30,negative,IDT-050,next_test,,,presumptive,,Oxidase negative non fermenters are mainly Acinetobacter and Stenotrophomonas,ASM-CMPH,,,,0
+ND-GNB-33,TREE-GNB,ND-GNB-32,negative,,needs_confirmation,ORG-052,IDT-046,probable,A carbapenem resistant isolate is an infection control event and is telephoned,Oxidase negative nitrate negative coccobacilli in pairs are the Acinetobacter baumannii complex,ASM-CMPH,,,,0
+ND-GNB-34,TREE-GNB,ND-GNB-32,positive,,needs_confirmation,ORG-053,IDT-046,probable,Intrinsic carbapenem resistance; the susceptibility report is restricted to the agents that have breakpoints for this organism,A lavender green colony with an ammonia odour is Stenotrophomonas maltophilia,ASM-CMPH,,,,0
+ND-GNCB-01,TREE-GNCB,,,IDT-026,next_test,,,presumptive,,Fastidious gram negative coccobacilli that will not grow on blood agar are tested for their growth factor requirement,ASM-CMPH,,,,0
+ND-GNCB-02,TREE-GNCB,ND-GNCB-01,X_and_V,,organism,ORG-057,,definitive,,Dependence on both factors is Haemophilus influenzae. Carryover of haemin from a blood containing medium is the commonest source of error,ASM-CMPH,,,,0
+ND-GNCB-03,TREE-GNCB,ND-GNCB-01,V_only,,organism,ORG-058,,definitive,Upper airway flora in most respiratory specimens,,ASM-CMPH,,,,0
+ND-GNCB-04,TREE-GNCB,ND-GNCB-01,neither,,refer,Other fastidious gram negative coccobacilli including the HACEK group; Brucella; Francisella and Bordetella,IDT-046,presumptive,,In an endemic setting a small slow growing gram negative coccobacillus from blood is treated as possible Brucella and is not subcultured on the open bench,WHO-GUIDE,,,,0
+ND-GNC-01,TREE-GNC,,,IDT-016,next_test,,,presumptive,,,ASM-CMPH,,,,0
+ND-GNC-02,TREE-GNC,ND-GNC-01,positive,IDT-045,next_test,,,presumptive,,An oxidase positive gram negative diplococcus from a selective medium raises Neisseria gonorrhoeae; the confirmation is what protects the patient from a wrong answer,IDSA-CPG,,,,0
+ND-GNC-03,TREE-GNC,ND-GNC-02,identification_with_confidence,,needs_confirmation,ORG-060,IDT-046,probable,A gonococcal result carries clinical and social consequences and is released only on a confirmed identification,Commensal Neisseria species are the organisms misreported as gonococcus and are the reason a single presumptive test is never enough,IDSA-CPG,,,,0
+ND-GNC-04,TREE-GNC,ND-GNC-02,low_discrimination,,refer,Confirmatory identification of Neisseria species,IDT-046,presumptive,,,IDSA-CPG,,,,0
+ND-GNC-05,TREE-GNC,ND-GNC-01,negative,,organism,ORG-063,,presumptive,,An oxidase positive hockey puck colony that slides across the agar is Moraxella catarrhalis; a truly oxidase negative gram negative coccus is more likely an Acinetobacter misread on the Gram stain,ASM-CMPH,,,,0
+ND-ANA-01,TREE-ANA,,,IDT-041,next_test,,,presumptive,,Special potency discs confirm the gram reaction of an anaerobe when the Gram stain is equivocal; most anaerobic misidentification starts with a misread Gram stain,ASM-ANAEROBE,,,,0
+ND-ANA-02,TREE-ANA,ND-ANA-01,pattern_gram_negative,IDT-014,next_test,,,presumptive,,,ASM-ANAEROBE,,,,0
+ND-ANA-03,TREE-ANA,ND-ANA-02,positive,,organism,ORG-079,,presumptive,Intrinsic resistance to several agents means the susceptibility report is restricted,Growth on bile esculin agar with blackening is the Bacteroides fragilis group,ASM-ANAEROBE,,,,0
+ND-ANA-04,TREE-ANA,ND-ANA-02,negative,IDT-017,next_test,,,presumptive,,Pigmented anaerobic gram negative rods split on indole,ASM-ANAEROBE,,,,0
+ND-ANA-05,TREE-ANA,ND-ANA-04,positive,,presumptive,ORG-082,IDT-046,probable,In an adolescent with pharyngitis and sepsis this raises Lemierre syndrome and is telephoned,Indole positive fusiform anaerobic rods raise Fusobacterium necrophorum,IDSA-CPG,,,,0
+ND-ANA-06,TREE-ANA,ND-ANA-04,negative,,organism,ORG-080,,presumptive,,Brown to black pigment on laked blood agar with brick red fluorescence is Prevotella,ASM-ANAEROBE,,,,0
+ND-ANA-10,TREE-ANA,ND-ANA-01,pattern_gram_positive,IDT-052,next_test,,,presumptive,,,ASM-ANAEROBE,,,,0
+ND-ANA-11,TREE-ANA,ND-ANA-10,spores_seen,IDT-042,next_test,,,presumptive,,An anaerobic spore forming rod is a Clostridium,ASM-ANAEROBE,,,,0
+ND-ANA-12,TREE-ANA,ND-ANA-11,lecithinase_positive,,organism,ORG-084,IDT-043,definitive,From a necrotic wound with gas this is telephoned immediately,A double zone of haemolysis with lecithinase is Clostridium perfringens,IDSA-CPG,,,,0
+ND-ANA-13,TREE-ANA,ND-ANA-11,neither,,needs_confirmation,ORG-086,IDT-046,presumptive,Culture alone does not diagnose Clostridioides difficile disease because carriage is common,Flat yellow ground glass colonies with a horse barn odour on the selective medium are Clostridioides difficile,IDSA-CPG,,,,0
+ND-ANA-20,TREE-ANA,ND-ANA-10,no_spores_seen,IDT-002,next_test,,,presumptive,,,ASM-ANAEROBE,,,,0
+ND-ANA-21,TREE-ANA,ND-ANA-20,positive,,organism,ORG-023,,presumptive,From prosthetic material with several positive samples this is a pathogen; from one sample of a skin bearing site it is usually a contaminant,A catalase positive anaerobic gram positive rod growing after five or more days is Cutibacterium acnes,IDSA-CPG,,,,0
+ND-ANA-22,TREE-ANA,ND-ANA-20,negative,,presumptive,ORG-029,IDT-046,presumptive,,Branching filaments with molar tooth colonies after prolonged anaerobic incubation are Actinomyces israelii,ASM-ANAEROBE,,,,0
+ND-CUR-01,TREE-CUR,,,IDT-044,next_test,,,presumptive,,A curved gram negative rod is either a Vibrio or a Campylobacter and the string test separates the two groups quickly,ASM-CMPH,,,,0
+ND-CUR-02,TREE-CUR,ND-CUR-01,positive,,needs_confirmation,ORG-075,IDT-047,probable,Suspected cholera is notified immediately and before the identification is complete,A string test positive sucrose fermenting colony on thiosulphate citrate bile salts sucrose agar is Vibrio cholerae until serology says otherwise,WHO-GUIDE,,,,0
+ND-CUR-03,TREE-CUR,ND-CUR-01,negative,IDT-013,next_test,,,presumptive,,A curved rod growing at 42 C in a microaerophilic atmosphere is a Campylobacter,IDSA-CPG,,,,0
+ND-CUR-04,TREE-CUR,ND-CUR-03,positive,,organism,ORG-072,,definitive,,Hippurate positive is Campylobacter jejuni,IDSA-CPG,,,,0
+ND-CUR-05,TREE-CUR,ND-CUR-03,negative,,presumptive,ORG-073,IDT-046,probable,,Hippurate negative raises Campylobacter coli; species separation matters for resistance surveillance,IDSA-CPG,,,,0
+ND-YST-01,TREE-YST,,,IDT-028,next_test,,,presumptive,,,ASM-CMPH,,,,0
+ND-YST-02,TREE-YST,ND-YST-01,positive,,organism,ORG-095,,probable,From a respiratory specimen this is almost never pneumonia and the report must not imply that it is,A germ tube read after three hours produces pseudohyphae that are misread as positive,ASM-CMPH,,,,0
+ND-YST-03,TREE-YST,ND-YST-01,negative,IDT-031,next_test,,,presumptive,,,ASM-CMPH,,,,0
+ND-YST-04,TREE-YST,ND-YST-03,positive,,needs_confirmation,ORG-101,IDT-046,probable,From CSF or blood this is telephoned,A urease positive encapsulated yeast is Cryptococcus. A cycloheximide containing medium inhibits it which is why it must never be the only fungal medium for CSF or blood,IDSA-CPG,,,,0
+ND-YST-05,TREE-YST,ND-YST-03,negative,IDT-046,next_test,,,presumptive,,A germ tube negative urease negative yeast needs a species level method because the species decides the antifungal,IDSA-CPG,,,,0
+ND-YST-06,TREE-YST,ND-YST-05,high_confidence_species,,organism,ORG-096,,definitive,Reduced azole susceptibility is expected in this species rather than exceptional,This branch stands for the species level identification of any non albicans yeast; the organism named here is the commonest of them,IDSA-CPG,,,,0
+ND-YST-07,TREE-YST,ND-YST-05,no_identification,,stop_safety,ORG-100,IDT-048,presumptive,,A yeast from a sterile site that cannot be identified by the routine method is treated as possible Candidozyma auris: it is kept; infection control is told and the isolate is referred,IDSA-CPG,,,,0
+ND-YST-08,TREE-YST,ND-YST-05,genus_only,,refer,Species level yeast identification,IDT-048,presumptive,,,IDSA-CPG,,,,0
+ND-MLD-01,TREE-MLD,,,IDT-034,next_test,,,presumptive,,Mould identification begins and often ends with microscopic morphology read inside a safety cabinet,ASM-CMPH,,,,0
+ND-MLD-02,TREE-MLD,ND-MLD-01,aseptate_hyphae,,stop_safety,ORG-106,IDT-046,probable,A positive is telephoned immediately because treatment is surgical as well as medical,Broad ribbon like aseptate hyphae are Mucorales. Tissue for this diagnosis is minced and never ground because grinding kills the organism,IDSA-CPG,,,,0
+ND-MLD-03,TREE-MLD,ND-MLD-01,septate_hyphae,IDT-036,next_test,,,presumptive,,,ASM-CMPH,,,,0
+ND-MLD-04,TREE-MLD,ND-MLD-03,growth,,organism,ORG-103,,probable,From a sterile site or a neutropenic patient this is a pathogen; from an open respiratory specimen it may be a contaminant,Growth at 45 C with blue green velvety colonies supports Aspergillus fumigatus,IDSA-CPG,,,,0
+ND-MLD-05,TREE-MLD,ND-MLD-03,no_growth,,refer,Species level mould identification,IDT-046,presumptive,,Fusarium grows from blood more often than other moulds and is the one not to miss in neutropenia,IDSA-CPG,,,,0
+ND-MLD-06,TREE-MLD,ND-MLD-01,dermatophyte_macroconidia,,organism,ORG-108,,probable,,A culture read before four weeks is not a negative,ASM-CMPH,,,,0
+ND-AFB-01,TREE-AFB,,,IDT-040,next_test,,,presumptive,,Growth rate and pigment are presumptive only; they no longer identify a species on their own,CLSI-M24,,,,0
+ND-AFB-02,TREE-AFB,ND-AFB-01,slow_grower_nonpigmented,,needs_confirmation,ORG-089,IDT-048,probable,A positive smear or culture is telephoned and notified,A slow growing non pigmented acid fast organism with cording is the Mycobacterium tuberculosis complex until a molecular method confirms it,WHO-GUIDE,,,,0
+ND-AFB-03,TREE-AFB,ND-AFB-01,rapid_grower,,needs_confirmation,ORG-091,IDT-048,presumptive,Treatment is difficult and depends on the exact species,A rapid grower can appear on routine bacterial media and be dismissed as a diphtheroid,CLSI-M24,,,,0
+ND-AFB-04,TREE-AFB,ND-AFB-01,photochromogen,,needs_confirmation,ORG-093,IDT-048,presumptive,,Pigment after light exposure raises Mycobacterium kansasii and; in a skin specimen incubated at 30 C; Mycobacterium marinum,IDSA-CPG,,,,0
+ND-AFB-05,TREE-AFB,ND-AFB-01,scotochromogen,,refer,Species level mycobacterial identification,IDT-048,presumptive,,,CLSI-M24,,,,0

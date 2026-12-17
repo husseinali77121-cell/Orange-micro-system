@@ -1,0 +1,117 @@
+plausibility_id,organism_id,scope_type,scope_value,role,report_rule,ast_rule,rationale_en,report_comment_en,source_ref,rule_version,review_date,reviewed_by,needs_decision
+PL-001,ORG-001,all,*,pathogen,report,yes,Staphylococcus aureus is a pathogen at every site and is never reported as flora,,ASM-SPEC-MGMT,,,,0
+PL-002,ORG-001,group,blood,pathogen,telephone,yes,Staphylococcus aureus bacteraemia carries a high risk of endocarditis and metastatic infection and is telephoned,Staphylococcus aureus in blood requires source control and follow up blood cultures,IDSA-CPG,,,,0
+PL-003,ORG-001,group,screening,coloniser,report_with_comment,no,A screening swab answers carriage and not infection,Carriage result. This is not an infection and needs no treatment on its own,LAB-SOP,,,,0
+PL-004,ORG-002,all,*,contaminant,report_with_comment,conditional,Coagulase negative staphylococci are skin flora in most specimens,Probable skin contaminant. Interpret with the clinical picture,ASM-SPEC-MGMT,,,,0
+PL-005,ORG-002,group,device,probable_pathogen,report,yes,On prosthetic material a coagulase negative staphylococcus is the commonest genuine pathogen,,IDSA-CPG,,,,0
+PL-006,ORG-002,group,blood,contaminant,report_with_comment,conditional,A single positive bottle is usually contamination; two sets growing the same organism in a patient with a line is not,Isolated from one set. Commonly a skin contaminant; significant where a vascular device or prosthesis is present,CLSI-M47,,,,0
+PL-007,ORG-002,group,csf_cns,probable_pathogen,report,yes,With a shunt or external drain in place a skin organism from CSF is not automatically a contaminant,CSF taken through hardware. Skin organisms may be genuine pathogens in this setting,IDSA-CPG,,,,0
+PL-008,ORG-004,group,urine,pathogen,report,yes,Staphylococcus saprophyticus is a urinary pathogen in young women and not a contaminant,,ASM-CMPH,,,,0
+PL-009,ORG-005,all,*,pathogen,report,yes,Staphylococcus lugdunensis behaves like Staphylococcus aureus and is reported with that weight,Reported by name because this organism behaves clinically like Staphylococcus aureus,ASM-CMPH,,,,0
+PL-010,ORG-007,all,*,flora,suppress,no,Micrococcus is skin flora,,ASM-CMPH,,,,0
+PL-011,ORG-008,all,*,pathogen,report,conditional,Group A streptococcus is a pathogen wherever it is isolated,Susceptibility testing is not routinely reported because penicillin resistance has not been described,IDSA-CPG,,,,0
+PL-012,ORG-008,group,blood,pathogen,telephone,yes,Group A streptococcal bacteraemia may mean necrotising infection or toxic shock and is telephoned,,IDSA-CPG,,,,0
+PL-013,ORG-009,group,genital_female,coloniser,report_with_comment,no,Vaginal carriage of group B streptococcus outside pregnancy is not an infection,Carriage result. Treatment outside pregnancy is not indicated,IDSA-CPG,,,,0
+PL-014,ORG-009,group,screening,coloniser,report,no,Antenatal screening reports carriage so that intrapartum prophylaxis can be given,Group B streptococcus carriage at antenatal screening. Intrapartum prophylaxis is indicated,IDSA-CPG,,,,0
+PL-015,ORG-009,group,blood,pathogen,telephone,yes,Group B streptococcus from blood in a neonate or a pregnant patient is urgent,,IDSA-CPG,,,,0
+PL-016,ORG-010,all,*,pathogen,report,yes,Streptococcus pneumoniae is a pathogen at every site,,IDSA-CPG,,,,0
+PL-017,ORG-010,group,csf_cns,pathogen,telephone,yes,Pneumococcal meningitis is a medical emergency,,IDSA-CPG,,,,0
+PL-018,ORG-011,all,*,flora,suppress,no,Viridans streptococci are oral and skin flora in most specimens,,ASM-SPEC-MGMT,,,,0
+PL-019,ORG-011,group,blood,probable_pathogen,report_with_comment,yes,From blood in a patient with a murmur or a prosthetic valve a viridans streptococcus is a candidate endocarditis pathogen,Repeated isolation of this organism from blood supports endocarditis rather than contamination,IDSA-CPG,,,,0
+PL-020,ORG-012,all,*,pathogen,report,yes,The anginosus group is associated with abscess formation and is reported by name,,ASM-CMPH,,,,0
+PL-021,ORG-013,all,*,pathogen,report,yes,Groups C and G cause the same infections as group A,,ASM-CMPH,,,,0
+PL-022,ORG-014,group,blood,pathogen,report_with_comment,yes,Bacteraemia with Streptococcus gallolyticus is associated with colonic neoplasia,Bacteraemia with this organism is an indication to investigate the colon,IDSA-CPG,,,,0
+PL-023,ORG-015,all,*,site_dependent,report_with_comment,conditional,Enterococci are gut flora and genuine pathogens in the urinary tract; the abdomen and on prosthetic material,,ASM-CMPH,,,,1
+PL-024,ORG-015,group,urine,pathogen,report,yes,Enterococcus faecalis is a recognised urinary pathogen,,IDSA-CPG,,,,0
+PL-025,ORG-015,group,lower_respiratory,contaminant,suppress,no,Enterococci do not cause pneumonia; reporting them from sputum leads to unnecessary treatment,,ASM-SPEC-MGMT,,,,0
+PL-026,ORG-016,all,*,site_dependent,report_with_comment,yes,Enterococcus faecium matters because of its resistance rather than its virulence,,ASM-CMPH,,,,1
+PL-027,ORG-019,all,*,pathogen,telephone,yes,Listeria is a pathogen whenever it is isolated and the clinical settings are pregnancy and the neonate,,IDSA-CPG,,,,0
+PL-028,ORG-021,all,*,flora,suppress,no,Corynebacterium species are skin flora in most specimens,,ASM-SPEC-MGMT,,,,0
+PL-029,ORG-021,group,device,probable_pathogen,report_with_comment,yes,On prosthetic material a diphtheroid is not automatically a contaminant,Interpret with the number of samples that grew this organism,IDSA-CPG,,,,0
+PL-030,ORG-022,group,urine,pathogen,report,yes,Corynebacterium urealyticum causes encrusted cystitis and is a genuine urinary pathogen,,ASM-CMPH,,,,0
+PL-031,ORG-023,all,*,contaminant,report_with_comment,no,Cutibacterium acnes is skin flora,Probable skin contaminant at this site,ASM-SPEC-MGMT,,,,0
+PL-032,ORG-023,group,tissue_bone,probable_pathogen,report,yes,In periprosthetic tissue Cutibacterium acnes is the organism prolonged incubation exists to find,Interpret against the number of periprosthetic samples that grew this organism,IDSA-CPG,,,,0
+PL-033,ORG-023,group,device,probable_pathogen,report,yes,On shunt hardware and shoulder prostheses it is a genuine pathogen,,IDSA-CPG,,,,0
+PL-034,ORG-026,all,*,contaminant,report_with_comment,no,Bacillus species are environmental spore formers and frequent plate contaminants,Probable environmental contaminant,ASM-SPEC-MGMT,,,,0
+PL-035,ORG-026,group,eye,probable_pathogen,report,yes,In endophthalmitis and keratitis a Bacillus is a serious pathogen,,ASM-CMPH,,,,0
+PL-036,ORG-027,group,genital_female,flora,suppress,no,Lactobacillus is the dominant normal vaginal flora,Normal vaginal flora pattern,ASM-CMPH,,,,0
+PL-037,ORG-028,group,genital_female,coloniser,report_with_comment,no,Bacterial vaginosis is diagnosed on the flora pattern and not by culturing Gardnerella,Culture of this organism does not diagnose bacterial vaginosis; the diagnosis rests on the flora pattern,ASM-CMPH,,,,0
+PL-038,ORG-030,all,*,pathogen,report_with_comment,conditional,Nocardia is always significant and susceptibility testing is referred,Species identification and susceptibility testing are referred,CLSI-M24,,,,0
+PL-039,ORG-033,all,*,pathogen,report,yes,Escherichia coli is a pathogen at most sites,,ASM-CMPH,,,,0
+PL-040,ORG-033,group,stool_gi,flora,suppress,no,Escherichia coli is normal faecal flora; only defined pathotypes are reported from stool,,IDSA-CPG,,,,0
+PL-041,ORG-034,group,stool_gi,pathogen,telephone,conditional,Shiga toxin producing Escherichia coli O157 is a public health and clinical emergency,Antimicrobial therapy may increase the risk of haemolytic uraemic syndrome,IDSA-CPG,,,,0
+PL-042,ORG-035,all,*,pathogen,report,yes,Klebsiella pneumoniae is a pathogen at most sites,,ASM-CMPH,,,,0
+PL-043,ORG-038,all,*,pathogen,report_with_comment,yes,Enterobacter species carry an inducible cephalosporinase,Treatment with a third generation cephalosporin may fail through derepression even where the isolate tests susceptible,ASM-CMPH,,,,0
+PL-044,ORG-041,all,*,pathogen,report,yes,Serratia marcescens is a genuine pathogen and a recognised outbreak organism in neonatal units,,ASM-CMPH,,,,0
+PL-045,ORG-042,all,*,pathogen,report,yes,Proteus mirabilis is a urinary and wound pathogen,,ASM-CMPH,,,,0
+PL-046,ORG-046,all,*,pathogen,telephone,yes,Salmonella Typhi is always significant and is notifiable,,WHO-GUIDE,,,,0
+PL-047,ORG-047,group,stool_gi,pathogen,report_with_comment,conditional,Non typhoidal Salmonella is a notifiable enteric pathogen,Treatment of uncomplicated gastroenteritis prolongs carriage and is not routinely indicated,IDSA-CPG,,,,0
+PL-048,ORG-047,group,blood,pathogen,telephone,yes,Non typhoidal Salmonella from blood is invasive disease and is treated,,IDSA-CPG,,,,0
+PL-049,ORG-048,group,stool_gi,pathogen,telephone,yes,Shigella has a very low infectious dose and is both a clinical and an infection control finding,,IDSA-CPG,,,,0
+PL-050,ORG-049,group,stool_gi,pathogen,report,yes,Yersinia enterocolitica is an enteric pathogen,,ASM-CMPH,,,,0
+PL-051,ORG-051,all,*,pathogen,report,yes,Pseudomonas aeruginosa is a pathogen at most sites,,ASM-CMPH,,,,0
+PL-052,ORG-051,group,upper_respiratory,coloniser,report_with_comment,conditional,In the upper airway and in tracheostomy patients it is usually colonisation,Probable colonisation. Treatment is guided by the clinical picture and not by this result alone,ASM-SPEC-MGMT,,,,0
+PL-053,ORG-051,group,ear,pathogen,report,yes,Pseudomonas is the main pathogen of otitis externa,,ASM-CMPH,,,,0
+PL-054,ORG-052,all,*,site_dependent,report_with_comment,yes,Acinetobacter is often colonisation in the airway and a genuine pathogen from blood and sterile sites,,ASM-CMPH,,,,1
+PL-055,ORG-052,group,blood,pathogen,telephone,yes,Acinetobacter bacteraemia is significant and carbapenem resistance is an infection control event,,IDSA-CPG,,,,0
+PL-056,ORG-053,group,lower_respiratory,coloniser,report_with_comment,conditional,Stenotrophomonas emerges under carbapenem therapy and is often colonisation of the airway,Probable colonisation. Reported because the organism is intrinsically carbapenem resistant,ASM-CMPH,,,,0
+PL-057,ORG-054,group,lower_respiratory,pathogen,telephone,yes,Burkholderia cepacia complex in cystic fibrosis has infection control consequences for other patients,This organism has infection control implications for other patients with cystic fibrosis,LAB-SOP,,,,0
+PL-058,ORG-057,group,lower_respiratory,pathogen,report,yes,Haemophilus influenzae is a lower respiratory pathogen,,ASM-CMPH,,,,0
+PL-059,ORG-057,group,upper_respiratory,flora,suppress,no,Haemophilus influenzae is upper airway flora and reporting it from a throat swab leads to unnecessary treatment,,ASM-SPEC-MGMT,,,,0
+PL-060,ORG-057,group,eye,pathogen,report,yes,A recognised cause of conjunctivitis especially in children,,ASM-CMPH,,,,0
+PL-061,ORG-058,all,*,flora,suppress,no,Haemophilus parainfluenzae is upper airway flora,,ASM-SPEC-MGMT,,,,0
+PL-062,ORG-060,all,*,pathogen,telephone,yes,Neisseria gonorrhoeae is always significant and carries clinical and social consequences,Released only on a confirmed identification,IDSA-CPG,,,,0
+PL-063,ORG-061,all,*,pathogen,telephone,yes,Neisseria meningitidis is always significant and is notifiable,,WHO-GUIDE,,,,0
+PL-064,ORG-062,all,*,flora,suppress,no,Commensal Neisseria species are throat and genital flora,,IDSA-CPG,,,,0
+PL-065,ORG-063,group,lower_respiratory,pathogen,report,yes,Moraxella catarrhalis is a respiratory pathogen in children and in chronic airway disease,,ASM-CMPH,,,,0
+PL-066,ORG-063,group,upper_respiratory,flora,suppress,no,It is also upper airway flora and is not reported from a throat swab,,ASM-SPEC-MGMT,,,,0
+PL-067,ORG-064,group,sterile_fluid,pathogen,telephone,yes,Kingella kingae is the commonest cause of septic arthritis in young children,,IDSA-CPG,,,,0
+PL-068,ORG-065,group,blood,pathogen,telephone,yes,HACEK organisms from blood indicate endocarditis until proven otherwise,Extended incubation was required to recover this organism,IDSA-CPG,,,,0
+PL-069,ORG-066,group,wound_skin,pathogen,report,yes,Pasteurella multocida is the expected pathogen of cat and dog bite wounds,This organism is penicillin susceptible which matters because many bite wound regimens do not cover it,IDSA-CPG,,,,0
+PL-070,ORG-067,group,blood,pathogen,telephone,yes,Capnocytophaga sepsis after a dog bite in an asplenic patient is rapidly fatal,,IDSA-CPG,,,,0
+PL-071,ORG-068,group,upper_respiratory,pathogen,telephone,no,Bordetella pertussis is always significant and is notifiable,A negative culture does not exclude pertussis; sensitivity falls sharply after two weeks of cough,WHO-GUIDE,,,,0
+PL-072,ORG-069,all,*,pathogen,telephone,conditional,Brucella is always significant and is the commonest laboratory acquired infection,Susceptibility testing is referred; local disc testing is not reliable for this organism,WHO-GUIDE,,,,0
+PL-073,ORG-071,group,lower_respiratory,pathogen,telephone,no,Legionella is always significant and is notifiable,Susceptibility testing is not performed; therapy is guided by the organism and not by in vitro results,IDSA-CPG,,,,0
+PL-074,ORG-072,group,stool_gi,pathogen,report_with_comment,conditional,Campylobacter jejuni is an enteric pathogen,Most cases are self limiting; treatment is reserved for severe or prolonged illness,IDSA-CPG,,,,0
+PL-075,ORG-074,group,stool_gi,pathogen,report,conditional,Helicobacter pylori culture is performed for susceptibility testing after treatment failure,,IDSA-CPG,,,,0
+PL-076,ORG-075,all,*,pathogen,telephone,conditional,Vibrio cholerae is notifiable and the notification precedes confirmation,,WHO-GUIDE,,,,0
+PL-077,ORG-077,group,wound_skin,pathogen,telephone,yes,Vibrio vulnificus causes fulminant soft tissue infection in liver disease,,IDSA-CPG,,,,0
+PL-078,ORG-079,all,*,pathogen,report_with_comment,conditional,The Bacteroides fragilis group is a genuine pathogen in intra abdominal and deep tissue infection,Intrinsic resistance to several agents restricts the agents reported,ASM-ANAEROBE,,,,0
+PL-079,ORG-080,group,upper_respiratory,flora,suppress,no,Prevotella species are oral flora,,ASM-ANAEROBE,,,,0
+PL-080,ORG-080,group,tissue_bone,probable_pathogen,report,conditional,In deep tissue and abscess Prevotella is part of the infecting flora,,ASM-ANAEROBE,,,,0
+PL-081,ORG-082,group,upper_respiratory,pathogen,telephone,yes,Fusobacterium necrophorum in an unwell adolescent raises Lemierre syndrome,,IDSA-CPG,,,,0
+PL-082,ORG-084,group,wound_skin,pathogen,telephone,conditional,Clostridium perfringens from a necrotic wound may mean gas gangrene,,IDSA-CPG,,,,0
+PL-083,ORG-086,group,stool_gi,pathogen,report_with_comment,no,Clostridioides difficile culture alone does not diagnose disease because carriage is common,Toxigenic culture result. It is interpreted only with the toxin result and the clinical picture,IDSA-CPG,,,,0
+PL-084,ORG-087,all,*,probable_pathogen,report_with_comment,conditional,Anaerobic cocci are a standard component of polymicrobial abscess,Part of a mixed anaerobic flora,ASM-ANAEROBE,,,,0
+PL-085,ORG-088,all,*,flora,suppress,no,Veillonella is oral and gut flora,,ASM-ANAEROBE,,,,0
+PL-086,ORG-089,all,*,pathogen,telephone,conditional,Mycobacterium tuberculosis complex is always significant and is notifiable,,WHO-GUIDE,,,,0
+PL-087,ORG-090,group,lower_respiratory,coloniser,report_with_comment,conditional,A single respiratory isolate of Mycobacterium avium complex is often colonisation,Diagnosis of non tuberculous mycobacterial lung disease requires repeated isolates and clinical and radiological criteria,IDSA-CPG,,,,0
+PL-088,ORG-091,all,*,pathogen,report_with_comment,conditional,Mycobacterium abscessus is a genuine pathogen and treatment depends on the exact species,Species identification and susceptibility testing are referred,CLSI-M24,,,,0
+PL-089,ORG-095,group,lower_respiratory,contaminant,report_with_comment,no,Candida in a respiratory specimen almost never means pneumonia,Candida in respiratory secretions represents colonisation. Antifungal treatment on this result alone is not indicated,IDSA-CPG,,,,0
+PL-090,ORG-095,group,urine,coloniser,report_with_comment,conditional,Candiduria is usually colonisation especially with a catheter in place,Candiduria is usually colonisation. Removing or changing the catheter resolves most cases,IDSA-CPG,,,,0
+PL-091,ORG-095,group,blood,pathogen,telephone,yes,Candidaemia is always significant and requires line removal and ophthalmology review,Candidaemia. Line removal and dilated fundoscopy are indicated,IDSA-CPG,,,,0
+PL-092,ORG-095,group,genital_female,pathogen,report,no,Candida is a recognised cause of vulvovaginitis,Susceptibility testing is not routine for uncomplicated vulvovaginal candidiasis,IDSA-CPG,,,,0
+PL-093,ORG-096,group,blood,pathogen,telephone,yes,Nakaseomyces glabratus candidaemia changes empirical therapy because of reduced azole susceptibility,Reduced azole susceptibility is expected in this species,IDSA-CPG,,,,0
+PL-094,ORG-099,all,*,pathogen,report_with_comment,yes,Pichia kudriavzevii is intrinsically fluconazole resistant,This species is intrinsically resistant to fluconazole,IDSA-CPG,,,,0
+PL-095,ORG-100,all,*,pathogen,telephone,yes,Candidozyma auris is transmissible between patients and often multidrug resistant,Infection control must be informed. The isolate is retained and referred,IDSA-CPG,,,,0
+PL-096,ORG-101,all,*,pathogen,telephone,conditional,Cryptococcus is always significant,,IDSA-CPG,,,,0
+PL-097,ORG-103,group,lower_respiratory,coloniser,report_with_comment,conditional,Aspergillus from an open respiratory specimen may be colonisation or contamination,Interpretation depends on the host. In neutropenia or transplantation this organism is treated as a pathogen,IDSA-CPG,,,,0
+PL-098,ORG-103,group,sterile_fluid,pathogen,telephone,conditional,Aspergillus from a sterile site is invasive disease,,IDSA-CPG,,,,0
+PL-099,ORG-105,group,ear,pathogen,report,no,Aspergillus niger is a recognised cause of otomycosis,,ASM-CMPH,,,,0
+PL-100,ORG-106,all,*,pathogen,telephone,no,Mucorales from any clinical specimen is treated as invasive disease until shown otherwise,Treatment is surgical as well as medical and delay is measured in hours,IDSA-CPG,,,,0
+PL-101,ORG-107,group,eye,pathogen,telephone,conditional,Fusarium keratitis in a contact lens wearer threatens the eye,,IDSA-CPG,,,,0
+PL-102,ORG-108,group,wound_skin,pathogen,report,no,A dermatophyte from skin nail or hair is the answer the culture was set up for,,ASM-CMPH,,,,0
+PL-103,ORG-112,group,blood,pathogen,telephone,no,Malassezia fungaemia occurs in neonates on lipid infusion and is missed without a lipid overlay,Recovery of this organism requires a lipid supplemented medium; a routine fungal culture does not exclude it,ASM-CMPH,,,,0
+PL-104,ORG-115,group,lower_respiratory,pathogen,telephone,no,Pneumocystis cannot be cultured and is diagnosed by stain or molecular testing,A negative fungal culture says nothing about this organism,IDSA-CPG,,,,0
+PL-105,ORG-006,all,*,contaminant,report_with_comment,conditional,Reported as a group where species level adds nothing,Probable skin contaminant. Interpret with the clinical picture,ASM-SPEC-MGMT,,,,0
+PL-106,ORG-031,group,lower_respiratory,probable_pathogen,report,yes,Rhodococcus equi is a pathogen of the immunocompromised lung and its pink mucoid colony is often dismissed,,ASM-CMPH,,,,0
+PL-107,ORG-045,group,urine,pathogen,report,yes,Providencia is a urinary pathogen in long term catheterised patients,,ASM-CMPH,,,,0
+PL-108,ORG-078,group,wound_skin,pathogen,report,yes,Aeromonas causes wound infection after fresh water exposure,,ASM-CMPH,,,,0
+PL-109,ORG-020,all,*,pathogen,telephone,conditional,Corynebacterium diphtheriae is notifiable and toxigenicity testing is referred,Toxigenicity testing is referred; the clinical team is told before confirmation,WHO-GUIDE,,,,0
+PL-110,ORG-029,group,tissue_bone,pathogen,report,conditional,Actinomyces israelii is always significant from deep tissue,Prolonged anaerobic incubation was required to recover this organism,ASM-ANAEROBE,,,,0
+PL-111,ORG-025,all,*,contaminant,report_with_comment,conditional,Bacillus cereus is usually a contaminant outside the eye; intravenous drug use and the neonatal unit,Probable environmental contaminant. Significant in eye infection; intravenous drug use and neonatal units,ASM-SPEC-MGMT,,,,0
+PL-112,ORG-032,all,*,pathogen,report_with_comment,yes,Erysipelothrix is always significant and is intrinsically vancomycin resistant,This organism is intrinsically resistant to vancomycin,ASM-CMPH,,,,0
+PL-113,ORG-039,all,*,pathogen,report,yes,Citrobacter freundii is a genuine pathogen and the organism most often mistaken for Salmonella,,ASM-CMPH,,,,0
+PL-114,ORG-043,all,*,pathogen,report,yes,Proteus vulgaris is a urinary and wound pathogen with a different resistance profile from mirabilis,,ASM-CMPH,,,,0
+PL-115,ORG-073,group,stool_gi,pathogen,report_with_comment,conditional,Campylobacter coli is an enteric pathogen and is named separately for resistance surveillance,Most cases are self limiting; treatment is reserved for severe or prolonged illness,IDSA-CPG,,,,0
+PL-116,ORG-093,group,lower_respiratory,pathogen,report_with_comment,conditional,Mycobacterium kansasii causes tuberculosis like lung disease and is treated as a pathogen rather than a coloniser,Species identification and susceptibility testing are referred,IDSA-CPG,,,,0

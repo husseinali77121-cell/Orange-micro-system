@@ -1,0 +1,422 @@
+﻿method,drug,organism,s,i_raw,i_low,i_high,i_is_sdd,r,fda_s,fda_i,fda_r,fda_match,comment
+DD,Amikacin,Acinetobacter species,20.0,17-19,17,19,False,16.0,same,same,same,Yes,
+DD,Ampicillin-Sulbactam,Acinetobacter species,22.0,17-21,17,21,False,16.0,same,same,same,Yes,
+DD,Cefepime,Acinetobacter species,18.0,15-17,15,17,False,14.0,,,,No,FDA STIC website does not recognize BPs
+DD,Cefiderocol,Acinetobacter species,15.0,-,,,False,,19,12-18,11,No,FDA BPs are for Acinetobacter baumanii complex only
+DD,Cefotaxime,Acinetobacter species,23.0,15-22,15,22,False,14.0,,,,No,FDA STIC website does not recognize BPs
+DD,Ceftazidime,Acinetobacter species,18.0,15-17,15,17,False,14.0,,,,No,FDA STIC website does not recognize BPs
+DD,Ceftriaxone,Acinetobacter species,21.0,14-20,14,20,False,13.0,,,,No,FDA STIC website does not recognize BPs
+DD,Ciprofloxacin,Acinetobacter species,21.0,16-20,16,20,False,15.0,,,,No,FDA STIC website does not recognize BPs
+DD,Doripenem,Acinetobacter species,18.0,15-17,15,17,False,14.0,same,same,same,Yes,
+DD,Gatifloxacin,Acinetobacter species,18.0,15-17,15,17,False,14.0,,,,No,Gatifloxacin not listed on FDA STIC website
+DD,Gentamicin,Acinetobacter species,19.0,14-18,14,18,False,13.0,,,,No,FDA STIC website does not recognize BPs
+DD,Imipenem,Acinetobacter species,22.0,19-21,19,21,False,18.0,same,same,same,Yes,
+DD,Levofloxacin,Acinetobacter species,17.0,14-16,14,16,False,13.0,,,,No,FDA STIC website does not recognize BPs
+DD,Meropenem,Acinetobacter species,18.0,15-17,15,17,False,14.0,same,same,same,Yes,
+DD,Minocycline,Acinetobacter species,22.0,18-21,18,21,False,17.0,same,same,same,Yes,"CLSI comment: If needed for treatment, confirmatory MIC testing is indicated for isolates with zones of 18-21 mm to avoid reporting false-intermediate results."
+DD,Piperacillin,Acinetobacter species,21.0,18-20,18,20,False,17.0,same,same,same,Yes,
+DD,Piperacillin-Tazobactam,Acinetobacter species,21.0,18-20,18,20,False,17.0,same,same,same,Yes,
+DD,Sulbactam-durlobactam,Acinetobacter species,17.0,14-16,14,16,False,13.0,same,same,same,Yes,
+DD,Ticarcillin-Clavulanate,Acinetobacter species,20.0,15-19,15,19,False,14.0,,,,No,FDA STIC website does not recognize BPs
+DD,Tobramycin,Acinetobacter species,17.0,13-16,13,16,False,12.0,,,,No,FDA STIC website does not recognize BPs
+DD,Trimethoprim-Sulfamethoxazole,Acinetobacter species,16.0,11-15,11,15,False,10.0,,,,No,FDA STIC website does not recognize BPs
+DD,Amikacin,"Aeromonas species (includes members of Aeromonas caviae complex, Aeromonas hydrophila complex, and Aeromonas veronii complex)",17.0,15-16,15,16,False,14.0,same,same,same,Yes,
+DD,Aztreonam,"Aeromonas species (includes members of Aeromonas caviae complex, Aeromonas hydrophila complex, and Aeromonas veronii complex)",21.0,18-20,18,20,False,17.0,same,same,same,Yes,
+DD,Cefepime,"Aeromonas species (includes members of Aeromonas caviae complex, Aeromonas hydrophila complex, and Aeromonas veronii complex)",25.0,19-24,19,24,False,18.0,same,same,same,Yes,
+DD,Cefotaxime,"Aeromonas species (includes members of Aeromonas caviae complex, Aeromonas hydrophila complex, and Aeromonas veronii complex)",26.0,23-25,23,25,False,22.0,same,same,same,Yes,
+DD,Cefoxitin,"Aeromonas species (includes members of Aeromonas caviae complex, Aeromonas hydrophila complex, and Aeromonas veronii complex)",18.0,15-17,15,17,False,14.0,same,same,same,Yes,
+DD,Ceftazidime,"Aeromonas species (includes members of Aeromonas caviae complex, Aeromonas hydrophila complex, and Aeromonas veronii complex)",21.0,18-20,18,20,False,17.0,same,same,same,Yes,
+DD,Ceftriaxone,"Aeromonas species (includes members of Aeromonas caviae complex, Aeromonas hydrophila complex, and Aeromonas veronii complex)",23.0,20-22,20,22,False,19.0,same,same,same,Yes,
+DD,Ceftriaxone,"Aeromonas species (includes members of Aeromonas caviae complex, Aeromonas hydrophila complex, and Aeromonas veronii complex)",23.0,20-22,20,22,False,19.0,same,same,same,Yes,
+DD,Cefuroxime (parenteral),"Aeromonas species (includes members of Aeromonas caviae complex, Aeromonas hydrophila complex, and Aeromonas veronii complex)",18.0,15-17,15,17,False,14.0,same,same,same,Yes,
+DD,Chloramphenicol,"Aeromonas species (includes members of Aeromonas caviae complex, Aeromonas hydrophila complex, and Aeromonas veronii complex)",18.0,13-17,13,17,False,12.0,,,,No,FDA STIC website does not recognize BPs for this drug/bug combination.
+DD,Ciprofloxacin,"Aeromonas species (includes members of Aeromonas caviae complex, Aeromonas hydrophila complex, and Aeromonas veronii complex)",21.0,16-20,16,20,False,15.0,same,same,same,Yes,
+DD,Doripenem,"Aeromonas species (includes members of Aeromonas caviae complex, Aeromonas hydrophila complex, and Aeromonas veronii complex)",23.0,20-22,20,22,False,19.0,same,same,same,Yes,
+DD,Ertapenem,"Aeromonas species (includes members of Aeromonas caviae complex, Aeromonas hydrophila complex, and Aeromonas veronii complex)",22.0,19-21,19,21,False,18.0,same,same,same,Yes,
+DD,Gentamicin,"Aeromonas species (includes members of Aeromonas caviae complex, Aeromonas hydrophila complex, and Aeromonas veronii complex)",15.0,13-14,13,14,False,12.0,same,same,same,Yes,
+DD,Imipenem,"Aeromonas species (includes members of Aeromonas caviae complex, Aeromonas hydrophila complex, and Aeromonas veronii complex)",23.0,20-22,20,22,False,19.0,same,same,same,Yes,
+DD,Imipenem,"Aeromonas species (includes members of Aeromonas caviae complex, Aeromonas hydrophila complex, and Aeromonas veronii complex)",23.0,20-22,20,22,False,19.0,same,same,same,Yes,
+DD,Levofloxacin,"Aeromonas species (includes members of Aeromonas caviae complex, Aeromonas hydrophila complex, and Aeromonas veronii complex)",17.0,14-16,14,16,False,13.0,same,same,same,Yes,
+DD,Meropenem,"Aeromonas species (includes members of Aeromonas caviae complex, Aeromonas hydrophila complex, and Aeromonas veronii complex)",23.0,20-22,20,22,False,19.0,same,same,same,Yes,
+DD,Meropenem,"Aeromonas species (includes members of Aeromonas caviae complex, Aeromonas hydrophila complex, and Aeromonas veronii complex)",23.0,20-22,20,22,False,19.0,same,same,same,Yes,
+DD,Piperacillin-Tazobactam,"Aeromonas species (includes members of Aeromonas caviae complex, Aeromonas hydrophila complex, and Aeromonas veronii complex)",21.0,18-20,18,20,False,17.0,same,same,same,Yes,
+DD,Tetracycline,"Aeromonas species (includes members of Aeromonas caviae complex, Aeromonas hydrophila complex, and Aeromonas veronii complex)",15.0,12-14,12,14,False,11.0,same,same,same,Yes,
+DD,Trimethoprim-Sulfamethoxazole,"Aeromonas species (includes members of Aeromonas caviae complex, Aeromonas hydrophila complex, and Aeromonas veronii complex)",16.0,11-15,11,15,False,10.0,same,same,same,Yes,
+DD,Ampicillin,Beta-hemolytic Streptococcus,24.0,-,,,False,,same,same,same,Yes,
+DD,Azithromycin,Beta-hemolytic Streptococcus,18.0,14-17,14,17,False,13.0,,,,No,FDA STIC website does not recognize BPs
+DD,Cefdinir,Beta-hemolytic Streptococcus,,-,,,False,,20,17-19,16,No,CLSI does not have BPs for this drug/bug combination
+DD,Cefepime,Beta-hemolytic Streptococcus,24.0,-,,,False,,same,same,same,Yes,
+DD,Cefotaxime,Beta-hemolytic Streptococcus,24.0,-,,,False,,same,same,same,Yes,
+DD,Ceftaroline,Beta-hemolytic Streptococcus,26.0,-,,,False,,same,same,same,Yes,
+DD,Ceftriaxone,Beta-hemolytic Streptococcus,24.0,-,,,False,,same,same,same,Yes,
+DD,Chloramphenicol,Beta-hemolytic Streptococcus,21.0,18-20,18,20,False,17.0,,,,No,FDA STIC website does not recognize BPs
+DD,Ciprofloxacin,Beta-hemolytic Streptococcus,,-,,,False,,21,16-20,15,No,CLSI does not have BPs for this drug/bug combination
+DD,Clarithromycin,Beta-hemolytic Streptococcus,21.0,17-20,17,20,False,16.0,same,same,same,Yes,
+DD,Clindamycin,Beta-hemolytic Streptococcus,19.0,16-18,16,18,False,15.0,same,same,same,Yes,
+DD,Dirithromycin,Beta-hemolytic Streptococcus,18.0,14-17,14,17,False,13.0,,,,No,Dirithromycin not listed on FDA STIC website
+DD,Erythromycin,Beta-hemolytic Streptococcus,21.0,16-20,16,20,False,15.0,same,same,same,Yes,
+DD,Gatifloxacin,Beta-hemolytic Streptococcus,21.0,18-20,18,20,False,17.0,,,,No,Gatifloxacin not listed on FDA STIC website
+DD,Grepafloxacin,Beta-hemolytic Streptococcus,19.0,16-18,16,18,False,15.0,,,,No,Grepafloxacin not listed on FDA STIC website
+DD,Levofloxacin,Beta-hemolytic Streptococcus,17.0,14-16,14,16,False,13.0,same,same,same,Yes,
+DD,Linezolid,Beta-hemolytic Streptococcus,21.0,-,,,False,,same,same,same,Yes,
+DD,Ofloxacin,Beta-hemolytic Streptococcus,16.0,13-15,13,15,False,12.0,same,same,same,Yes,
+DD,Penicillin G,Beta-hemolytic Streptococcus,24.0,-,,,False,,same,same,same,Yes,
+DD,Quinupristin-dalfopristin,Beta-hemolytic Streptococcus,19.0,16-18,16,18,False,15.0,same,same,same,Yes,
+DD,Tetracycline,Beta-hemolytic Streptococcus,23.0,19-22,19,22,False,18.0,same,same,same,Yes,
+DD,Trovafloxacin,Beta-hemolytic Streptococcus,19.0,16-18,16,18,False,15.0,,,,No,Trovafloxacin not listed on FDA STIC website
+DD,Vancomycin,Beta-hemolytic Streptococcus,17.0,-,,,False,,same,same,same,Yes,
+DD,Tedizolid,Beta-hemolytic Streptococcus: Streptococcus pyogenes and S. agalactiae,15.0,-,,,False,,same,same,same,Yes,
+DD,Ciprofloxacin,Campylobacter jejuni/coli,24.0,21-23,21,23,False,20.0,same,same,same,Yes,
+DD,Erythromycin,Campylobacter jejuni/coli,16.0,13-15,13,15,False,12.0,same,same,same,Yes,
+DD,Tetracycline,Campylobacter jejuni/coli,26.0,23-25,23,25,False,22.0,same,same,same,Yes,
+DD,Amikacin,Enterobacterales,20.0,17-19,17,19,False,16.0,same,same,same,Yes,
+DD,Amoxicillin-Clavulanate,Enterobacterales,18.0,14-17,14,17,False,13.0,same,same,same,Yes,
+DD,Ampicillin,Enterobacterales,17.0,14-16,14,16,False,13.0,same,same,same,Yes,
+DD,Ampicillin-Sulbactam,Enterobacterales,15.0,12-14,12,14,False,11.0,same,same,same,Yes,
+DD,Aztreonam,Enterobacterales,21.0,18-20,18,20,False,17.0,same,same,same,Yes,
+DD,Aztreonam-Avibactam,Enterobacterales,25.0,22-24,22,24,False,21.0,same,same,same,Yes,
+DD,Cefaclor,Enterobacterales,18.0,15-17,15,17,False,14.0,,,,No,FDA STIC website does not recognize BPs
+DD,Cefamandole,Enterobacterales,18.0,15-17,15,17,False,14.0,,,,No,Cefamandole not listed on FDA STIC website
+DD,Cefdinir,Enterobacterales,20.0,17-19,17,19,False,16.0,,,,No,FDA STIC website does not recognize BPs
+DD,Cefepime,Enterobacterales,25.0,"19-24 
+(SDD)",19,24,True,18.0,same,same,same,Yes,
+DD,Cefepime-Enmetazobactam,Enterobacterales,,-,,,False,,21,,20,No,"CLSI does not have BPs for this drug/bug combination. 
+STIC website lists the following footnote: Among Enterobacterales species, clinical efficacy was shown for Escherichia coli, Klebsiella pneumoniae, Proteus mirabilis, Enterobacter cloacae complex only."
+DD,Cefetamet,Enterobacterales,18.0,15-17,15,17,False,14.0,,,,No,Cefetamet not listed on FDA STIC website
+DD,Cefiderocol,Enterobacterales,16.0,9-15,9,15,False,8.0,same,same,same,Yes,"FDA STIC website lists the same values as CLSI BPs, with the comments:
+
+a) Clinical efficacy was shown for Escherichia coli, Klebsiella pneumoniae, Proteus mirabilis, and Enterobacter cloacae complex in patients with complicated urinary tract infections (cUTI).
+
+b) Clinical efficacy was shown for Escherichia coli, Klebsiella pneumoniae, Enterobacter cloacae complex, and Serratia marcescens in patients with hospital-acquired bacterial pneumonia and ventilator-associated bacterial pneumonia (HABP/VABP)."
+DD,Cefixime,Enterobacterales,19.0,16-18,16,18,False,15.0,same,same,same,Yes,
+DD,Cefmetazole,Enterobacterales,16.0,13-15,13,15,False,12.0,,,,No,Cefmetazole not listed on FDA STIC website
+DD,Cefonicid,Enterobacterales,18.0,15-17,15,17,False,14.0,,,,No,Cefonicid not listed on FDA STIC website
+DD,Cefoperazone,Enterobacterales,21.0,16-20,16,20,False,15.0,,,,No,FDA STIC website does not recognize BPs
+DD,Cefotaxime,Enterobacterales,26.0,23-25,23,25,False,22.0,same,same,same,Yes,
+DD,Cefotetan,Enterobacterales,16.0,13-15,13,15,False,12.0,,,,No,FDA STIC website does not recognize BPs
+DD,Cefoxitin,Enterobacterales,18.0,15-17,15,17,False,14.0,,,,No,FDA STIC website does not recognize BPs
+DD,Cefpodoxime,Enterobacterales,21.0,18-20,18,20,False,17.0,same,same,same,Yes,
+DD,Cefprozil,Enterobacterales,18.0,15-17,15,17,False,14.0,,,,No,FDA STIC website does not recognize BPs
+DD,Ceftaroline,Enterobacterales,23.0,20-22,20,22,False,19.0,same,same,same,Yes,
+DD,Ceftazidime,Enterobacterales,21.0,18-20,18,20,False,17.0,same,same,same,Yes,
+DD,Ceftazidime-Avibactam,Enterobacterales,21.0,-,,,False,20.0,same,same,same,Yes,
+DD,Ceftibuten,Enterobacterales,21.0,18-20,18,20,False,17.0,same,same,same,Yes,
+DD,Ceftizoxime,Enterobacterales,25.0,22-24,22,24,False,21.0,,,,No,Ceftizoxime not listed on FDA STIC website
+DD,Ceftobiprole,Enterobacterales,,-,,,False,,23,21-22,20,No,"CLSI does not have BPs for this drug/bug combination
+FDA STIC lists clinical efficacy for K. pneumoniae in patients with ABSSSI and for E. coli and K. pneumoniae in patients wit CABP"
+DD,Ceftolozane-tazobactam,Enterobacterales,22.0,19-21,19,21,False,18.0,same,same,same,Yes,
+DD,Ceftriaxone,Enterobacterales,23.0,20-22,20,22,False,19.0,same,same,same,Yes,
+DD,Cefuroxime (oral),Enterobacterales,23.0,15-22,15,22,False,14.0,same,same,same,Yes,
+DD,Cefuroxime (parenteral),Enterobacterales,18.0,15-17,15,17,False,14.0,18,,17,No,
+DD,Chloramphenicol,Enterobacterales,18.0,13-17,13,17,False,12.0,same,same,same,Yes,FDA STIC website accepts CLSI BPs for Salmonella species only
+DD,Cinoxacin,Enterobacterales,19.0,15-18,15,18,False,14.0,,,,No,Cinoxacin is not listed on FDA STIC website
+DD,Ciprofloxacin,Enterobacterales,26.0,22-25,22,25,False,21.0,same,same,same,Yes,
+DD,Doripenem,Enterobacterales,23.0,20-22,20,22,False,19.0,same,same,same,Yes,
+DD,Doxycycline,Enterobacterales,14.0,11-13,11,13,False,10.0,same,same,same,Yes,
+DD,Enoxacin,Enterobacterales,18.0,15-17,15,17,False,14.0,,,,No,Enoxacin not listed on FDA STIC website
+DD,Ertapenem,Enterobacterales,22.0,19-21,19,21,False,18.0,same,same,same,Yes,
+DD,Fleroxacin,Enterobacterales,19.0,16-18,16,18,False,15.0,,,,No,Fleroxacin not listed on FDA STIC website
+DD,Fosfomycin,Enterobacterales,16.0,13-15,13,15,False,12.0,same,same,same,Yes,
+DD,Gatifloxacin,Enterobacterales,18.0,15-17,15,17,False,14.0,,,,No,Gatifloxacin not listed on FDA STIC website
+DD,Gentamicin,Enterobacterales,18.0,15-17,15,17,False,14.0,same,same,same,Yes,
+DD,Gepotidacin,Enterobacterales,,-,,,False,,12,8-11,7,No,"CLSI does not have BPs for this drug/bug combination
+FDA STIC lists clinical efficacy for E. coli, K. pneumoniae, and C. freundii complex only."
+DD,Grepafloxacin,Enterobacterales,18.0,15-17,15,17,False,14.0,,,,No,Grepafloxacin not listed on FDA STIC website
+DD,Imipenem,Enterobacterales,23.0,20-22,20,22,False,19.0,same,same,same,Yes,
+DD,Imipenem-relebactam,Enterobacterales,25.0,21-24,21,24,False,20.0,same,same,same,Yes,"FDA STIC website accepts CLSI BPs with comment Clinical efficacy was shown for Klebsiella aerogenes, Enterobacter cloacae, Escherichia coli, Klebsiella pneumoniae, Citrobacter freundii, Klebsiella oxytoca"
+DD,Kanamycin,Enterobacterales,18.0,14-17,14,17,False,13.0,same,same,same,Yes,
+DD,Levofloxacin,Enterobacterales,21.0,17-20,17,20,False,16.0,same,same,same,Yes,FDA does not recognize levofloxacin BPs for Salmonella species
+DD,Lomefloxacin,Enterobacterales,22.0,19-21,19,21,False,18.0,,,,No,Lomefloxacin not listed on FDA STIC website
+DD,Loracarbef,Enterobacterales,18.0,15-17,15,17,False,14.0,,,,No,FDA does not recognize any susceptibility criteria at this time.
+DD,Meropenem,Enterobacterales,23.0,20-22,20,22,False,19.0,same,same,same,Yes,
+DD,Meropenem-vaborbactam,Enterobacterales,18.0,15-17,15,17,False,14.0,same,same,same,Yes,
+DD,Minocycline,Enterobacterales,16.0,13-15,13,15,False,12.0,same,same,same,Yes,
+DD,Moxalactam,Enterobacterales,23.0,15-22,15,22,False,14.0,,,,No,Moxalactam not listed on FDA STIC website
+DD,Moxifloxacin,Enterobacterales,,-,,,False,,19,16-18,15,No,CLSI does not have BPs for this drug/bug combination
+DD,Nalidixic acid,Enterobacterales,19.0,14-18,14,18,False,13.0,,,,No,Nalidixic acid not listed on FDA STIC website
+DD,Netilmicin,Enterobacterales,15.0,13-14,13,14,False,12.0,,,,No,Netilmicin not listed on FDA STIC website
+DD,Nitrofurantoin,Enterobacterales,17.0,15-16,15,16,False,14.0,same,same,same,Yes,
+DD,Norfloxacin,Enterobacterales,17.0,13-16,13,16,False,12.0,,,,No,Norfloxacin not listed on FDA STIC website
+DD,Ofloxacin,Enterobacterales,16.0,13-15,13,15,False,12.0,same,same,same,Yes,
+DD,Piperacillin-tazobactam,Enterobacterales,25.0,21-24 (SDD),21,24,True,20.0,25,21-24 (I),20,No,"FDA accepts CLSI breakpoints with the following footnote:
+Clinical efficacy was shown for E. coli and K. pneumoniae. CLSI and FDA breakpoints are the same with the exception of SDD/I breakpoints."
+DD,Plazomicin,Enterobacterales,18.0,15-17,15,17,False,14.0,same,same,same,Yes,
+DD,Streptomycin,Enterobacterales,15.0,12-14,12,14,False,11.0,same,same,same,Yes,
+DD,Sulbactam etzadroxil and probenecid,Enterobacterales,,-,,,False,,19,16-18,15,No,"FDA STIC lists clinical efficacy for E. coli, K. pneumoniae, and P. mirabilis.
+CLSI does not have BPs for this drug/bug combination"
+DD,Sulfonamides,Enterobacterales,17.0,13-16,13,16,False,12.0,,,,No,Triple Sulfa not listed on FDA STIC website
+DD,Tetracycline,Enterobacterales,15.0,12-14,12,14,False,11.0,same,same,same,Yes,
+DD,Ticarcillin-Clavulanate,Enterobacterales,20.0,15-19,15,19,False,14.0,same,same,same,Yes,
+DD,Tigecycline,Enterobacterales,,-,,,False,,19,15-18,14,No,CLSI does not have BPs for this drug/bug combination
+DD,Tobramycin,Enterobacterales,17.0,13-16,13,16,False,12.0,same,same,same,Yes,
+DD,Trimethoprim,Enterobacterales,16.0,11-15,11,15,False,10.0,same,same,same,Yes,
+DD,Trimethoprim-Sulfamethoxazole,Enterobacterales,16.0,11-15,11,15,False,10.0,same,same,same,Yes,
+DD,Eravacycline,"Enterobacterales: Citrobacter freundii, Enterobacter cloacae, Escherichia coli, Klebsiella oxytoca, Klebsiella pneumoniae only",,-,,,False,,15,,,No,CLSI does not have BPs for this drug/bug combination
+DD,Mecillinam,Enterobacterales: Escherichia coli only,15.0,12-14,12,14,False,11.0,same,same,same,Yes,FDA STIC lists clinical efficacy for Escherichia coli and Proteus mirabilis in patients with uncomplicated urinary tract infections only
+DD,Delafloxacin,"Enterobacterales: Escherichia coli, Klebsiella pneumoniae, Enterobacter cloacae only",,-,,,False,,22,19-21,18,No,CLSI does not have BPs for this drug/bug combination
+DD,Cefazolin - infections other than uncomplicated UTIs,"Enterobacterales: Escherichia coli, Klebsiella pneumoniae, Proteus mirabilis only",23.0,20-22,20,22,False,19.0,same,same,same,Yes,
+DD,Cefazolin - uncomplicated UTIs,"Enterobacterales: Escherichia coli, Klebsiella pneumoniae, Proteus mirabilis only",15.0,-,,,False,14.0,,,,No,FDA STIC website does not recognize BPs for uncomplicated urinary tract infections
+DD,Omadacycline (for ABSSSI),Enterobacterales: Klebsiella pneumoniae and Enterobacter cloacae only,,-,,,False,,18,16-17,15,No,CLSI does not have BPs for this drug/bug combination
+DD,Gemifloxacin,Enterobacterales: Klebsiella pneumoniae only,20.0,16-19,16,19,False,15.0,same,same,same,Yes,
+DD,Omadacycline (for CABP),Enterobacterales: Klebsiella pneumoniae only,,-,,,False,,18,16-17,15,No,CLSI does not have BPs for this drug/bug combination
+DD,Ciprofloxacin,Enterobacterales: Salmonella species only,31.0,21-30,21,30,False,20.0,same,same,same,Yes,
+DD,Pefloxacin,Enterobacterales: Salmonella species only,24.0,-,,,False,23.0,,,,No,Pefloxacin not listed on FDA STIC website
+DD,Azithromycin,Enterobacterales: Salmonella typhi only,13.0,-,,,False,12.0,same,same,same,Yes,
+DD,Azithromycin,Enterobacterales: Shigella species only,16.0,11-15,11,15,False,10.0,same,same,same,Yes,
+DD,Delafloxacin,Enterococcus faecalis,,-,,,False,,21,19-20,18,No,CLSI does not have BPs for this drug/bug combination
+DD,Gepotidacin,Enterococcus faecalis,,-,,,False,,14,,,No,CLSI does not have BPs for this drug/bug combination
+DD,Moxifloxacin,Enterococcus faecalis,,-,,,False,,18,15-17,14,No,CLSI does not have BPs for this drug/bug combination
+DD,Omadacycline (for ABSSSI),Enterococcus faecalis,,-,,,False,,18,16-17,15,No,CLSI does not have BPs for this drug/bug combination
+DD,Ampicillin,Enterococcus species,17.0,-,,,False,16.0,same,same,same,Yes,
+DD,Chloramphenicol,Enterococcus species,18.0,13-17,13,17,False,12.0,,,,No,FDA STIC website does not recognize BPs
+DD,Ciprofloxacin,Enterococcus species,21.0,16-20,16,20,False,15.0,same,same,same,Yes,
+DD,Doxycycline,Enterococcus species,16.0,13-15,13,15,False,12.0,,,,No,FDA STIC website does not recognize BPs
+DD,Erythromycin,Enterococcus species,23.0,14-22,14,22,False,13.0,same,same,same,Yes,
+DD,Gatifloxacin,Enterococcus species,18.0,15-17,15,17,False,14.0,,,,No,Gatifloxacin not listed on FDA STIC website
+DD,Levofloxacin,Enterococcus species,17.0,14-16,14,16,False,13.0,same,same,same,Yes,
+DD,Linezolid,Enterococcus species,23.0,21-22,21,22,False,20.0,same,same,same,Yes,
+DD,Minocycline,Enterococcus species,19.0,15-18,15,18,False,14.0,,,,No,FDA STIC website does not recognize BPs
+DD,Nitrofurantoin,Enterococcus species,17.0,15-16,15,16,False,14.0,same,same,same,Yes,
+DD,Norfloxacin,Enterococcus species,17.0,13-16,13,16,False,12.0,,,,No,Norfloxacin not listed on FDA STIC website
+DD,Penicillin,Enterococcus species,15.0,-,,,False,14.0,same,same,same,Yes,
+DD,Rifampin,Enterococcus species,20.0,17-19,17,19,False,16.0,,,,No,FDA STIC website does not recognize BPs
+DD,Teicoplanin,Enterococcus species,14.0,11-13,11,13,False,10.0,,,,No,Teicoplanin not listed on FDA STIC website
+DD,Tetracycline,Enterococcus species,19.0,15-18,15,18,False,14.0,same,same,same,Yes,
+DD,Vancomycin,Enterococcus species,17.0,15-16,15,16,False,14.0,same,same,same,Yes,
+DD,Fosfomycin,Enterococcus species: Enterococcus faecalis urinary isolates only,16.0,13-15,13,15,False,12.0,same,same,same,Yes,
+DD,Quinupristin-dalfopristin,Enterococcus species: Enterococcus faecium VRE only,19.0,16-18,16,18,False,15.0,,,,No,FDA STIC website does not recognize BPs
+DD,Tigecycline,Enterococcus species: Vancomycin susceptible Enterococcus faecalis only,,,,,False,,19,,,No,CLSI does not have BPs for this drug/bug combination
+DD,Tigecycline,Haemophilus influenzae,,-,,,False,,19,,,No,CLSI does not have BPs for this drug/bug combination
+DD,Ampicillin,Haemophilus influenzae and Haemophilus parainfluenzae,22.0,19-21,19,21,False,18.0,same,same,same,Yes,
+DD,Ampicillin-Sulbactam,Haemophilus influenzae and Haemophilus parainfluenzae,20.0,-,,,False,19.0,same,same,same,Yes,
+DD,Azithromycin,Haemophilus influenzae and Haemophilus parainfluenzae,12.0,-,,,False,,same,same,same,Yes,
+DD,Aztreonam,Haemophilus influenzae and Haemophilus parainfluenzae,26.0,-,,,False,,same,same,same,Yes,
+DD,Cefaclor,Haemophilus influenzae and Haemophilus parainfluenzae,20.0,17-19,17,19,False,16.0,,,,No,FDA STIC website does not recognize BPs
+DD,Cefdinir,Haemophilus influenzae and Haemophilus parainfluenzae,20.0,-,,,False,,same,same,same,Yes,
+DD,Cefepime,Haemophilus influenzae and Haemophilus parainfluenzae,26.0,-,,,False,,,,,No,FDA STIC website does not recognize BPs
+DD,Cefetamet,Haemophilus influenzae and Haemophilus parainfluenzae,18.0,15-17,15,17,False,14.0,,,,No,Cefetamet not listed on FDA STIC website
+DD,Cefixime,Haemophilus influenzae and Haemophilus parainfluenzae,21.0,-,,,False,,same,same,same,Yes,
+DD,Cefonicid,Haemophilus influenzae and Haemophilus parainfluenzae,20.0,17-19,17,19,False,16.0,,,,No,Cefonicid not listed on FDA STIC website
+DD,Cefotaxime,Haemophilus influenzae and Haemophilus parainfluenzae,26.0,-,,,False,,,,,No,FDA STIC website does not recognize BPs
+DD,Cefpodoxime,Haemophilus influenzae and Haemophilus parainfluenzae,21.0,-,,,False,,same,same,same,Yes,
+DD,Cefprozil,Haemophilus influenzae and Haemophilus parainfluenzae,18.0,15-17,15,17,False,14.0,,,,No,FDA STIC website does not recognize BPs
+DD,Ceftaroline,Haemophilus influenzae and Haemophilus parainfluenzae,30.0,-,,,False,,same,same,same,Yes,
+DD,Ceftazidime,Haemophilus influenzae and Haemophilus parainfluenzae,26.0,-,,,False,,same,same,same,Yes,
+DD,Ceftibuten,Haemophilus influenzae and Haemophilus parainfluenzae,28.0,-,,,False,,,,,No,FDA STIC website does not recognize BPs
+DD,Ceftizoxime,Haemophilus influenzae and Haemophilus parainfluenzae,26.0,-,,,False,,,,,No,Ceftizoxime not listed on FDA STIC website
+DD,Ceftriaxone,Haemophilus influenzae and Haemophilus parainfluenzae,26.0,-,,,False,,same,same,same,Yes,
+DD,Cefuroxime,Haemophilus influenzae and Haemophilus parainfluenzae,20.0,17-19,17,19,False,16.0,same,same,same,Yes,
+DD,Chloramphenicol,Haemophilus influenzae and Haemophilus parainfluenzae,29.0,26-28,26,28,False,25.0,same,same,same,Yes,
+DD,Ciprofloxacin,Haemophilus influenzae and Haemophilus parainfluenzae,21.0,-,,,False,,same,same,same,Yes,
+DD,Clarithromycin,Haemophilus influenzae and Haemophilus parainfluenzae,13.0,11-12,11,12,False,10.0,same,same,same,Yes,
+DD,Doripenem,Haemophilus influenzae and Haemophilus parainfluenzae,16.0,-,,,False,,,,,No,FDA STIC website does not recognize BPs
+DD,Ertapenem,Haemophilus influenzae and Haemophilus parainfluenzae,19.0,-,,,False,,same,same,same,Yes,
+DD,Fleroxacin,Haemophilus influenzae and Haemophilus parainfluenzae,19.0,-,,,False,,,,,No,Fleroxacin not listed on FDA STIC website
+DD,Gatifloxacin,Haemophilus influenzae and Haemophilus parainfluenzae,18.0,-,,,False,,,,,No,Gatifloxacin not listed on FDA STIC website
+DD,Gemifloxacin,Haemophilus influenzae and Haemophilus parainfluenzae,18.0,-,,,False,,same,same,same,Yes,
+DD,Grepafloxacin,Haemophilus influenzae and Haemophilus parainfluenzae,24.0,-,,,False,,,,,No,Grepafloxacin not listed on FDA STIC website
+DD,Imipenem,Haemophilus influenzae and Haemophilus parainfluenzae,16.0,-,,,False,,same,same,same,Yes,
+DD,Lefamulin,Haemophilus influenzae and Haemophilus parainfluenzae,18.0,-,,,False,,same,same,same,Yes,FDA BP for Haemophilus influenzae only
+DD,Levofloxacin,Haemophilus influenzae and Haemophilus parainfluenzae,17.0,-,,,False,,same,same,same,Yes,
+DD,Lomefloxacin,Haemophilus influenzae and Haemophilus parainfluenzae,22.0,-,,,False,,,,,No,Lomefloxacin not listed on FDA STIC website
+DD,Loracarbef,Haemophilus influenzae and Haemophilus parainfluenzae,19.0,16-18,16,18,False,15.0,,,,No,FDA STIC website does not recognize BPs
+DD,Meropenem,Haemophilus influenzae and Haemophilus parainfluenzae,20.0,-,,,False,,same,same,same,Yes,
+DD,Moxifloxacin,Haemophilus influenzae and Haemophilus parainfluenzae,18.0,-,,,False,,same,same,same,Yes,
+DD,Ofloxacin,Haemophilus influenzae and Haemophilus parainfluenzae,16.0,-,,,False,,same,same,same,Yes,
+DD,Omadacycline (for CABP),Haemophilus influenzae and Haemophilus parainfluenzae,,-,,,False,,20,17-19,16,No,CLSI does not have BPs for this drug/bug combination
+DD,Piperacillin-tazobactam,Haemophilus influenzae and Haemophilus parainfluenzae,21.0,-,,,False,,same,same,same,Yes,
+DD,Rifampin,Haemophilus influenzae and Haemophilus parainfluenzae,20.0,17-19,17,19,False,16.0,,,,No,FDA STIC website does not recognize BPs
+DD,Tetracycline,Haemophilus influenzae and Haemophilus parainfluenzae,29.0,26-28,26,28,False,25.0,same,same,same,Yes,
+DD,Trimethoprim-Sulfamethoxazole,Haemophilus influenzae and Haemophilus parainfluenzae,16.0,11-15,11,15,False,10.0,same,same,same,Yes,
+DD,Trovafloxacin,Haemophilus influenzae and Haemophilus parainfluenzae,22.0,-,,,False,,,,,No,Trovafloxacin not listed on FDA STIC website
+DD,Amoxicillin-Clavulanate,Moraxella catarrhalis,24.0,-,,,False,23.0,same,same,same,Yes,
+DD,Azithromycin,Moraxella catarrhalis,26.0,-,,,False,,same,same,same,Yes,
+DD,Cefdinir,Moraxella catarrhalis,,-,,,False,,20,17-19,16,No,CLSI does not have BPs for this drug/bug combination
+DD,Clarithromycin,Moraxella catarrhalis,24.0,-,,,False,,same,same,same,Yes,
+DD,Erythromycin,Moraxella catarrhalis,21.0,-,,,False,,same,same,same,Yes,
+DD,Tetracycline,Moraxella catarrhalis,29.0,25-28,25,28,False,24.0,same,same,same,Yes,
+DD,Trimethoprim-Sulfamethoxazole,Moraxella catarrhalis,13.0,11-12,11,12,False,10.0,same,same,same,Yes,
+DD,Azithromycin,Neisseria gonorrhoeae,30.0,-,,,False,,same,same,same,Yes,
+DD,Cefepime,Neisseria gonorrhoeae,31.0,-,,,False,,,,,No,FDA STIC website does not recognize BPs
+DD,Cefotaxime,Neisseria gonorrhoeae,31.0,-,,,False,,same,same,same,Yes,
+DD,Cefotetan,Neisseria gonorrhoeae,26.0,20-25,20,25,False,19.0,,,,No,FDA STIC website does not recognize BPs
+DD,Cefoxitin,Neisseria gonorrhoeae,28.0,24-27,24,27,False,23.0,same,same,same,Yes,
+DD,Cefpodoxime,Neisseria gonorrhoeae,29.0,-,,,False,,same,same,same,Yes,
+DD,Ceftizoxime,Neisseria gonorrhoeae,38.0,-,,,False,,,,,No,Ceftizoxime not listed on FDA STIC website
+DD,Ciprofloxacin,Neisseria gonorrhoeae,41.0,28-40,28,40,False,27.0,same,same,same,Yes,
+DD,Ofloxacin,Neisseria gonorrhoeae,,-,,,False,,31,25-30,24,No,CLSI does not have BPs for this drug/bug combination
+DD,Penicillin G,Neisseria gonorrhoeae,47.0,27-46,27,46,False,26.0,same,same,same,Yes,
+DD,Spectinomycin,Neisseria gonorrhoeae,18.0,15-17,15,17,False,14.0,same,same,same,Yes,
+DD,Tetracycline,Neisseria gonorrhoeae,38.0,31-37,31,37,False,30.0,same,same,same,Yes,
+DD,Azithromycin,Neisseria meningitidis,20.0,-,,,False,,same,same,same,Yes,
+DD,Cefotaxime,Neisseria meningitidis,34.0,-,,,False,,same,same,same,Yes,
+DD,Ceftriaxone,Neisseria meningitidis,34.0,-,,,False,,same,same,same,Yes,
+DD,Chloramphenicol,Neisseria meningitidis,26.0,20-25,20,25,False,19.0,,,,No,FDA STIC website does not recognize BPs
+DD,Ciprofloxacin,Neisseria meningitidis,35.0,33-34,33,34,False,32.0,,,,No,FDA STIC website does not recognize BPs
+DD,Meropenem,Neisseria meningitidis,30.0,-,,,False,,same,same,same,Yes,
+DD,Minocycline,Neisseria meningitidis,26.0,-,,,False,,same,same,same,Yes,
+DD,Rifampin,Neisseria meningitidis,25.0,20-24,20,24,False,19.0,same,same,same,Yes,
+DD,Trimethoprim-Sulfamethoxazole,Neisseria meningitidis,30.0,26-29,26,29,False,25.0,,,,No,FDA STIC website does not recognize BPs
+DD,Amoxicillin-Clavulanate,Pasteurella species,27.0,-,,,False,,same,same,same,Yes,
+DD,Ampicillin,Pasteurella species,27.0,-,,,False,,same,same,same,Yes,
+DD,Azithromycin,Pasteurella species,20.0,-,,,False,,same,same,same,Yes,
+DD,Penicillin,Pasteurella species,25.0,-,,,False,,same,same,same,Yes,
+DD,Ceftriaxone,Pasteurella species,34.0,-,,,False,,same,same,same,Yes,
+DD,Ceftriaxone,Pasteurella species,34.0,-,,,False,,same,same,same,Yes,
+DD,Chloramphenicol,Pasteurella species,28.0,-,,,False,,same,same,same,Yes,
+DD,Doxycycline,Pasteurella species,23.0,-,,,False,,same,same,same,Yes,
+DD,Erythromycin,Pasteurella species,27.0,25-26,25,26,False,24.0,same,same,same,Yes,
+DD,Levofloxacin,Pasteurella species,28.0,-,,,False,,same,same,same,Yes,
+DD,Tetracycline,Pasteurella species,23.0,-,,,False,,same,same,same,Yes,
+DD,Trimethoprim-Sulfamethoxazole,Pasteurella species,24.0,-,,,False,,same,same,same,Yes,
+DD,Amikacin,Pseudomonas aeruginosa,17.0,15-16,15,16,False,14.0,same,same,same,Yes,
+DD,Aztreonam,Pseudomonas aeruginosa,22.0,16-21,16,21,False,15.0,same,same,same,Yes,
+DD,Cefepime,Pseudomonas aeruginosa,18.0,15-17,15,17,False,14.0,same,same,same,Yes,
+DD,Cefepime-Enmetazobactam,Pseudomonas aeruginosa,,-,,,False,,18,,17,No,CLSI does not have BPs for this drug/bug combination
+DD,Cefiderocol,Pseudomonas aeruginosa,18.0,13-17,13,17,False,12.0,22,13-21,12,No,
+DD,Ceftazidime,Pseudomonas aeruginosa,18.0,15-17,15,17,False,14.0,same,same,same,Yes,
+DD,Ceftazidime-avibactam,Pseudomonas aeruginosa,21.0,-,,,False,20.0,same,same,same,Yes,
+DD,Ceftolozane-tazobactam,Pseudomonas aeruginosa,21.0,17-20,17,20,False,16.0,same,same,same,Yes,
+DD,Ciprofloxacin,Pseudomonas aeruginosa,25.0,19-24,19,24,False,18.0,same,same,same,Yes,
+DD,Delafloxacin,Pseudomonas aeruginosa,,-,,,False,,23,20-22,19,No,CLSI does not have BPs for this drug/bug combination
+DD,Doripenem,Pseudomonas aeruginosa,19.0,16-18,16,18,False,15.0,same,same,same,Yes,
+DD,Gatifloxacin,Pseudomonas aeruginosa,18.0,15-17,15,17,False,14.0,,,,No,Gatifloxacin not listed on FDA STIC website
+DD,Imipenem,Pseudomonas aeruginosa,19.0,16-18,16,18,False,15.0,same,same,same,Yes,
+DD,Imipenem-relebactam,Pseudomonas aeruginosa,23.0,20-22,20,22,False,19.0,same,same,same,Yes,
+DD,Levofloxacin,Pseudomonas aeruginosa,22.0,15-21,15,21,False,14.0,same,same,same,Yes,
+DD,Lomefloxacin,Pseudomonas aeruginosa,22.0,19-21,19,21,False,18.0,,,,No,Lomefloxacin not listed on FDA STIC website
+DD,Meropenem,Pseudomonas aeruginosa,19.0,16-18,16,18,False,15.0,same,same,same,Yes,
+DD,Netilmicin,Pseudomonas aeruginosa,15.0,13-14,13,14,False,12.0,,,,No,Netilmicin not listed on FDA STIC website
+DD,Norfloxacin,Pseudomonas aeruginosa,17.0,13-16,13,16,False,12.0,,,,No,Norfloxacin not listed on FDA STIC website
+DD,Ofloxacin,Pseudomonas aeruginosa,16.0,13-15,13,15,False,12.0,same,same,same,Yes,
+DD,Piperacillin,Pseudomonas aeruginosa,22.0,18-21,18,21,False,17.0,same,same,same,Yes,
+DD,Piperacillin-tazobactam,Pseudomonas aeruginosa,22.0,18-21,18,21,False,17.0,same,same,same,Yes,
+DD,Ticarcillin-Clavulanate,Pseudomonas aeruginosa,24.0,16-23,16,23,False,15.0,same,same,same,Yes,
+DD,Tobramycin,Pseudomonas aeruginosa,19.0,13-18,13,18,False,12.0,same,same,same,Yes,
+DD,Delafloxacin,Staphylcoccus haemolyticus,,-,,,False,,24,21-23,20,No,CLSI does not have BPs for this drug/bug combination
+DD,Oxacillin,"Staphyloccoccus species: S. epidermidis, S. pseudintermedius, S. coagulans, S. schleiferi only",18.0,-,,,False,17.0,same,same,same,Yes,
+DD,Omadacycline (for CABP),Staphyloccous aureus (MSSA only),,-,,,False,,23,21-22,20,No,CLSI does not have BPs for this drug/bug combination
+DD,Ceftaroline,Staphylococcus aureus,25.0,20-24,20,24,False,19.0,same,same,same,Yes,
+DD,Ceftobiprole,Staphylococcus aureus,,-,,,False,,16,14-15,13,No,CLSI does not have BPs for this drug/bug combination
+DD,Kanamycin,Staphylococcus aureus,,-,,,False,,18,14-17,13,No,CLSI does not have BPs for this drug/bug combination
+DD,Lefamulin,Staphylococcus aureus,23.0,-,,,False,,same,same,same,Yes,FDA STIC website accepts CLSI BPs for MSSA only
+DD,Omadacycline (for ABSSSI),Staphylococcus aureus,,-,,,False,,21,19-20,18,No,CLSI does not have BPs for this drug/bug combination
+DD,Quinupristin-dalfopristin,Staphylococcus aureus,19.0,16-18,16,18,False,15.0,same,same,same,Yes,FDA STIC website accepts CLSI BPs for MSSA only
+DD,Tedizolid,Staphylococcus aureus,19.0,16-18,16,18,False,15.0,same,same,same,Yes,
+DD,Tigecycline,Staphylococcus aureus,,-,,,False,,19,,,No,CLSI does not have BPs for this drug/bug combination
+DD,Tobramycin,Staphylococcus aureus,,-,,,False,,15,13-14,12,No,CLSI does not have BPs for this drug/bug combination
+DD,Delafloxacin,Staphylococcus aureus,,-,,,False,,23,20-22,19,No,CLSI does not have BPs for this drug/bug combination
+DD,Delafloxacin,Staphylococcus lugdunensis,,-,,,False,,31,,,No,CLSI does not have BPs for this drug/bug combination
+DD,Omadacycline (for ABSSSI),Staphylococcus lugdunensis,,-,,,False,,29,26-28,25,No,CLSI does not have BPs for this drug/bug combination
+DD,Gepotidacin,Staphylococcus saprophyticus,,-,,,False,,23,,,No,CLSI does not have BPs for this drug/bug combination
+DD,Azithromycin,Staphylococcus species,18.0,14-17,14,17,False,13.0,same,same,same,Yes,
+DD,Chloramphenicol,Staphylococcus species,18.0,13-17,13,17,False,12.0,,,,No,FDA STIC website does not recognize BPs
+DD,Ciprofloxacin,Staphylococcus species,21.0,16-20,16,20,False,15.0,same,same,same,Yes,
+DD,Clarithromycin,Staphylococcus species,18.0,14-17,14,17,False,13.0,same,same,same,Yes,
+DD,Clindamycin,Staphylococcus species,21.0,15-20,15,20,False,14.0,same,same,same,Yes,
+DD,Dirithromycin,Staphylococcus species,19.0,16-18,16,18,False,15.0,,,,No,Dirithromycin not listed on FDA STIC website
+DD,Doxycycline,Staphylococcus species,16.0,13-15,13,15,False,12.0,,,,No,FDA STIC website does not recognize BPs
+DD,Enoxacin,Staphylococcus species,18.0,15-17,15,17,False,14.0,,,,No,Enoxacin not listed on FDA STIC website
+DD,Erythromycin,Staphylococcus species,23.0,14-22,14,22,False,13.0,same,same,same,Yes,
+DD,Fleroxacin,Staphylococcus species,19.0,16-18,16,18,False,15.0,,,,No,Fleroxacin not listed on FDA STIC website
+DD,Gatifloxacin,Staphylococcus species,23.0,20-22,20,22,False,19.0,,,,No,Gatifloxacin not listed on FDA STIC website
+DD,Gentamicin,Staphylococcus species,15.0,13-14,13,14,False,12.0,same,same,same,Yes,
+DD,Grepafloxacin,Staphylococcus species,18.0,15-17,15,17,False,14.0,,,,No,Grepafloxacin not listed on FDA STIC website
+DD,Levofloxacin,Staphylococcus species,19.0,16-18,16,18,False,15.0,17,14-16,13,No,FDA BPs are for MRSA only
+DD,Linezolid,Staphylococcus species,26.0,23-25,23,25,False,22.0,same,same,same,Yes,
+DD,Lomefloxacin,Staphylococcus species,22.0,19-21,19,21,False,18.0,,,,No,Lomefloxacin not listed on FDA STIC website
+DD,Minocycline,Staphylococcus species,19.0,15-18,15,18,False,14.0,same,same,same,Yes,
+DD,Moxifloxacin,Staphylococcus species,24.0,21-23,21,23,False,20.0,same,same,same,Yes,
+DD,Nitrofurantoin,Staphylococcus species,17.0,15-16,15,16,False,14.0,same,same,same,Yes,
+DD,Norfloxacin,Staphylococcus species,17.0,13-16,13,16,False,12.0,,,,No,Norfloxacin not listed on FDA STIC website
+DD,Ofloxacin,Staphylococcus species,18.0,15-17,15,17,False,14.0,16,13-15,12,No,FDA BPs are for MSSA only
+DD,Penicillin G,Staphylococcus species,29.0,-,,,False,28.0,same,same,same,Yes,
+DD,Rifampin,Staphylococcus species,20.0,17-19,17,19,False,16.0,,,,No,FDA STIC website does not recognize BPs
+DD,Sparfloxacin,Staphylococcus species,19.0,16-18,16,18,False,15.0,,,,No,Sparfloxacin not listed on FDA STIC website
+DD,Sulfonamides,Staphylococcus species,17.0,13-16,13,16,False,12.0,,,,No,Triple Sulfa not listed on FDA STIC website
+DD,Tetracycline,Staphylococcus species,19.0,15-18,15,18,False,14.0,same,same,same,Yes,
+DD,Trimethoprim,Staphylococcus species,16.0,11-15,11,15,False,10.0,same,same,same,Yes,
+DD,Trimethoprim-Sulfamethoxazole,Staphylococcus species,16.0,11-15,11,15,False,10.0,,,,No,FDA STIC website does not recognize BPs
+DD,Cefoxitin,"Staphylococcus species except S. aureus, S. lugdunensis, S. pseudintermedius, S. coagulans, and S. schleiferi",25.0,-,,,False,24.0,same,same,same,Yes,
+DD,Cefoxitin,Staphylococcus species: Staphylococcus aureus complex and Staphylococcus lugdunensis only,22.0,-,,,False,21.0,same,same,same,Yes,
+DD,Amikacin,Staphylococcus species: Staphylococcus aureus only,,-,,,False,,17,15-16,14,No,CLSI does not have BPs for this drug/bug combination.
+DD,Ertapenem,Staphylococcus species,,-,,,False,,19,16-18,15,No,CLSI does not have BPs for this drug/bug combination
+DD,Cefiderocol,Stenotrophomonas maltophilia,17.0,-,,,False,,same,same,same,Yes,
+DD,Levofloxacin,Stenotrophomonas maltophilia,17.0,14-16,14,16,False,13.0,,,,No,FDA STIC website does not recognize BPs
+DD,Minocycline,Stenotrophomonas maltophilia,26.0,21-25,21,25,False,20.0,,,,No,FDA STIC website does not recognize BPs
+DD,Trimethoprim-Sulfamethoxazole,Stenotrophomonas maltophilia,16.0,11-15,11,15,False,10.0,,,,No,FDA STIC website does not recognize BPs
+DD,Delafloxacin,Streptococcus anginosus Group,,-,,,False,,25,,,No,CLSI does not have BPs for this drug/bug combination
+DD,Omadacycline (for ABSSSI),Streptococcus anginosus Group,,-,,,False,,24,18-23,17,No,"Includes S. anginosus, S. intermedius, and S. constellatus
+CLSI does not have BPs for this drug/bug combination"
+DD,Azithromycin,Streptococcus pneumoniae,18.0,14-17,14,17,False,13.0,same,same,same,Yes,
+DD,Ceftaroline,Streptococcus pneumoniae,26.0,-,,,False,,same,same,same,Yes,
+DD,Chloramphenicol,Streptococcus pneumoniae,21.0,-,,,False,20.0,,,,No,FDA STIC website does not recognize BPs
+DD,Ciprofloxacin,Streptococcus pneumoniae,,-,,,False,,21,16-20,15,No,CLSI does not have BPs for this drug/bug combination
+DD,Clarithromycin,Streptococcus pneumoniae,21.0,17-20,17,20,False,16.0,same,same,same,Yes,
+DD,Clindamycin,Streptococcus pneumoniae,19.0,16-18,16,18,False,15.0,same,same,same,Yes,
+DD,Dirithromycin,Streptococcus pneumoniae,18.0,14-17,14,17,False,13.0,,,,No,Dirithromycin not listed on FDA STIC website
+DD,Doxycycline,Streptococcus pneumoniae,28.0,25-27,25,27,False,24.0,same,same,same,Yes,
+DD,Erythromycin,Streptococcus pneumoniae,21.0,16-20,16,20,False,15.0,same,same,same,Yes,
+DD,Gatifloxacin,Streptococcus pneumoniae,21.0,18-20,18,20,False,17.0,,,,No,Gatifloxacin not listed on FDA STIC website
+DD,Gemifloxacin,Streptococcus pneumoniae,23.0,20-22,20,22,False,19.0,same,same,same,Yes,
+DD,Lefamulin,Streptococcus pneumoniae,19.0,-,,,False,,same,same,same,Yes,
+DD,Levofloxacin,Streptococcus pneumoniae,17.0,14-16,14,16,False,13.0,same,same,same,Yes,
+DD,Linezolid,Streptococcus pneumoniae,21.0,-,,,False,,same,same,same,Yes,
+DD,Moxifloxacin,Streptococcus pneumoniae,18.0,15-17,15,17,False,14.0,same,same,same,Yes,
+DD,Ofloxacin,Streptococcus pneumoniae,16.0,13-15,13,15,False,12.0,same,same,same,Yes,
+DD,Omadacycline (for CABP),Streptococcus pneumoniae,,-,,,False,,25,23-24,22,No,CLSI does not have BPs for this drug/bug combination
+DD,Oxacillin,Streptococcus pneumoniae,20.0,-,,,False,,same,same,same,Yes,
+DD,Quinupristin-dalfopristin,Streptococcus pneumoniae,19.0,16-18,16,18,False,15.0,,,,No,FDA STIC website does not recognize BPs
+DD,Rifampin,Streptococcus pneumoniae,19.0,17-18,17,18,False,16.0,,,,No,FDA STIC website does not recognize BPs
+DD,Sparfloxacin,Streptococcus pneumoniae,19.0,16-18,16,18,False,15.0,,,,No,Sparfloxacin not listed on FDA STIC website
+DD,Tetracycline,Streptococcus pneumoniae,28.0,25-27,25,27,False,24.0,same,same,same,Yes,
+DD,Tigecycline,Streptococcus pneumoniae,,-,,,False,,19,,,No,CLSI does not have BPs for this drug/bug combination
+DD,Trimethoprim-Sulfamethoxazole,Streptococcus pneumoniae,19.0,16-18,16,18,False,15.0,same,same,same,Yes,
+DD,Vancomycin,Streptococcus pneumoniae,17.0,-,,,False,,,,,No,FDA STIC does not recognize BPs for Streptococcus pneumoniae
+DD,Ceftobiprole,Streptococcus pyogenes,,-,,,False,,24,,,No,CLSI does not have BPs for this drug/bug combination
+DD,Delafloxacin,Streptococcus pyogenes,,-,,,False,,20,,,No,CLSI does not have BPs for this drug/bug combination
+DD,Omadacycline (for ABSSSI),Streptococcus pyogenes,,-,,,False,,19,16-18,15,No,CLSI does not have BPs for this drug/bug combination
+DD,Tigecycline,Streptococcus species other than S. pneumoniae,,-,,,False,,19,,,No,CLSI does not have BPs for this drug/bug combination
+DD,Azithromycin,Streptococcus viridans group,18.0,14-17,14,17,False,13.0,,,,No,FDA STIC website does not recognize BPs
+DD,Cefepime,Streptococcus viridans group,24.0,22-23,22,23,False,21.0,same,same,same,Yes,
+DD,Cefotaxime,Streptococcus viridans group,28.0,26-27,26,27,False,25.0,same,same,same,Yes,
+DD,Ceftriaxone,Streptococcus viridans group,27.0,25-26,25,26,False,24.0,same,same,same,Yes,
+DD,Chloramphenicol,Streptococcus viridans group,21.0,18-20,18,20,False,17.0,,,,No,FDA STIC website does not recognize BPs
+DD,Clarithromycin,Streptococcus viridans group,21.0,17-20,17,20,False,16.0,,,,No,FDA STIC website does not recognize BPs
+DD,Clindamycin,Streptococcus viridans group,19.0,16-18,16,18,False,15.0,same,same,same,Yes,
+DD,Dirithromycin,Streptococcus viridans group,18.0,14-17,14,17,False,13.0,,,,No,Dirithromycin not listed on FDA STIC website
+DD,Doripenem,Streptococcus viridans Group,,-,,,False,,24,,,No,CLSI does not have BPs for this drug/bug combination
+DD,Erythromycin,Streptococcus viridans group,21.0,16-20,16,20,False,15.0,same,same,same,Yes,
+DD,Gatifloxacin,Streptococcus viridans group,21.0,18-20,18,20,False,17.0,,,,No,Gatifloxacin not listed on FDA STIC website
+DD,Grepafloxacin,Streptococcus viridans group,19.0,16-18,16,18,False,15.0,,,,No,Grepafloxacin not listed on FDA STIC website
+DD,Levofloxacin,Streptococcus viridans group,17.0,14-16,14,16,False,13.0,,,,No,FDA STIC website does not recognize BPs
+DD,Linezolid,Streptococcus viridans group,21.0,-,,,False,,same,same,same,Yes,
+DD,Moxifloxacin,Streptococcus viridans group,,-,,,False,,18,15-17,14,No,CLSI does not have BPs for this drug/bug combination
+DD,Ofloxacin,Streptococcus viridans group,16.0,13-15,13,15,False,12.0,,,,No,FDA STIC website does not recognize BPs
+DD,Quinupristin-dalfopristin,Streptococcus viridans group,19.0,16-18,16,18,False,15.0,same,same,same,Yes,
+DD,Tetracycline,Streptococcus viridans group,23.0,19-22,19,22,False,18.0,,,,No,FDA STIC website does not recognize BPs
+DD,Trovafloxacin,Streptococcus viridans group,19.0,16-18,16,18,False,15.0,,,,No,Trovafloxacin not listed on FDA STIC website
+DD,Vancomycin,Streptococcus viridans group,17.0,-,,,False,,same,same,same,Yes,
+DD,Tedizolid,Streptococcus viridans group: S. anginosus group,18.0,-,,,False,,same,same,same,Yes,
+DD,Amikacin,Vibrio species (including V. cholerae),17.0,15-16,15,16,False,14.0,same,same,same,Yes,
+DD,Amoxicillin-Clavulanate,Vibrio species (including V. cholerae),18.0,14-17,14,17,False,13.0,same,same,same,Yes,
+DD,Ampicillin,Vibrio species (including V. cholerae),17.0,14-16,14,16,False,13.0,same,same,same,Yes,
+DD,Ampicillin-sulbactam,Vibrio species (including V. cholerae),15.0,12-14,12,14,False,11.0,same,same,same,Yes,
+DD,Cefepime,Vibrio species (including V. cholerae),25.0,19-24,19,24,False,18.0,same,same,same,Yes,
+DD,Cefotaxime,Vibrio species (including V. cholerae),26.0,23-25,23,25,False,22.0,same,same,same,Yes,
+DD,Cefoxitin,Vibrio species (including V. cholerae),18.0,15-17,15,17,False,14.0,same,same,same,Yes,
+DD,Ceftazidime,Vibrio species (including V. cholerae),21.0,18-20,18,20,False,17.0,same,same,same,Yes,
+DD,Cefuroxime (parenteral),Vibrio species (including V. cholerae),18.0,15-17,15,17,False,14.0,same,same,same,Yes,
+DD,Chloramphenicol,Vibrio species (including V. cholerae),18.0,13-17,13,17,False,12.0,same,same,same,Yes,
+DD,Ciprofloxacin,Vibrio species (including V. cholerae),21.0,16-20,16,20,False,15.0,same,same,same,Yes,
+DD,Gentamicin,Vibrio species (including V. cholerae),15.0,13-14,13,14,False,12.0,same,same,same,Yes,
+DD,Imipenem,Vibrio species (including V. cholerae),23.0,20-22,20,22,False,19.0,same,same,same,Yes,
+DD,Imipenem,Vibrio species (including V. cholerae),23.0,20-22,20,22,False,19.0,same,same,same,Yes,
+DD,Levofloxacin,Vibrio species (including V. cholerae),17.0,14-16,14,16,False,13.0,same,same,same,Yes,
+DD,Meropenem,Vibrio species (including V. cholerae),23.0,20-22,20,22,False,19.0,same,same,same,Yes,
+DD,Ofloxacin,Vibrio species (including V. cholerae),16.0,13-15,13,15,False,12.0,same,same,same,Yes,
+DD,Piperacillin,Vibrio species (including V. cholerae),21.0,18-20,18,20,False,17.0,,,,No,FDA STIC website does not recognize BPs for this drug/bug combination.
+DD,Piperacillin-Tazobactam,Vibrio species (including V. cholerae),21.0,18-20,18,20,False,17.0,same,same,same,Yes,
+DD,Sulfonamides,Vibrio species (including V. cholerae),17.0,13-16,13,16,False,12.0,,,,No,FDA STIC website does not recognize BPs for this drug/bug combination.
+DD,Tetracycline,Vibrio species (including V. cholerae),15.0,12-14,12,14,False,11.0,same,same,same,Yes,
+DD,Trimethoprim-Sulfamethoxazole,Vibrio species (including V. cholerae),16.0,11-15,11,15,False,10.0,same,same,same,Yes,

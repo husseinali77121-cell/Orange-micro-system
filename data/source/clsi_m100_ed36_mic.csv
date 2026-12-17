@@ -1,0 +1,775 @@
+﻿method,drug,organism,s,i_raw,i_low,i_high,i_is_sdd,r,fda_s,fda_i,fda_r,fda_match,comment
+MIC,Ampicillin,Abiotrophia species and Granulicatella species (formerly known as Nutritionally Deficient or Nutritionally Variant Streptococci),0.25,0.5-4,0.5,4,False,8.0,same,same,same,Yes,
+MIC,Cefepime,Abiotrophia species and Granulicatella species (formerly known as Nutritionally Deficient or Nutritionally Variant Streptococci),1.0,2,2,2,False,4.0,same,same,same,Yes,
+MIC,Cefotaxime,Abiotrophia species and Granulicatella species (formerly known as Nutritionally Deficient or Nutritionally Variant Streptococci),1.0,2,2,2,False,4.0,same,same,same,Yes,
+MIC,Ceftriaxone,Abiotrophia species and Granulicatella species (formerly known as Nutritionally Deficient or Nutritionally Variant Streptococci),1.0,2,2,2,False,4.0,same,same,same,Yes,
+MIC,Chloramphenicol,Abiotrophia species and Granulicatella species (formerly known as Nutritionally Deficient or Nutritionally Variant Streptococci),4.0,-,,,False,8.0,,,,No,FDA STIC website does not recognize BPs for this drug/bug combination.
+MIC,Ciprofloxacin,Abiotrophia species and Granulicatella species (formerly known as Nutritionally Deficient or Nutritionally Variant Streptococci),0.25,0.5,0.5,0.5,False,1.0,same,same,same,Yes,
+MIC,Clindamycin,Abiotrophia species and Granulicatella species (formerly known as Nutritionally Deficient or Nutritionally Variant Streptococci),0.25,0.5,0.5,0.5,False,1.0,same,same,same,Yes,
+MIC,Erythromycin,Abiotrophia species and Granulicatella species (formerly known as Nutritionally Deficient or Nutritionally Variant Streptococci),0.25,0.5,0.5,0.5,False,1.0,same,same,same,Yes,
+MIC,Imipenem,Abiotrophia species and Granulicatella species (formerly known as Nutritionally Deficient or Nutritionally Variant Streptococci),0.5,1,1,1,False,2.0,same,same,same,Yes,
+MIC,Levofloxacin,Abiotrophia species and Granulicatella species (formerly known as Nutritionally Deficient or Nutritionally Variant Streptococci),2.0,4,4,4,False,8.0,same,same,same,Yes,
+MIC,Meropenem,Abiotrophia species and Granulicatella species (formerly known as Nutritionally Deficient or Nutritionally Variant Streptococci),0.5,1,1,1,False,2.0,same,same,same,Yes,
+MIC,Penicillin,Abiotrophia species and Granulicatella species (formerly known as Nutritionally Deficient or Nutritionally Variant Streptococci),0.12,0.25-2,0.25,2,False,4.0,same,same,same,Yes,
+MIC,Vancomycin,Abiotrophia species and Granulicatella species (formerly known as Nutritionally Deficient or Nutritionally Variant Streptococci),1.0,-,,,False,,same,same,same,Yes,
+MIC,Amikacin,Acinetobacter species,8.0,16,16,16,False,32.0,same,same,same,Yes,
+MIC,Ampicillin-Sulbactam,Acinetobacter species,8/4,16/8,16/8,16/8,False,32/16,same,same,same,Yes,
+MIC,Cefepime,Acinetobacter species,8.0,16,16,16,False,32.0,,,,No,FDA STIC website does not recognize BPs for this drug/bug combination.
+MIC,Cefiderocol,Acinetobacter species,4.0,8,8,8,False,16.0,1,2,4,No,FDA BPs are for Acinetobacter baumanii complex only
+MIC,Cefotaxime,Acinetobacter species,8.0,16-32,16,32,False,64.0,1,2,4,No,
+MIC,Ceftazidime,Acinetobacter species,8.0,16,16,16,False,32.0,same,same,same,Yes,
+MIC,Ceftriaxone,Acinetobacter species,8.0,16-32,16,32,False,64.0,,,,No,FDA STIC website does not recognize BPs for this drug/bug combination.
+MIC,Ciprofloxacin,Acinetobacter species,1.0,2,2,2,False,4.0,,,,No,FDA STIC website does not recognize BPs for this drug/bug combination.
+MIC,Colistin,Acinetobacter species,,2,2,2,False,4.0,same,same,same,Yes,"Note that the lower breakpoint is for intermediate, not susceptible."
+MIC,Doripenem,Acinetobacter species,2.0,4,4,4,False,8.0,same,same,same,Yes,
+MIC,Gatifloxacin,Acinetobacter species,2.0,4,4,4,False,8.0,,,,No,Gatifloxacin not listed on FDA STIC website
+MIC,Gentamicin,Acinetobacter species,2.0,4,4,4,False,8.0,,,,No,FDA STIC website does not recognize BPs for this drug/bug combination.
+MIC,Imipenem,Acinetobacter species,2.0,4,4,4,False,8.0,same,same,same,Yes,
+MIC,Levofloxacin,Acinetobacter species,2.0,4,4,4,False,8.0,,,,No,FDA STIC website does not recognize BPs for this drug/bug combination.
+MIC,Meropenem,Acinetobacter species,2.0,4,4,4,False,8.0,same,same,same,Yes,
+MIC,Minocycline,Acinetobacter species,1.0,2,2,2,False,4.0,same,same,same,Yes,
+MIC,Netilmicin,Acinetobacter species,8.0,16,16,16,False,32.0,,,,No,Netilmicin not listed on FDA STIC website
+MIC,Piperacillin,Acinetobacter species,16.0,32-64,32,64,False,128.0,same,same,same,Yes,
+MIC,Piperacillin-Tazobactam,Acinetobacter species,16/4,32/4-64/4,32/4,64/4,False,128/4,same,same,same,Yes,
+MIC,Polymyxin B,Acinetobacter species,,2,2,2,False,4.0,same,same,same,Yes,"Note that the lower breakpoint is for intermediate, not susceptible."
+MIC,Sulbactam-durlobactam,Acinetobacter species,4/4,8/4,8/4,8/4,False,16/4,same,same,same,Yes,
+MIC,Tetracycline,Acinetobacter species,4.0,8,8,8,False,16.0,same,same,same,Yes,
+MIC,Ticarcillin-Clavulanate,Acinetobacter species,16/2,32/2-64/2,32/2,64/2,False,128/2,,,,No,FDA STIC website does not recognize BPs for this drug/bug combination.
+MIC,Tobramycin,Acinetobacter species,2.0,4,4,4,False,8.0,,,,No,FDA STIC website does not recognize BPs for this drug/bug combination.
+MIC,Trimethoprim-Sulfamethoxazole,Acinetobacter species,2/38,-,,,False,4/76,,,,No,FDA STIC website does not recognize BPs for this drug/bug combination.
+MIC,Cefiderocol,Acinetobacter species: Acinetobacter baumannii complex only,4.0,8,8,8,False,16.0,1,2,4,No,
+MIC,Colistin,Acinetobacter species: Acinetobacter baumannii complex only,,2,2,2,False,4.0,same,same,same,Yes,"Note that the lower breakpoint is for intermediate, not susceptible."
+MIC,Imipenem-Relebactam,Acinetobacter species: Acinetobacter calcoaceticus-baumannii complex only,,-,,,False,,2,4,8,No,There are no CLSI BPs
+MIC,Cefotaxime,Aerococcus species,1.0,2,2,2,False,4.0,same,same,same,Yes,
+MIC,Ceftriaxone,Aerococcus species,1.0,2,2,2,False,4.0,same,same,same,Yes,
+MIC,Ciprofloxacin,Aerococcus species,1.0,2,2,2,False,4.0,same,same,same,Yes,
+MIC,Levofloxacin,Aerococcus species,2.0,4,4,4,False,8.0,same,same,same,Yes,
+MIC,Linezolid,Aerococcus species,2.0,-,,,False,,same,same,same,Yes,
+MIC,Meropenem,Aerococcus species,0.5,-,,,False,,same,same,same,Yes,
+MIC,Penicillin,Aerococcus species,0.12,0.25-2,0.25,2,False,4.0,same,same,same,Yes,
+MIC,Tetracycline,Aerococcus species,2.0,4,4,4,False,8.0,same,same,same,Yes,
+MIC,Trimethoprim-Sulfamethoxazole,Aerococcus species,2/38,-,,,False,4/76,same,same,same,Yes,
+MIC,Vancomycin,Aerococcus species,1.0,-,,,False,,same,same,same,Yes,
+MIC,Amikacin,"Aeromonas species (includes members of Aeromonas caviae complex, Aeromonas hydrophila complex, and Aeromonas veronii complex)",16.0,32,32,32,False,64.0,same,same,same,Yes,
+MIC,Aztreonam,"Aeromonas species (includes members of Aeromonas caviae complex, Aeromonas hydrophila complex, and Aeromonas veronii complex)",4.0,8,8,8,False,16.0,same,same,same,Yes,
+MIC,Cefepime,"Aeromonas species (includes members of Aeromonas caviae complex, Aeromonas hydrophila complex, and Aeromonas veronii complex)",2.0,4-8,4,8,False,16.0,same,same,same,Yes,
+MIC,Cefotaxime,"Aeromonas species (includes members of Aeromonas caviae complex, Aeromonas hydrophila complex, and Aeromonas veronii complex)",1.0,2,2,2,False,4.0,same,same,same,Yes,
+MIC,Cefoxitin,"Aeromonas species (includes members of Aeromonas caviae complex, Aeromonas hydrophila complex, and Aeromonas veronii complex)",8.0,16,16,16,False,32.0,same,same,same,Yes,
+MIC,Ceftazidime,"Aeromonas species (includes members of Aeromonas caviae complex, Aeromonas hydrophila complex, and Aeromonas veronii complex)",4.0,8,8,8,False,16.0,same,same,same,Yes,
+MIC,Ceftriaxone,"Aeromonas species (includes members of Aeromonas caviae complex, Aeromonas hydrophila complex, and Aeromonas veronii complex)",1.0,2,2,2,False,4.0,same,same,same,Yes,
+MIC,Ceftriaxone,"Aeromonas species (includes members of Aeromonas caviae complex, Aeromonas hydrophila complex, and Aeromonas veronii complex)",1.0,2,2,2,False,4.0,same,same,same,Yes,
+MIC,Cefuroxime (parenteral),"Aeromonas species (includes members of Aeromonas caviae complex, Aeromonas hydrophila complex, and Aeromonas veronii complex)",8.0,16,16,16,False,32.0,same,same,same,Yes,
+MIC,Chloramphenicol,"Aeromonas species (includes members of Aeromonas caviae complex, Aeromonas hydrophila complex, and Aeromonas veronii complex)",8.0,16,16,16,False,32.0,,,,No,FDA STIC website does not recognize BPs for this drug/bug combination.
+MIC,Ciprofloxacin,"Aeromonas species (includes members of Aeromonas caviae complex, Aeromonas hydrophila complex, and Aeromonas veronii complex)",1.0,2,2,2,False,4.0,same,same,same,Yes,
+MIC,Doripenem,"Aeromonas species (includes members of Aeromonas caviae complex, Aeromonas hydrophila complex, and Aeromonas veronii complex)",1.0,2,2,2,False,4.0,same,same,same,Yes,
+MIC,Ertapenem,"Aeromonas species (includes members of Aeromonas caviae complex, Aeromonas hydrophila complex, and Aeromonas veronii complex)",0.5,1,1,1,False,2.0,same,same,same,Yes,
+MIC,Gentamicin,"Aeromonas species (includes members of Aeromonas caviae complex, Aeromonas hydrophila complex, and Aeromonas veronii complex)",4.0,8,8,8,False,16.0,same,same,same,Yes,
+MIC,Imipenem,"Aeromonas species (includes members of Aeromonas caviae complex, Aeromonas hydrophila complex, and Aeromonas veronii complex)",1.0,2,2,2,False,4.0,same,same,same,Yes,
+MIC,Imipenem,"Aeromonas species (includes members of Aeromonas caviae complex, Aeromonas hydrophila complex, and Aeromonas veronii complex)",1.0,2,2,2,False,4.0,same,same,same,Yes,
+MIC,Levofloxacin,"Aeromonas species (includes members of Aeromonas caviae complex, Aeromonas hydrophila complex, and Aeromonas veronii complex)",2.0,4,4,4,False,8.0,same,same,same,Yes,
+MIC,Meropenem,"Aeromonas species (includes members of Aeromonas caviae complex, Aeromonas hydrophila complex, and Aeromonas veronii complex)",1.0,2,2,2,False,4.0,same,same,same,Yes,
+MIC,Meropenem,"Aeromonas species (includes members of Aeromonas caviae complex, Aeromonas hydrophila complex, and Aeromonas veronii complex)",1.0,2,2,2,False,4.0,same,same,same,Yes,
+MIC,Piperacillin-Tazobactam,"Aeromonas species (includes members of Aeromonas caviae complex, Aeromonas hydrophila complex, and Aeromonas veronii complex)",16/4,32/4-64/4,32/4,64/4,False,128/4,same,same,same,Yes,
+MIC,Tetracycline,"Aeromonas species (includes members of Aeromonas caviae complex, Aeromonas hydrophila complex, and Aeromonas veronii complex)",4.0,8,8,8,False,16.0,same,same,same,Yes,
+MIC,Trimethoprim-Sulfamethoxazole,"Aeromonas species (includes members of Aeromonas caviae complex, Aeromonas hydrophila complex, and Aeromonas veronii complex)",2/38,-,,,False,4/76,same,same,same,Yes,
+MIC,Amoxicillin-clavulanate,Anaerobes,4/2,8/4,8/4,8/4,False,16/8,,,,No,FDA STIC website does not recognize BPs for this drug/bug combination.
+MIC,Ampicillin,Anaerobes,0.5,1,1,1,False,2.0,same,same,same,Yes,
+MIC,Ampicillin-sulbactam,Anaerobes,8/4,16/8,16/8,16/8,False,32/16,,,,No,FDA STIC website does not recognize BPs for this drug/bug combination.
+MIC,Cefmetazole,Anaerobes,16.0,32,32,32,False,64.0,,,,No,Cefmetazole not listed on FDA STIC website
+MIC,Cefoperazone,Anaerobes,16.0,32,32,32,False,64.0,8,,16,No,
+MIC,Cefotaxime,Anaerobes,16.0,32,32,32,False,64.0,1,2,4,No,
+MIC,Cefotetan,Anaerobes,16.0,32,32,32,False,64.0,4,8,16,No,
+MIC,Cefoxitin,Anaerobes,16.0,32,32,32,False,64.0,4,8,16,No,
+MIC,Ceftizoxime,Anaerobes,32.0,64,64,64,False,128.0,,,,No,Ceftizoxime not listed on FDA STIC website
+MIC,Ceftriaxone,Anaerobes,16.0,32,32,32,False,64.0,1,2,4,No,
+MIC,Chloramphenicol,Anaerobes,8.0,16,16,16,False,32.0,,,,No,FDA STIC website does not recognize BPs for this drug/bug combination.
+MIC,Clindamycin,Anaerobes,2.0,4,4,4,False,8.0,same,same,same,Yes,
+MIC,Doripenem,Anaerobes,2.0,4,4,4,False,8.0,1,,,No,
+MIC,Doripenem,Anaerobes,,-,,,False,,1,,,No,CLSI does not have BPs for this drug/bug combination
+MIC,Eravacycline,Anaerobes,,-,,,False,,0.5,,,No,"CLSI does not have BPs for this drug/bug combination
+FDA footnote:
+Clinical efficacy was shown for Clostridium perfringens, Parabacterdes distasonis, Bacteroides caccae, Bacteroides fragilis, Bacteroides ovatus, Bacteroides thetaiotaomicron, Bacteroides uniformis, Bacteroides vulgatus."
+MIC,Ertapenem,Anaerobes,4.0,8,8,8,False,16.0,same,same,same,Yes,
+MIC,Imipenem,Anaerobes,4.0,8,8,8,False,16.0,same,same,same,Yes,
+MIC,Imipenem-Relebactam,Anaerobes,4/4,8/4,8/4,8/4,False,16/4,same,same,same,Yes,"FDA accepts BPs with the following footnotes:
+Clinical efficacy was shown for Bacteroides caccae, Bacteroides fragilis, Bacteroides ovatus, Bacteroides stercoris, Bacteroides thetaiotaomicron, Fusobacterium nucleatum, Parabacteroides distasonis.
+
+FDA STIC are based on agar dilution method."
+MIC,Meropenem,Anaerobes,4.0,8,8,8,False,16.0,same,same,same,Yes,
+MIC,Metronidazole,Anaerobes,8.0,16,16,16,False,32.0,same,same,same,Yes,
+MIC,Moxifloxacin,Anaerobes,2.0,4,4,4,False,8.0,same,same,same,Yes,
+MIC,Penicillin,Anaerobes,0.5,1,1,1,False,2.0,same,same,same,Yes,
+MIC,Piperacillin-Tazobactam,Anaerobes,16/4,32/4-64/4,32/4,64/4,False,128/4,same,same,same,Yes,
+MIC,Tetracycline,Anaerobes,4.0,8,8,8,False,16.0,same,same,same,Yes,
+MIC,Ticarcillin-Clavulanate,Anaerobes,32/2,64/2,64/2,64/2,False,128/2,same,same,same,Yes,
+MIC,Tigecycline,Anaerobes,,-,,,False,,4,8,16,No,"CLSI does not have BPs for this drug/bug combination
+FDA STIC are for agar dilution."
+MIC,Amoxicillin,Bacillus anthracis,0.12,-,,,False,0.25,same,same,same,Yes,
+MIC,Ciprofloxacin,Bacillus anthracis,0.25,-,,,False,,same,same,same,Yes,
+MIC,Doxycycline,Bacillus anthracis,1.0,-,,,False,,same,same,same,Yes,
+MIC,Levofloxacin,Bacillus anthracis,0.25,-,,,False,,same,same,same,Yes,
+MIC,Penicillin,Bacillus anthracis,0.5,-,,,False,1.0,same,same,same,Yes,
+MIC,Tetracycline,Bacillus anthracis,1.0,-,,,False,,same,same,same,Yes,
+MIC,Amikacin,Bacillus species (not Bacillus anthracis),16.0,32,32,32,False,64.0,same,same,same,Yes,
+MIC,Ampicillin,Bacillus species (not Bacillus anthracis),0.25,-,,,False,0.5,same,same,same,Yes,
+MIC,Chloramphenicol,Bacillus species (not Bacillus anthracis),8.0,16,16,16,False,32.0,same,same,same,Yes,
+MIC,Ciprofloxacin,Bacillus species (not Bacillus anthracis),1.0,2,2,2,False,4.0,same,same,same,Yes,
+MIC,Clindamycin,Bacillus species (not Bacillus anthracis),0.5,1-2,1,2,False,4.0,same,same,same,Yes,
+MIC,Erythromycin,Bacillus species (not Bacillus anthracis),0.5,1-4,1,4,False,8.0,same,same,same,Yes,
+MIC,Gentamicin,Bacillus species (not Bacillus anthracis),4.0,8,8,8,False,16.0,same,same,same,Yes,
+MIC,Imipenem,Bacillus species (not Bacillus anthracis),4.0,8,8,8,False,16.0,same,same,same,Yes,
+MIC,Imipenem,Bacillus species (not Bacillus anthracis),4.0,8,8,8,False,16.0,same,same,same,Yes,
+MIC,Levofloxacin,Bacillus species (not Bacillus anthracis),2.0,4,4,4,False,8.0,same,same,same,Yes,
+MIC,Meropenem,Bacillus species (not Bacillus anthracis),4.0,8,8,8,False,16.0,same,same,same,Yes,
+MIC,Meropenem,Bacillus species (not Bacillus anthracis),4.0,8,8,8,False,16.0,same,same,same,Yes,
+MIC,Penicillin,Bacillus species (not Bacillus anthracis),0.12,-,,,False,0.25,same,same,same,Yes,
+MIC,Rifampin,Bacillus species (not Bacillus anthracis),1.0,2,2,2,False,4.0,same,same,same,Yes,
+MIC,Tetracycline,Bacillus species (not Bacillus anthracis),4.0,8,8,8,False,16.0,same,same,same,Yes,
+MIC,Trimethoprim-Sulfamethoxazole,Bacillus species (not Bacillus anthracis),2/38,-,,,False,4/76,same,same,same,Yes,
+MIC,Vancomycin,Bacillus species (not Bacillus anthracis),4.0,-,,,False,,same,same,same,Yes,
+MIC,Ceftolozane-Tazobactam,Bacteroides fragilis,,-,,,False,,8/4,16/4,32/4,No,CLSI does not have BPs for this drug/bug combination
+MIC,Ampicillin,Beta-hemolytic Streptococcus,0.25,-,,,False,,same,same,same,Yes,
+MIC,Azithromycin,Beta-hemolytic Streptococcus,0.5,1,1,1,False,2.0,,,,No,FDA STIC website does not recognize BPs for this drug/bug combination.
+MIC,Cefdinir,Beta-hemolytic Streptococcus,,-,,,False,,1,2,4,No,CLSI does not have BPs for this drug/bug combination
+MIC,Cefditoren Pivoxil,Beta-hemolytic Streptococcus,,-,,,False,,0.125,,,No,CLSI does not have BPs for this drug/bug combination
+MIC,Cefepime,Beta-hemolytic Streptococcus,0.5,-,,,False,,same,same,same,Yes,
+MIC,Cefotaxime,Beta-hemolytic Streptococcus,0.5,-,,,False,,same,same,same,Yes,
+MIC,Ceftaroline,Beta-hemolytic Streptococcus,0.5,-,,,False,,same,same,same,Yes,
+MIC,Ceftriaxone,Beta-hemolytic Streptococcus,0.5,-,,,False,,same,same,same,Yes,
+MIC,Chloramphenicol,Beta-hemolytic Streptococcus,4.0,8,8,8,False,16.0,,,,No,FDA STIC website does not recognize BPs for this drug/bug combination.
+MIC,Ciprofloxacin,Beta-hemolytic Streptococcus,,-,,,False,,1,2,4,No,CLSI does not have BPs for this drug/bug combination
+MIC,Clarithromycin,Beta-hemolytic Streptococcus,0.25,0.5,0.5,0.5,False,1.0,same,same,same,Yes,
+MIC,Clindamycin,Beta-hemolytic Streptococcus,0.25,0.5,0.5,0.5,False,1.0,same,same,same,Yes,
+MIC,Daptomycin,Beta-hemolytic Streptococcus,1.0,-,,,False,,same,same,same,Yes,
+MIC,Dirithromycin,Beta-hemolytic Streptococcus,0.5,1,1,1,False,2.0,,,,No,Dirithromycin not listed on FDA STIC website
+MIC,Doripenem,Beta-hemolytic Streptococcus,0.125,-,,,False,,,,,No,FDA STIC website does not recognize BPs for this drug/bug combination.
+MIC,Ertapenem,Beta-hemolytic Streptococcus,1.0,-,,,False,,same,same,same,Yes,
+MIC,Erythromycin,Beta-hemolytic Streptococcus,0.25,0.5,0.5,0.5,False,1.0,same,same,same,Yes,
+MIC,Gatifloxacin,Beta-hemolytic Streptococcus,1.0,2,2,2,False,4.0,,,,No,Gatifloxacin not listed on FDA STIC website
+MIC,Grepafloxacin,Beta-hemolytic Streptococcus,0.5,1,1,1,False,2.0,,,,No,Grepafloxacin not listed on FDA STIC website.
+MIC,Levofloxacin,Beta-hemolytic Streptococcus,2.0,4,4,4,False,8.0,same,same,same,Yes,
+MIC,Linezolid,Beta-hemolytic Streptococcus,2.0,,,,False,,same,same,same,Yes,
+MIC,Meropenem,Beta-hemolytic Streptococcus,0.5,-,,,False,,same,same,same,Yes,
+MIC,Ofloxacin,Beta-hemolytic Streptococcus,2.0,4,4,4,False,8.0,same,same,same,Yes,
+MIC,Oritavancin,Beta-hemolytic Streptococcus,0.25,-,,,False,,same,same,same,Yes,
+MIC,Penicillin,Beta-hemolytic Streptococcus,0.125,-,,,False,,same,same,same,Yes,
+MIC,Telavancin,Beta-hemolytic Streptococcus,0.125,-,,,False,,same,same,same,Yes,
+MIC,Tetracycline,Beta-hemolytic Streptococcus,2.0,4,4,4,False,8.0,same,same,same,Yes,
+MIC,Trimethoprim-Sulfamethoxazole,Beta-hemolytic Streptococcus,0.5,1,1,1,False,2.0,same,same,same,Yes,
+MIC,Trovafloxacin,Beta-hemolytic Streptococcus,1.0,2,2,2,False,4.0,,,,No,Trovafloxacin not listed on FDA STIC website
+MIC,Vancomycin,Beta-hemolytic Streptococcus,1.0,-,,,False,,same,same,same,Yes,
+MIC,Dalbavancin,"Beta-hemolytic Streptococcus: Streptococcus agalactiae, Streptococcus dysgalactiae, Streptococcus pyogenes",0.25,-,,,False,,same,same,same,Yes,
+MIC,Quinupristin-dalfopristin,Beta-hemolytic Streptococcus: Streptococcus pyogenes,1.0,2,2,2,False,4.0,same,same,same,Yes,
+MIC,Tedizolid,Beta-hemolytic Streptococcus: Streptococcus pyogenes and S. agalactiae,0.5,-,,,False,,same,same,same,Yes,
+MIC,Doxycycline,Brucella species,1.0,-,,,False,,same,same,same,Yes,
+MIC,Gentamicin,Brucella species,4.0,-,,,False,,same,same,same,Yes,
+MIC,Streptomycin,Brucella species,8.0,-,,,False,,same,same,same,Yes,
+MIC,Tetracycline,Brucella species,1.0,-,,,False,,same,same,same,Yes,
+MIC,Trimethoprim-Sulfamethoxazole,Brucella species,2/38,-,,,False,,same,same,same,Yes,
+MIC,Ceftazidime,Burkholderia mallei and B. pseudomallei,8.0,16,16,16,False,32.0,same,same,same,Yes,
+MIC,Doxycycline,Burkholderia mallei and B. pseudomallei,4.0,8,8,8,False,16.0,same,same,same,Yes,
+MIC,Imipenem,Burkholderia mallei and B. pseudomallei,4.0,8,8,8,False,16.0,same,same,same,Yes,
+MIC,Tetracycline,Burkholderia mallei and B. pseudomallei,4.0,8,8,8,False,16.0,same,same,same,Yes,
+MIC,Amoxicillin-Clavulanate,Burkholderia pseudomallei,8/4,16/8,16/8,16/8,False,32/16,same,same,same,Yes,
+MIC,Trimethoprim-Sulfamethoxazole,Burkholderia pseudomallei,2/38,-,,,False,4/76,same,same,same,Yes,
+MIC,Ciprofloxacin,Campylobacter jejuni/coli,1.0,2,2,2,False,4.0,same,same,same,Yes,
+MIC,Doxycycline,Campylobacter jejuni/coli,2.0,4,4,4,False,8.0,same,same,same,Yes,
+MIC,Erythromycin,Campylobacter jejuni/coli,8.0,16,16,16,False,32.0,same,same,same,Yes,
+MIC,Tetracycline,Campylobacter jejuni/coli,4.0,8,8,8,False,16.0,same,same,same,Yes,
+MIC,Cefepime,Corynebacterium species (including C. diphtheriae),1.0,2,2,2,False,4.0,same,same,same,Yes,
+MIC,Cefotaxime,Corynebacterium species (including C. diphtheriae),1.0,2,2,2,False,4.0,same,same,same,Yes,
+MIC,Ceftriaxone,Corynebacterium species (including C. diphtheriae),1.0,2,2,2,False,4.0,same,same,same,Yes,
+MIC,Ceftriaxone,Corynebacterium species (including C. diphtheriae),1.0,2,2,2,False,4.0,same,same,same,Yes,
+MIC,Ciprofloxacin,Corynebacterium species (including C. diphtheriae),1.0,2,2,2,False,4.0,same,same,same,Yes,
+MIC,Clindamycin,Corynebacterium species (including C. diphtheriae),0.5,1-2,1,2,False,4.0,same,same,same,Yes,
+MIC,Daptomycin,Corynebacterium species (including C. diphtheriae),1.0,-,,,False,,same,same,same,Yes,
+MIC,Doxycycline,Corynebacterium species (including C. diphtheriae),4.0,8,8,8,False,16.0,same,same,same,Yes,
+MIC,Erythromycin,Corynebacterium species (including C. diphtheriae),0.5,1,1,1,False,2.0,same,same,same,Yes,
+MIC,Gentamicin,Corynebacterium species (including C. diphtheriae),4.0,8,8,8,False,16.0,same,same,same,Yes,
+MIC,Linezolid,Corynebacterium species (including C. diphtheriae),2.0,-,,,False,,same,same,same,Yes,
+MIC,Meropenem,Corynebacterium species (including C. diphtheriae),0.25,0.5,0.5,0.5,False,1.0,same,same,same,Yes,
+MIC,Meropenem,Corynebacterium species (including C. diphtheriae),0.25,0.5,0.5,0.5,False,1.0,same,same,same,Yes,
+MIC,Penicillin,Corynebacterium species (including C. diphtheriae),0.12,0.25-2,0.25,2,False,4.0,same,same,same,Yes,
+MIC,Quinupristin-dalfopristin,Corynebacterium species (including C. diphtheriae),1.0,2,2,2,False,4.0,same,same,same,Yes,
+MIC,Rifampin,Corynebacterium species (including C. diphtheriae),1.0,2,2,2,False,4.0,same,same,same,Yes,
+MIC,Tetracycline,Corynebacterium species (including C. diphtheriae),4.0,8,8,8,False,16.0,same,same,same,Yes,
+MIC,Trimethoprim-Sulfamethoxazole,Corynebacterium species (including C. diphtheriae),2/38,-,,,False,4/76,same,same,same,Yes,
+MIC,Vancomycin,Corynebacterium species (including C. diphtheriae),2.0,-,,,False,,same,same,same,Yes,
+MIC,Amikacin,Enterobacterales,4.0,8,8,8,False,16.0,same,same,same,Yes,
+MIC,Amoxicillin-Clavulanate,Enterobacterales,8/4,16/8,16/8,16/8,False,32/16,same,same,same,Yes,
+MIC,Ampicillin,Enterobacterales,8.0,16,16,16,False,32.0,same,same,same,Yes,
+MIC,Ampicillin-Sulbactam,Enterobacterales,8/4,16/8,16/8,16/8,False,32/16,same,same,same,Yes,
+MIC,Aztreonam,Enterobacterales,4.0,8,8,8,False,16.0,same,same,same,Yes,
+MIC,Aztreonam-Avibactam,Enterobacterales,4/4,8/4,8/4,8/4,False,16/4,same,same,same,Yes,
+MIC,Cefaclor,Enterobacterales,8.0,16,16,16,False,32.0,,,,No,FDA STIC website does not recognize BPs for this drug/bug combination.
+MIC,Cefamandole,Enterobacterales,8.0,16,16,16,False,32.0,,,,No,Cefamandole not listed on FDA STIC website
+MIC,Cefdinir,Enterobacterales,1.0,2,2,2,False,4.0,,,,No,FDA STIC website does not recognize BPs for this drug/bug combination.
+MIC,Cefepime,Enterobacterales,2.0,4-8 (SDD),4,8,True,16.0,same,same,same,Yes,
+MIC,Cefepime-Enmetazobactam,Enterobacterales,,-,,,False,,8/8,,16/8,No,"CLSI does not have BPs for this drug/bug combination. 
+STIC website lists the following footnote: Among Enterobacterales species, clinical efficacy was shown for Escherichia coli, Klebsiella pneumoniae, Proteus mirabilis, Enterobacter cloacae complex only."
+MIC,Cefetamet,Enterobacterales,4.0,8,8,8,False,16.0,,,,No,Cefetamet not listed on FDA STIC website.
+MIC,Cefiderocol,Enterobacterales,4.0,8,8,8,False,16.0,same,same,same,Yes,"FDA STIC recognized CLSI BPs for Enterobacterales with the following footnotes: 
+Clinical efficacy was shown for Escherichia coli, Klebsiella pneumoniae, Proteus mirabilis, and Enterobacter cloacae complex in patients with complicated urinary tract infections (cUTI).
+
+Clinical efficacy was shown for Escherichia coli, Klebsiella pneumoniae, Enterobacter cloacae complex, and Serratia marcescens in patients with hospital-acquired bacterial pneumonia and ventilator-associated bacterial pneumonia (HABP/VABP)."
+MIC,Cefixime,Enterobacterales,1.0,2,2,2,False,4.0,same,same,same,Yes,
+MIC,Cefmetazole,Enterobacterales,16.0,32,32,32,False,64.0,,,,No,Cefmetazole not listed on FDA STIC website
+MIC,Cefonicid,Enterobacterales,8.0,16,16,16,False,32.0,,,,No,Cefonicid not listed on FDA STIC website
+MIC,Cefoperazone,Enterobacterales,16.0,32,32,32,False,64.0,8,,16,No,
+MIC,Cefotaxime,Enterobacterales,1.0,2,2,2,False,4.0,same,same,same,Yes,
+MIC,Cefotetan,Enterobacterales,16.0,32,32,32,False,64.0,4,8,16,No,
+MIC,Cefoxitin,Enterobacterales,8.0,16,16,16,False,32.0,4,8,16,No,
+MIC,Cefpodoxime,Enterobacterales,2.0,4,4,4,False,8.0,same,same,same,Yes,
+MIC,Cefprozil,Enterobacterales,8.0,16,16,16,False,32.0,,,,No,FDA STIC website does not recognize BPs for this drug/bug combination.
+MIC,Ceftaroline,Enterobacterales,0.5,1,1,1,False,2.0,same,same,same,Yes,
+MIC,Ceftazidime,Enterobacterales,4.0,8,8,8,False,16.0,same,same,same,Yes,
+MIC,Ceftazidime-Avibactam,Enterobacterales,8/4,-,,,False,16/4,same,same,same,Yes,
+MIC,Ceftibuten,Enterobacterales,8.0,16,16,16,False,32.0,same,same,same,Yes,
+MIC,Ceftizoxime,Enterobacterales,1.0,2,2,2,False,4.0,,,,No,Ceftizoxime not listed on FDA STIC website
+MIC,Ceftobiprole,Enterobacterales,,-,,,False,,0.25,0.5,1,No,"CLSI does not have BPs for this drug/bug combination. 
+FDA STIC lists clinical efficacy for K. pneumoniae in patients with ABSSSI and for E. coli and K. pneumoniae in patients wit CABP"
+MIC,Ceftolozane-Tazobactam,Enterobacterales,2.0,4,4,4,False,8.0,same,same,same,Yes,
+MIC,Ceftriaxone,Enterobacterales,1.0,2,2,2,False,4.0,same,same,same,Yes,
+MIC,Cefuroxime (oral),Enterobacterales,4.0,8-16,8,16,False,32.0,same,same,same,Yes,
+MIC,Cefuroxime (parenteral),Enterobacterales,8.0,16,16,16,False,32.0,8,,16,No,
+MIC,Chloramphenicol,Enterobacterales,8.0,16,16,16,False,32.0,same,same,same,Yes,FDA STIC website accepts CLSI BPs for Salmonella species only
+MIC,Cinoxacin,Enterobacterales,16.0,32,32,32,False,64.0,,,,No,Cinoxacin is not listed on FDA STIC website
+MIC,Colistin,Enterobacterales,,2,2,2,False,4.0,same,same,same,Yes,"Note that the lower breakpoint is for intermediate, not susceptible."
+MIC,Doripenem,Enterobacterales,1.0,2,2,2,False,4.0,same,same,same,Yes,FDA STIC website does not recognize BPs for this drug/bug combination.
+MIC,Doxycycline,Enterobacterales,4.0,8,8,8,False,16.0,same,same,same,Yes,
+MIC,Enoxacin,Enterobacterales,2.0,4,4,4,False,8.0,,,,No,Enoxacin not listed on FDA STIC website
+MIC,Ertapenem,Enterobacterales,0.5,1,1,1,False,2.0,same,same,same,Yes,
+MIC,Fleroxacin,Enterobacterales,2.0,4,4,4,False,8.0,,,,No,Fleroxacin not listed on FDA STIC website.
+MIC,Gatifloxacin,Enterobacterales,2.0,4,4,4,False,8.0,,,,No,Gatifloxacin not listed on FDA STIC website
+MIC,Gentamicin,Enterobacterales,2.0,-,,,False,8.0,same,same,same,Yes,
+MIC,Gepotidacin,Enterobacterales,,-,,,False,,16,32,64,No,"CLSI does not have BPs for this drug/bug combination
+Clinical efficacy was shown for Escherichia coli, Klebsiella pneumoniae, and Citrobacter freundii complex."
+MIC,Grepafloxacin,Enterobacterales,1.0,2,2,2,False,4.0,,,,No,Grepafloxacin not listed on FDA STIC website.
+MIC,Imipenem,Enterobacterales,1.0,2,2,2,False,4.0,same,same,same,Yes,
+MIC,Kanamycin,Enterobacterales,16.0,32,32,32,False,64.0,same,same,same,Yes,
+MIC,Lomefloxacin,Enterobacterales,2.0,4,4,4,False,8.0,,,,No,Lomefloxacin not listed on FDA STIC website
+MIC,Loracarbef,Enterobacterales,8.0,16,16,16,False,32.0,,,,No,FDA does not recognize any susceptibility criteria at this time.
+MIC,Meropenem,Enterobacterales,1.0,2,2,2,False,4.0,same,same,same,Yes,
+MIC,Meropenem-Vaborbactam,Enterobacterales,4/8,8/8,8/8,8/8,False,16/8,same,same,same,Yes,
+MIC,Minocycline,Enterobacterales,4.0,8,8,8,False,16.0,same,same,same,Yes,
+MIC,Moxalactam,Enterobacterales,8.0,16-32,16,32,False,64.0,,,,No,Moxalactam not listed on FDA STIC website
+MIC,Moxifloxacin,Enterobacterales,,-,,,False,,2,4,8,No,CLSI does not have BPs for this drug/bug combination
+MIC,Nalidixic Acid,Enterobacterales,16.0,-,,,False,32.0,,,,No,Nalidixic acid is not listed on FDA STIC website
+MIC,Netilmicin,Enterobacterales,8.0,16,16,16,False,32.0,,,,No,Netilmicin not listed on FDA STIC website
+MIC,Nitrofurantoin,Enterobacterales,32.0,64,64,64,False,128.0,same,same,same,Yes,
+MIC,Norfloxacin,Enterobacterales,4.0,8,8,8,False,16.0,,,,No,Norfloxacin not listed on FDA STIC website.
+MIC,Ofloxacin,Enterobacterales,2.0,4,4,4,False,8.0,same,same,same,Yes,
+MIC,Piperacillin,Enterobacterales,8.0,16 (SDD),16,16,True,32.0,same,same,same,Yes,
+MIC,Piperacillin-Tazobactam,Enterobacterales,8/4,16/4 (SDD),16/4,16/4,True,32/4,8/4,16/4 (I),32/4,No,"FDA accepts breakpoints with the following footnote:
+Clinical efficacy was shown for E. coli and K. pneumoniae. CLSI and FDA breakpoints are the same with the exception of SDD/I breakpoints."
+MIC,Plazomicin,Enterobacterales,2.0,4,4,4,False,8.0,same,same,same,Yes,
+MIC,Polymyxin B,Enterobacterales,,2,2,2,False,4.0,same,same,same,Yes,"Note that the lower breakpoint is for intermediate, not susceptible."
+MIC,Sulbactam etzadroxil and probenecid,Enterobacterales,,-,,,False,,0.25,0.5,1,No,"FDA STIC lists clinical efficacy for E. coli, K. pneumoniae, and P. mirabilis.
+CLSI does not have BPs for this drug/bug combination"
+MIC,Sulfamethoxazole,Enterobacterales,256.0,,,,False,512.0,,,,No,Sulfamethoxazole not listed on FDA STIC website
+MIC,Sulfisoxazole,Enterobacterales,256.0,,,,False,512.0,,,,No,Sulfisoxazole not listed on FDA STIC website
+MIC,Sulfonamides,Enterobacterales,256.0,-,,,False,512.0,,,,No,Triple Sulfa not listed on FDA STIC website
+MIC,Tetracycline,Enterobacterales,4.0,8,8,8,False,16.0,same,same,same,Yes,
+MIC,Ticarcillin-Clavulanate,Enterobacterales,16/2,32/2-64/2,32/2,64/2,False,128/2,same,same,same,Yes,
+MIC,Tigecycline,Enterobacterales,,-,,,False,,2,4,8,No,CLSI does not have BPs for this drug/bug combination
+MIC,Tobramycin,Enterobacterales,2.0,-,,,False,8.0,same,same,same,Yes,
+MIC,Trimethoprim,Enterobacterales,8.0,-,,,False,16.0,same,same,same,Yes,
+MIC,Trimethoprim-Sulfamethoxazole,Enterobacterales,2/38,-,,,False,4/76,same,same,same,Yes,
+MIC,Ciprofloxacin,Enterobacterales except Salmonella species,0.25,0.5,0.5,0.5,False,1.0,same,same,same,Yes,
+MIC,Levofloxacin,Enterobacterales except Salmonella species,0.5,1,1,1,False,2.0,same,same,same,Yes,
+MIC,Ofloxacin,Enterobacterales except Salmonella species,2.0,4,4,4,False,8.0,same,same,same,Yes,
+MIC,Imipenem-Relebactam,"Enterobacterales: Citrobacter freundii, Enterobacter cloacae, Escherichia coli, Klebsiella aerogenes, Klebsiella oxytoca, Klebsiella pneumoniae only",1/4,2/4,2/4,2/4,False,4/4,same,same,same,Yes,"FDA & CLSI BPs match, but FDA BPs apply to C. freundii, E. cloacae, E. coli, K. aerogenes , K. oxytoca, K. pneumoniae only. CLSI BPs apply to all Enterobacterales except the Morganellaceae"
+MIC,Eravacycline,"Enterobacterales: Citrobacter freundii, Enterobacter cloacae, Escherichia coli, Klebsiella oxytoca, Klebsiella pneumoniae only",,-,,,False,,0.5,,,No,"FDA applies to C. freundii, E. cloacae, E. coli, K. oxytoca, and K. pneumoniae only and there is no resistant BP. There are no CLSI BPs"
+MIC,Fosfomycin,Enterobacterales: Escherichia coli only,64.0,128,128,128,False,256.0,same,same,same,Yes,For UTI only.
+MIC,Mecillinam,Enterobacterales: Escherichia coli only,8.0,16,16,16,False,32.0,same,same,same,Yes,FDA STIC lists clinical efficacy for Escherichia coli and Proteus mirabilis in patients with uncomplicated urinary tract infections only.
+MIC,Delafloxacin,"Enterobacterales: Escherichia coli, Klebsiella pneumoniae, Enterobacter cloacae only",,-,,,False,,0.25,0.5,1,No,"FDA BPs apply to E. coli, K. pneumoniae, and E. cloacae only. There are no CLSI BPs."
+MIC,Cefazolin - infections other than uncomplicated UTIs,"Enterobacterales: Escherichia coli, Klebsiella pneumoniae, Proteus mirabilis only",2.0,4,4,4,False,8.0,same,same,same,Yes,
+MIC,Cefazolin - uncomplicated UTIs,"Enterobacterales: Escherichia coli, Klebsiella pneumoniae, Proteus mirabilis only",16.0,-,,,False,32.0,,,,No,FDA STIC does not recognize BPs for uUTIs
+MIC,Omadacycline (for ABSSSI),Enterobacterales: Klebsiella pneumoniae and Enterobacter cloacae only,,-,,,False,,4,8,16,No,CLSI does not have BPs for this drug/bug combination
+MIC,Gemifloxacin,Enterobacterales: Klebsiella pneumoniae only,0.25,0.5,0.5,0.5,False,1.0,same,same,same,Yes,K. pneumoniae only
+MIC,Omadacycline (for CABP),Enterobacterales: Klebsiella pneumoniae only,,-,,,False,,4,8,16,No,CLSI does not have BPs for this drug/bug combination
+MIC,Azithromycin,Enterobacterales: Salmonella enterica ser. Typhi only,16.0,-,,,False,32.0,same,same,same,Yes,
+MIC,Ciprofloxacin,Enterobacterales: Salmonella species only,0.0625,0.12-0.5,0.12,0.5,False,1.0,same,same,same,Yes,
+MIC,Levofloxacin,Enterobacterales: Salmonella species only,0.125,0.25-1,0.25,1,False,2.0,same,same,same,Yes,
+MIC,Ofloxacin,Enterobacterales: Salmonella species only,0.125,0.25-1,0.25,1,False,2.0,same,same,same,Yes,
+MIC,Azithromycin,Enterobacterales: Shigella species only,8.0,16,16,16,False,32.0,same,same,same,Yes,
+MIC,Delafloxacin,Enterococcus faecalis,,-,,,False,,0.12,0.25,0.5,No,CLSI does not have BPs for this drug/bug combination
+MIC,Gepotidacin,Enterococcus faecalis,,-,,,False,,4,,,No,CLSI does not have BPs for this drug/bug combination
+MIC,Omadacycline (for ABSSSI),Enterococcus faecalis,,-,,,False,,0.25,0.5,1,No,CLSI does not have BPs for this drug/bug combination
+MIC,Eravacycline,Enterococcus faecalis and Enterococcus faecium,,-,,,False,,0.06,,,No,CLSI does not have BPs for this drug/bug combination
+MIC,Ampicillin,Enterococcus species,8.0,-,,,False,16.0,same,same,same,Yes,
+MIC,Chloramphenicol,Enterococcus species,8.0,16,16,16,False,32.0,,,,No,FDA STIC website does not recognize BPs for this drug/bug combination.
+MIC,Ciprofloxacin,Enterococcus species,1.0,2,2,2,False,4.0,same,same,same,Yes,
+MIC,Doxycycline,Enterococcus species,4.0,8,8,8,False,16.0,,,,No,FDA STIC website does not recognize BPs for this drug/bug combination.
+MIC,Erythromycin,Enterococcus species,0.5,1-4,1,4,False,8.0,same,same,same,Yes,
+MIC,Gatifloxacin,Enterococcus species,2.0,4,4,4,False,8.0,,,,No,Gatifloxacin not listed on FDA STIC website
+MIC,Levofloxacin,Enterococcus species,2.0,4,4,4,False,8.0,same,same,same,Yes,
+MIC,Linezolid,Enterococcus species,2.0,4,4,4,False,8.0,same,same,same,Yes,
+MIC,Minocycline,Enterococcus species,4.0,8,8,8,False,16.0,,,,No,FDA STIC website does not recognize BPs for this drug/bug combination.
+MIC,Nitrofurantoin,Enterococcus species,32.0,64,64,64,False,128.0,same,same,same,Yes,
+MIC,Norfloxacin,Enterococcus species,4.0,8,8,8,False,16.0,,,,No,Norfloxacin not listed on FDA STIC website.
+MIC,Penicillin,Enterococcus species,8.0,-,,,False,16.0,same,same,same,Yes,
+MIC,Rifampin,Enterococcus species,1.0,2,2,2,False,4.0,,,,No,FDA STIC website does not recognize BPs for this drug/bug combination.
+MIC,Teicoplanin,Enterococcus species,8.0,16,16,16,False,32.0,,,,No,Teicoplanin not listed on FDA STIC website
+MIC,Tetracycline,Enterococcus species,4.0,8,8,8,False,16.0,same,same,same,Yes,
+MIC,Vancomycin,Enterococcus species,4.0,8-16,8,16,False,32.0,same,same,same,Yes,
+MIC,Daptomycin,Enterococcus species other than E. faecium or E. faecalis,2.0,4,4,4,False,8.0,same,same,same,Yes,CLSI lists E. faecium BPs of 4 (SDD)/ 8 (R) and BPs for Enterococcus other than E. faecium of 2/4/8.
+MIC,Daptomycin,Enterococcus species: E. faecalis only,2.0,4,4,4,False,8.0,same,same,same,Yes,CLSI lists E. faecium BPs of 4 (SDD)/ 8 (R) and BPs for Enterococcus other than E. faecium of 2/4/8.
+MIC,Daptomycin,Enterococcus species: E. faecium only,,<=4 (SDD),4,4,True,8.0,same,same,same,Yes,CLSI lists E. faecium BPs of 4 (SDD)/ 8 (R) and BPs for Enterococcus other than E. faecium of 2/4/8.
+MIC,Dalbavancin,Enterococcus species: Enterococcus faecalis only,0.25,-,,,False,,same,same,same,Yes,For reporting against vancomycin-susceptible E. faecalis only
+MIC,Fosfomycin,Enterococcus species: Enterococcus faecalis only,64.0,128,128,128,False,256.0,same,same,same,Yes,E. faecalis only
+MIC,Moxifloxacin,Enterococcus species: Enterococcus faecalis only,,,,,False,,1,2,4,No,FDA STIC website lists these BPs for E. faecalis only
+MIC,Oritavancin,Enterococcus species: Enterococcus faecalis only,0.125,-,,,False,,same,same,same,Yes,For reporting against vancomycin-susceptible E. faecalis only
+MIC,Tedizolid,Enterococcus species: Enterococcus faecalis only,0.5,-,,,False,,same,same,same,Yes,
+MIC,Telavancin,Enterococcus species: Enterococcus faecalis only,0.25,-,,,False,,same,same,same,Yes,For reporting against vancomycin-susceptible E. faecalis only
+MIC,Quinupristin-dalfopristin,Enterococcus species: Vancomycin resistant Enterococcus faecium only,1.0,2,2,2,False,4.0,,,,No,E. faecium (VRE) only; FDA STIC website does not recognize BPs
+MIC,Tigecycline,Enterococcus species: Vancomycin susceptible Enterococcus faecalis only,,,,,False,,0.25,,,No,CLSI does not have BPs for this drug/bug combination. FDA STIC website lists these BPs for vancomycin-susceptible E. faecalis only
+MIC,Ampicillin,Erysipelothrix rhusiopathiae,0.25,-,,,False,,same,same,same,Yes,
+MIC,Cefepime,Erysipelothrix rhusiopathiae,1.0,-,,,False,,same,same,same,Yes,
+MIC,Cefotaxime,Erysipelothrix rhusiopathiae,1.0,-,,,False,,same,same,same,Yes,
+MIC,Ceftriaxone,Erysipelothrix rhusiopathiae,1.0,-,,,False,,same,same,same,Yes,
+MIC,Ceftriaxone,Erysipelothrix rhusiopathiae,1.0,-,,,False,,same,same,same,Yes,
+MIC,Ciprofloxacin,Erysipelothrix rhusiopathiae,1.0,-,,,False,,same,same,same,Yes,
+MIC,Clindamycin,Erysipelothrix rhusiopathiae,0.25,0.5,0.5,0.5,False,1.0,same,same,same,Yes,
+MIC,Erythromycin,Erysipelothrix rhusiopathiae,0.25,0.5,0.5,0.5,False,1.0,same,same,same,Yes,
+MIC,Gatifloxacin,Erysipelothrix rhusiopathiae,1.0,-,,,False,,,,,No,FDA STIC website does not recognize BPs for this drug/bug combination.
+MIC,Imipenem,Erysipelothrix rhusiopathiae,0.5,-,,,False,,same,same,same,Yes,
+MIC,Imipenem,Erysipelothrix rhusiopathiae,0.5,-,,,False,,same,same,same,Yes,
+MIC,Levofloxacin,Erysipelothrix rhusiopathiae,2.0,-,,,False,,same,same,same,Yes,
+MIC,Meropenem,Erysipelothrix rhusiopathiae,0.5,-,,,False,,same,same,same,Yes,
+MIC,Meropenem,Erysipelothrix rhusiopathiae,0.5,-,,,False,,same,same,same,Yes,
+MIC,Penicillin,Erysipelothrix rhusiopathiae,0.12,-,,,False,,same,same,same,Yes,
+MIC,Chloramphenicol,Francisella tularensis,8.0,-,,,False,,same,same,same,Yes,
+MIC,Ciprofloxacin,Francisella tularensis,0.5,-,,,False,,same,same,same,Yes,
+MIC,Doxycycline,Francisella tularensis,4.0,-,,,False,,same,same,same,Yes,
+MIC,Gentamicin,Francisella tularensis,4.0,8,8,8,False,16.0,same,same,same,Yes,
+MIC,Levofloxacin,Francisella tularensis,0.5,-,,,False,,same,same,same,Yes,
+MIC,Streptomycin,Francisella tularensis,8.0,-,,,False,,same,same,same,Yes,
+MIC,Tetracycline,Francisella tularensis,4.0,-,,,False,,same,same,same,Yes,
+MIC,Cefotaxime,Gemella species,1.0,2,2,2,False,4.0,same,same,same,Yes,
+MIC,Ceftriaxone,Gemella species,1.0,2,2,2,False,4.0,same,same,same,Yes,
+MIC,Ceftriaxone,Gemella species,1.0,2,2,2,False,4.0,same,same,same,Yes,
+MIC,Clindamycin,Gemella species,0.25,0.5,0.5,0.5,False,1.0,same,same,same,Yes,
+MIC,Erythromycin,Gemella species,0.25,0.5,0.5,0.5,False,1.0,same,same,same,Yes,
+MIC,Levofloxacin,Gemella species,2.0,4,4,4,False,8.0,same,same,same,Yes,
+MIC,Meropenem,Gemella species,0.5,1,1,1,False,2.0,same,same,same,Yes,
+MIC,Meropenem,Gemella species,0.5,1,1,1,False,2.0,same,same,same,Yes,
+MIC,Penicillin,Gemella species,0.12,0.25-2,0.25,2,False,4.0,same,same,same,Yes,
+MIC,Vancomycin,Gemella species,1.0,-,,,False,,same,same,same,Yes,
+MIC,Imipenem,HACEK Group: Aggregatibacter species,4.0,8,8,8,False,16.0,same,same,same,Yes,
+MIC,Meropenem,HACEK Group: Aggregatibacter species,4.0,8,8,8,False,16.0,same,same,same,Yes,
+MIC,Imipenem,HACEK Group: Aggregatibacter species only,4.0,8,8,8,False,16.0,same,same,same,Yes,
+MIC,Meropenem,HACEK Group: Aggregatibacter species only,4.0,8,8,8,False,16.0,same,same,same,Yes,
+MIC,Amoxicillin-Clavulanate,"HACEK Group: Aggregatibacter species, Cardiobacterium species, Eikenella corrodens, and Kingella species",4/2,-,,,False,8/4,same,same,same,Yes,
+MIC,Ampicillin,"HACEK Group: Aggregatibacter species, Cardiobacterium species, Eikenella corrodens, and Kingella species",1.0,2,2,2,False,4.0,same,same,same,Yes,
+MIC,Ampicillin-sulbactam,"HACEK Group: Aggregatibacter species, Cardiobacterium species, Eikenella corrodens, and Kingella species",2/1,-,,,False,4/2,same,same,same,Yes,
+MIC,Azithromycin,"HACEK Group: Aggregatibacter species, Cardiobacterium species, Eikenella corrodens, and Kingella species",4.0,-,,,False,,same,same,same,Yes,
+MIC,Cefotaxime,"HACEK Group: Aggregatibacter species, Cardiobacterium species, Eikenella corrodens, and Kingella species",2.0,-,,,False,,same,same,same,Yes,
+MIC,Ceftriaxone,"HACEK Group: Aggregatibacter species, Cardiobacterium species, Eikenella corrodens, and Kingella species",2.0,-,,,False,,same,same,same,Yes,
+MIC,Ceftriaxone,"HACEK Group: Aggregatibacter species, Cardiobacterium species, Eikenella corrodens, and Kingella species",2.0,-,,,False,,same,same,same,Yes,
+MIC,Chloramphenicol,"HACEK Group: Aggregatibacter species, Cardiobacterium species, Eikenella corrodens, and Kingella species",4.0,8,8,8,False,16.0,same,same,same,Yes,
+MIC,Ciprofloxacin,"HACEK Group: Aggregatibacter species, Cardiobacterium species, Eikenella corrodens, and Kingella species",1.0,2,2,2,False,4.0,same,same,same,Yes,
+MIC,Clarithromycin,"HACEK Group: Aggregatibacter species, Cardiobacterium species, Eikenella corrodens, and Kingella species",8.0,16,16,16,False,32.0,same,same,same,Yes,
+MIC,Levofloxacin,"HACEK Group: Aggregatibacter species, Cardiobacterium species, Eikenella corrodens, and Kingella species",2.0,4,4,4,False,8.0,same,same,same,Yes,
+MIC,Penicillin,"HACEK Group: Aggregatibacter species, Cardiobacterium species, Eikenella corrodens, and Kingella species",1.0,2,2,2,False,4.0,same,same,same,Yes,
+MIC,Rifampin,"HACEK Group: Aggregatibacter species, Cardiobacterium species, Eikenella corrodens, and Kingella species",1.0,2,2,2,False,4.0,,,,No,FDA STIC website does not recognize BPs for this drug/bug combination.
+MIC,Tetracycline,"HACEK Group: Aggregatibacter species, Cardiobacterium species, Eikenella corrodens, and Kingella species",2.0,4,4,4,False,8.0,same,same,same,Yes,
+MIC,Trimethoprim-Sulfamethoxazole,"HACEK Group: Aggregatibacter species, Cardiobacterium species, Eikenella corrodens, and Kingella species",0.5/9.5,1/19-2/38,1/19,2/38,False,4/76,same,same,same,Yes,
+MIC,Imipenem,"HACEK Group: Cardiobacterium species, Eikenella corrodens, and Kingella species",0.5,1,1,1,False,2.0,same,same,same,Yes,
+MIC,Imipenem,"HACEK Group: Cardiobacterium species, Eikenella corrodens, and Kingella species",0.5,1,1,1,False,2.0,same,same,same,Yes,
+MIC,Meropenem,"HACEK Group: Cardiobacterium species, Eikenella corrodens, and Kingella species",0.5,1,1,1,False,2.0,same,same,same,Yes,
+MIC,Meropenem,"HACEK Group: Cardiobacterium species, Eikenella corrodens, and Kingella species",0.5,1,1,1,False,2.0,same,same,same,Yes,
+MIC,Ceftolozane-Tazobactam,Haemophilus influenzae,0.5/4,-,,,False,,same,same,same,Yes,
+MIC,Imipenem-Relebactam,Haemophilus influenzae,,-,,,False,,4/4,,,No,CLSI does not have BPs for this drug/bug combination
+MIC,Tigecycline,Haemophilus influenzae,,-,,,False,,0.25,,,No,CLSI does not have BPs for this drug/bug combination
+MIC,Cefotetan,Haemophilus influenzae,,-,,,False,,4,8,16,No,CLSI does not have BPs for this drug/bug combination
+MIC,Amoxicillin-clavulanate,Haemophilus influenzae and H. parainfluenzae,2/1,4/2,4/2,4/2,False,8/4,same,same,same,Yes,
+MIC,Ampicillin,Haemophilus influenzae and H. parainfluenzae,1.0,2,2,2,False,4.0,same,same,same,Yes,
+MIC,Ampicillin-sulbactam,Haemophilus influenzae and H. parainfluenzae,2/1,-,,,False,4/2,same,same,same,Yes,
+MIC,Azithromycin,Haemophilus influenzae and H. parainfluenzae,4.0,-,,,False,,same,same,same,Yes,
+MIC,Aztreonam,Haemophilus influenzae and H. parainfluenzae,2.0,-,,,False,,same,same,same,Yes,
+MIC,Cefaclor,Haemophilus influenzae and H. parainfluenzae,8.0,16,16,16,False,32.0,,,,No,FDA STIC website does not recognize BPs for this drug/bug combination.
+MIC,Cefamandole,Haemophilus influenzae and H. parainfluenzae,4.0,8,8,8,False,16.0,,,,No,Cefamandole not listed on FDA STIC website
+MIC,Cefdinir,Haemophilus influenzae and H. parainfluenzae,1.0,-,,,False,,same,same,same,Yes,
+MIC,Cefditoren Pivoxil,Haemophilus influenzae and H. parainfluenzae,,-,,,False,,0.125,0.25,0.50,No,CLSI does not have BPs for this drug/bug combination
+MIC,Cefepime,Haemophilus influenzae and H. parainfluenzae,2.0,-,,,False,,,,,No,FDA STIC website does not recognize BPs for this drug/bug combination.
+MIC,Cefetamet,Haemophilus influenzae and H. parainfluenzae,4.0,8,8,8,False,16.0,,,,No,Cefetamet not listed on FDA STIC website.
+MIC,Cefixime,Haemophilus influenzae and H. parainfluenzae,1.0,-,,,False,,same,same,same,Yes,
+MIC,Cefonicid,Haemophilus influenzae and H. parainfluenzae,4.0,8,8,8,False,16.0,,,,No,Cefonicid not listed on FDA STIC website
+MIC,Cefotaxime,Haemophilus influenzae and H. parainfluenzae,2.0,-,,,False,,1,,,No,
+MIC,Cefpodoxime,Haemophilus influenzae and H. parainfluenzae,2.0,-,,,False,,same,same,same,Yes,
+MIC,Cefprozil,Haemophilus influenzae and H. parainfluenzae,8.0,16,16,16,False,32.0,,,,No,FDA STIC website does not recognize BPs for this drug/bug combination.
+MIC,Ceftaroline,Haemophilus influenzae and H. parainfluenzae,0.5,-,,,False,,same,same,same,Yes,
+MIC,Ceftazidime,Haemophilus influenzae and H. parainfluenzae,2.0,-,,,False,,same,same,same,Yes,
+MIC,Ceftibuten,Haemophilus influenzae and H. parainfluenzae,2.0,-,,,False,,,,,No,FDA STIC website does not recognize BPs for this drug/bug combination.
+MIC,Ceftizoxime,Haemophilus influenzae and H. parainfluenzae,2.0,-,,,False,,,,,No,Ceftizoxime not listed on FDA STIC website
+MIC,Ceftobiprole,Haemophilus influenzae and H. parainfluenzae,,-,,,False,,0.25,0.5,1,No,CLSI does not have BPs for this drug/bug combination
+MIC,Ceftriaxone,Haemophilus influenzae and H. parainfluenzae,2.0,-,,,False,,same,same,same,Yes,
+MIC,Cefuroxime,Haemophilus influenzae and H. parainfluenzae,4.0,8,8,8,False,16.0,same,same,same,Yes,
+MIC,Chloramphenicol,Haemophilus influenzae and H. parainfluenzae,2.0,4,4,4,False,8.0,same,same,same,Yes,
+MIC,Ciprofloxacin,Haemophilus influenzae and H. parainfluenzae,1.0,-,,,False,,same,same,same,Yes,
+MIC,Clarithromycin,Haemophilus influenzae and H. parainfluenzae,8.0,16,16,16,False,32.0,same,same,same,Yes,
+MIC,Doripenem,Haemophilus influenzae and H. parainfluenzae,1.0,-,,,False,,,,,No,FDA STIC website does not recognize BPs for this drug/bug combination.
+MIC,Ertapenem,Haemophilus influenzae and H. parainfluenzae,0.5,-,,,False,,same,same,same,Yes,
+MIC,Fleroxacin,Haemophilus influenzae and H. parainfluenzae,2.0,-,,,False,,,,,No,FDA STIC website does not recognize BPs for this drug/bug combination.
+MIC,Gatifloxacin,Haemophilus influenzae and H. parainfluenzae,1.0,-,,,False,,,,,No,FDA STIC website does not recognize BPs for this drug/bug combination.
+MIC,Gemifloxacin,Haemophilus influenzae and H. parainfluenzae,0.12,-,,,False,,same,same,same,Yes,
+MIC,Grepafloxacin,Haemophilus influenzae and H. parainfluenzae,0.5,-,,,False,,,,,No,FDA STIC website does not recognize BPs for this drug/bug combination.
+MIC,Imipenem,Haemophilus influenzae and H. parainfluenzae,4.0,-,,,False,,same,same,same,Yes,
+MIC,Lefamulin,Haemophilus influenzae and H. parainfluenzae,2.0,-,,,False,,same,same,same,Yes,FDA recognized CLSI BPs for H. influenzae only
+MIC,Levofloxacin,Haemophilus influenzae and H. parainfluenzae,2.0,-,,,False,,same,same,same,Yes,
+MIC,Lomefloxacin,Haemophilus influenzae and H. parainfluenzae,2.0,-,,,False,,,,,No,FDA STIC website does not recognize BPs for this drug/bug combination.
+MIC,Loracarbef,Haemophilus influenzae and H. parainfluenzae,8.0,16,16,16,False,32.0,,,,No,FDA STIC website does not recognize BPs for this drug/bug combination.
+MIC,Meropenem,Haemophilus influenzae and H. parainfluenzae,0.5,-,,,False,,same,same,same,Yes,
+MIC,Moxifloxacin,Haemophilus influenzae and H. parainfluenzae,1.0,-,,,False,,same,same,same,Yes,
+MIC,Ofloxacin,Haemophilus influenzae and H. parainfluenzae,2.0,-,,,False,,same,same,same,Yes,
+MIC,Piperacillin-Tazobactam,Haemophilus influenzae and H. parainfluenzae,1/4,-,,,False,2/4,same,same,same,Yes,
+MIC,Rifampin,Haemophilus influenzae and H. parainfluenzae,1.0,2,2,2,False,4.0,,,,No,FDA STIC website does not recognize BPs for this drug/bug combination.
+MIC,Sparfloxacin,Haemophilus influenzae and H. parainfluenzae,0.25,-,,,False,,,,,No,FDA STIC website does not recognize BPs for this drug/bug combination.
+MIC,Tetracycline,Haemophilus influenzae and H. parainfluenzae,2.0,4,4,4,False,8.0,same,same,same,Yes,
+MIC,Trimethoprim-Sulfamethoxazole,Haemophilus influenzae and H. parainfluenzae,0.5/9.5,1/19-2/38,1/19,2/38,False,4/76,same,same,same,Yes,
+MIC,Trovafloxacin,Haemophilus influenzae and H. parainfluenzae,1.0,-,,,False,,,,,No,FDA STIC website does not recognize BPs for this drug/bug combination.
+MIC,Omadacycline (for CABP),Haemophilus influenzae and Haemophilus parainfluenzae,,-,,,False,,2,4,8,No,CLSI does not have BPs for this drug/bug combination
+MIC,Clarithromycin,Helicobacter pylori,0.25,0.5,0.5,0.5,False,1.0,same,same,same,Yes,
+MIC,Ampicillin,Lactobacillus species,8.0,-,,,False,,same,same,same,Yes,
+MIC,Clindamycin,Lactobacillus species,0.5,1,1,1,False,2.0,same,same,same,Yes,
+MIC,Daptomycin,Lactobacillus species,4.0,-,,,False,,same,same,same,Yes,
+MIC,Erythromycin,Lactobacillus species,0.5,1-4,1,4,False,8.0,same,same,same,Yes,
+MIC,Imipenem,Lactobacillus species,0.5,1,1,1,False,2.0,same,same,same,Yes,
+MIC,Imipenem,Lactobacillus species,0.5,1,1,1,False,2.0,same,same,same,Yes,
+MIC,Linezolid,Lactobacillus species,4.0,-,,,False,,same,same,same,Yes,
+MIC,Meropenem,Lactobacillus species,1.0,2,2,2,False,4.0,same,same,same,Yes,
+MIC,Meropenem,Lactobacillus species,1.0,2,2,2,False,4.0,same,same,same,Yes,
+MIC,Penicillin,Lactobacillus species,8.0,-,,,False,,same,same,same,Yes,
+MIC,Vancomycin,Lactobacillus species,2.0,4-8,4,8,False,16.0,same,same,same,Yes,
+MIC,Ampicillin,Lactococcus species,1.0,2,2,2,False,4.0,same,same,same,Yes,
+MIC,Penicillin,Lactococcus species,1.0,2,2,2,False,4.0,same,same,same,Yes,
+MIC,Ceftriaxone,Lactococcus species,1.0,2,2,2,False,4.0,same,same,same,Yes,
+MIC,Ceftriaxone,Lactococcus species,1.0,2,2,2,False,4.0,same,same,same,Yes,
+MIC,Clindamycin,Lactococcus species,0.5,1-2,1,2,False,4.0,same,same,same,Yes,
+MIC,Erythromycin,Lactococcus species,0.5,1-4,1,4,False,8.0,same,same,same,Yes,
+MIC,Levofloxacin,Lactococcus species,2.0,4,4,4,False,8.0,same,same,same,Yes,
+MIC,Meropenem,Lactococcus species,0.25,0.5,0.5,0.5,False,1.0,same,same,same,Yes,
+MIC,Meropenem,Lactococcus species,0.25,0.5,0.5,0.5,False,1.0,same,same,same,Yes,
+MIC,Tetracycline,Lactococcus species,2.0,4,4,4,False,8.0,same,same,same,Yes,
+MIC,Trimethoprim-Sulfamethoxazole,Lactococcus species,2/38,-,,,False,4/76,same,same,same,Yes,
+MIC,Vancomycin,Lactococcus species,2.0,-,,,False,,same,same,same,Yes,
+MIC,Ampicillin,Leuconostoc species,8.0,-,,,False,,same,same,same,Yes,
+MIC,Chloramphenicol,Leuconostoc species,8.0,16,16,16,False,32.0,same,same,same,Yes,
+MIC,Minocycline,Leuconostoc species,4.0,8,8,8,False,16.0,same,same,same,Yes,
+MIC,Penicillin,Leuconostoc species,8.0,-,,,False,,same,same,same,Yes,
+MIC,Ampicillin,Listeria monocytogenes,2.0,-,,,False,,same,same,same,Yes,
+MIC,Meropenem,Listeria monocytogenes,0.25,-,,,False,,same,same,same,Yes,
+MIC,Meropenem,Listeria monocytogenes,0.25,-,,,False,,same,same,same,Yes,
+MIC,Penicillin,Listeria monocytogenes,2.0,-,,,False,,same,same,same,Yes,
+MIC,Trimethoprim-Sulfamethoxazole,Listeria monocytogenes,0.5/9.5,-,,,False,,same,same,same,Yes,
+MIC,Clindamycin,Micrococcus species,0.5,1-2,1,2,False,4.0,same,same,same,Yes,
+MIC,Erythromycin,Micrococcus species,0.5,1-4,1,4,False,8.0,same,same,same,Yes,
+MIC,Penicillin,Micrococcus species,0.12,-,,,False,0.25,same,same,same,Yes,
+MIC,Vancomycin,Micrococcus species,2.0,-,,,False,,same,same,same,Yes,
+MIC,Amoxicillin-Clavulanate,Moraxella catarrhalis,4/2,-,,,False,8/4,same,same,same,Yes,
+MIC,Azithromycin,Moraxella catarrhalis,0.25,-,,,False,,same,same,same,Yes,
+MIC,Cefdinir,Moraxella catarrhalis,,-,,,False,,1,2,4,No,CLSI does not have BPs for this drug/bug combination
+MIC,Cefotaxime,Moraxella catarrhalis,2.0,-,,,False,,same,same,same,Yes,
+MIC,Ceftazidime,Moraxella catarrhalis,2.0,-,,,False,,same,same,same,Yes,
+MIC,Ceftriaxone,Moraxella catarrhalis,2.0,-,,,False,,same,same,same,Yes,
+MIC,Ceftriaxone,Moraxella catarrhalis,2.0,-,,,False,,same,same,same,Yes,
+MIC,Cefuroxime (oral),Moraxella catarrhalis,4.0,8,8,8,False,16.0,same,same,same,Yes,
+MIC,Chloramphenicol,Moraxella catarrhalis,2.0,4,4,4,False,8.0,same,same,same,Yes,
+MIC,Ciprofloxacin,Moraxella catarrhalis,1.0,-,,,False,,same,same,same,Yes,
+MIC,Clarithromycin,Moraxella catarrhalis,1.0,-,,,False,,same,same,same,Yes,
+MIC,Clindamycin,Moraxella catarrhalis,0.5,1-2,1,2,False,4.0,,,,No,FDA STIC website does not recognize BPs for this drug/bug combination.
+MIC,Erythromycin,Moraxella catarrhalis,2.0,-,,,False,,same,same,same,Yes,
+MIC,Levofloxacin,Moraxella catarrhalis,2.0,-,,,False,,same,same,same,Yes,
+MIC,Rifampin,Moraxella catarrhalis,1.0,2,2,2,False,4.0,,,,No,FDA STIC website does not recognize BPs for this drug/bug combination.
+MIC,Tetracycline,Moraxella catarrhalis,2.0,4,4,4,False,8.0,same,same,same,Yes,
+MIC,Trimethoprim-Sulfamethoxazole,Moraxella catarrhalis,0.5/9.5,1/19-2/38,1/19,2/38,False,4/76,same,same,same,Yes,
+MIC,Azithromycin,Neisseria gonorrhoeae,1.0,-,,,False,,,<=1,2,No,
+MIC,Cefepime,Neisseria gonorrhoeae,0.5,-,,,False,,,,,No,FDA STIC website does not recognize BPs for this drug/bug combination.
+MIC,Cefixime,Neisseria gonorrhoeae,0.006,0.12,0.12,0.12,False,0.25,same,same,same,Yes,
+MIC,Cefotaxime,Neisseria gonorrhoeae,0.5,-,,,False,,same,same,same,Yes,
+MIC,Cefotetan,Neisseria gonorrhoeae,2.0,4,4,4,False,8.0,4,8,16,No,
+MIC,Cefoxitin,Neisseria gonorrhoeae,2.0,4,4,4,False,8.0,same,same,same,Yes,
+MIC,Cefpodoxime,Neisseria gonorrhoeae,0.5,-,,,False,,same,same,same,Yes,
+MIC,Ceftizoxime,Neisseria gonorrhoeae,0.5,-,,,False,,,,,No,Ceftizoxime not listed on FDA STIC website
+MIC,Ceftriaxone,Neisseria gonorrhoeae,0.12,0.25,0.25,0.25,False,0.5,same,same,same,Yes,
+MIC,Ciprofloxacin,Neisseria gonorrhoeae,0.06,0.12-0.5,0.12,0.5,False,1.0,same,same,same,Yes,
+MIC,Ofloxacin,Neisseria gonorrhoeae,,-,,,False,,0.25,0.5-1,2,No,CLSI does not have BPs for this drug/bug combination
+MIC,Penicillin,Neisseria gonorrhoeae,0.06,0.12-1,0.12,1,False,2.0,same,same,same,Yes,
+MIC,Spectinomycin,Neisseria gonorrhoeae,32.0,64,64,64,False,128.0,same,same,same,Yes,
+MIC,Tetracycline,Neisseria gonorrhoeae,0.25,0.5-1,0.5,1,False,2.0,same,same,same,Yes,
+MIC,Ampicillin,Neisseria meningitidis,0.12,0.25-1,0.25,1,False,2.0,same,same,same,Yes,
+MIC,Azithromycin,Neisseria meningitidis,2.0,-,,,False,,same,same,same,Yes,
+MIC,Cefotaxime,Neisseria meningitidis,0.12,-,,,False,,same,same,same,Yes,
+MIC,Ceftriaxone,Neisseria meningitidis,0.12,-,,,False,,same,same,same,Yes,
+MIC,Chloramphenicol,Neisseria meningitidis,2.0,4,4,4,False,8.0,,,,No,FDA STIC website does not recognize BPs for this drug/bug combination.
+MIC,Ciprofloxacin,Neisseria meningitidis,0.03,0.06,0.06,0.06,False,0.12,,,,No,FDA STIC website does not recognize BPs for this drug/bug combination.
+MIC,Levofloxacin,Neisseria meningitidis,0.03,0.06,0.06,0.06,False,0.12,,,,No,FDA STIC website does not recognize BPs for this drug/bug combination.
+MIC,Meropenem,Neisseria meningitidis,0.25,-,,,False,,same,same,same,Yes,
+MIC,Minocycline,Neisseria meningitidis,2.0,-,,,False,,same,same,same,Yes,
+MIC,Penicillin,Neisseria meningitidis,0.06,0.12-0.25,0.12,0.25,False,0.5,same,same,same,Yes,
+MIC,Rifampin,Neisseria meningitidis,0.5,1,1,1,False,2.0,same,same,same,Yes,
+MIC,Sulfisoxazole,Neisseria meningitidis,2.0,4,4,4,False,8.0,,,,No,FDA STIC website does not recognize BPs for this drug/bug combination.
+MIC,Trimethoprim-Sulfamethoxazole,Neisseria meningitidis,0.12/2.4,0.25/4.75,0.25/4.75,0.25/4.75,False,0.5/9.5,,,,No,FDA STIC website does not recognize BPs for this drug/bug combination.
+MIC,Amikacin,Other Non-Enterobacterales,16.0,32,32,32,False,64.0,same,same,same,Yes,
+MIC,Aztreonam,Other Non-Enterobacterales,8.0,16,16,16,False,32.0,,,,No,FDA STIC website does not recognize BPs for this drug/bug combination.
+MIC,Cefepime,Other Non-Enterobacterales,8.0,16,16,16,False,32.0,,,,No,FDA STIC website does not recognize BPs for this drug/bug combination.
+MIC,Cefoperazone,Other Non-Enterobacterales,16.0,32,32,32,False,64.0,8,,16,No,
+MIC,Cefotaxime,Other Non-Enterobacterales,8.0,16-32,16,32,False,64.0,1,2,4,No,
+MIC,Ceftazidime,Other Non-Enterobacterales,8.0,16,16,16,False,32.0,,,,No,FDA STIC website does not recognize BPs for this drug/bug combination.
+MIC,Ceftizoxime,Other Non-Enterobacterales,8.0,16-32,16,32,False,64.0,,,,No,Ceftizoxime not listed on FDA STIC website
+MIC,Ceftriaxone,Other Non-Enterobacterales,8.0,16-32,16,32,False,64.0,,,,No,FDA STIC website does not recognize BPs for this drug/bug combination.
+MIC,Chloramphenicol,Other Non-Enterobacterales,8.0,16,16,16,False,32.0,,,,No,FDA STIC website does not recognize BPs for this drug/bug combination.
+MIC,Ciprofloxacin,Other Non-Enterobacterales,1.0,2,2,2,False,4.0,,,,No,FDA STIC website does not recognize BPs for this drug/bug combination.
+MIC,Doxycycline,Other Non-Enterobacterales,4.0,8,8,8,False,16.0,,,,No,FDA STIC website does not recognize BPs for this drug/bug combination.
+MIC,Gatifloxacin,Other Non-Enterobacterales,2.0,4,4,4,False,8.0,,,,No,Gatifloxacin not listed on FDA STIC website
+MIC,Gentamicin,Other Non-Enterobacterales,4.0,8,8,8,False,16.0,,,,No,FDA STIC website does not recognize BPs for this drug/bug combination.
+MIC,Imipenem,Other Non-Enterobacterales,4.0,8,8,8,False,16.0,,,,No,FDA STIC website does not recognize BPs for this drug/bug combination.
+MIC,Levofloxacin,Other Non-Enterobacterales,2.0,4,4,4,False,8.0,,,,No,FDA STIC website does not recognize BPs for this drug/bug combination.
+MIC,Lomefloxacin,Other Non-Enterobacterales,2.0,4,4,4,False,8.0,,,,No,Lomefloxacin not listed on FDA STIC website
+MIC,Meropenem,Other Non-Enterobacterales,4.0,8,8,8,False,16.0,,,,No,FDA STIC website does not recognize BPs for this drug/bug combination.
+MIC,Minocycline,Other Non-Enterobacterales,4.0,8,8,8,False,16.0,,,,No,FDA STIC website does not recognize BPs for this drug/bug combination.
+MIC,Moxalactam,Other Non-Enterobacterales,8.0,16-32,16,32,False,64.0,,,,No,Moxalactam not listed on FDA STIC website
+MIC,Netilmicin,Other Non-Enterobacterales,8.0,16,16,16,False,32.0,,,,No,Netilmicin not listed on FDA STIC website
+MIC,Norfloxacin,Other Non-Enterobacterales,4.0,8,8,8,False,16.0,,,,No,Norfloxacin not listed on FDA STIC website.
+MIC,Ofloxacin,Other Non-Enterobacterales,2.0,4,4,4,False,8.0,,,,No,FDA STIC website does not recognize BPs for this drug/bug combination.
+MIC,Piperacillin,Other Non-Enterobacterales,16.0,32-64,32,64,False,128.0,,,,No,Piperacillin not listed on FDA STIC website
+MIC,Piperacillin-Tazobactam,Other Non-Enterobacterales,16/4,32/4-64/4,32/4,64/4,False,128/4,,,,No,FDA STIC website does not recognize BPs for this drug/bug combination.
+MIC,Sulfonamides,Other Non-Enterobacterales,256.0,-,,,False,512.0,,,,No,Sulfamethoxazole and sulfisoxazole are not listed on FDA STIC website
+MIC,Tetracycline,Other Non-Enterobacterales,4.0,8,8,8,False,16.0,,,,No,FDA STIC website does not recognize BPs for this drug/bug combination.
+MIC,Ticarcillin-Clavulanate,Other Non-Enterobacterales,16/2,32/2-64/2,32/2,64/2,False,128/2,,,,No,FDA STIC website does not recognize BPs for this drug/bug combination.
+MIC,Tobramycin,Other Non-Enterobacterales,4.0,8,8,8,False,16.0,,,,No,FDA STIC website does not recognize BPs for this drug/bug combination.
+MIC,Trimethoprim-Sulfamethoxazole,Other Non-Enterobacterales,2/38,-,,,False,4/76,,,,No,FDA STIC website does not recognize BPs for this drug/bug combination.
+MIC,Amoxicillin-Clavulanate,Pasteurella species,0.5/0.25,-,,,False,,same,same,same,Yes,
+MIC,Ampicillin,Pasteurella species,0.5,-,,,False,,same,same,same,Yes,
+MIC,Azithromycin,Pasteurella species,1.0,-,,,False,,same,same,same,Yes,
+MIC,Penicillin,Pasteurella species,0.5,-,,,False,,same,same,same,Yes,
+MIC,Ceftriaxone,Pasteurella species,0.12,-,,,False,,same,same,same,Yes,
+MIC,Ceftriaxone,Pasteurella species,0.12,-,,,False,,same,same,same,Yes,
+MIC,Chloramphenicol,Pasteurella species,2.0,-,,,False,,same,same,same,Yes,
+MIC,Doxycycline,Pasteurella species,0.5,-,,,False,,same,same,same,Yes,
+MIC,Erythromycin,Pasteurella species,0.5,1,1,1,False,2.0,same,same,same,Yes,
+MIC,Levofloxacin,Pasteurella species,0.06,-,,,False,,same,same,same,Yes,
+MIC,Tetracycline,Pasteurella species,1.0,-,,,False,,same,same,same,Yes,
+MIC,Trimethoprim-Sulfamethoxazole,Pasteurella species,0.5/9.5,-,,,False,,same,same,same,Yes,
+MIC,Ampicillin,Pediococcus species,8.0,-,,,False,,same,same,same,Yes,
+MIC,Chloramphenicol,Pediococcus species,8.0,16,16,16,False,32.0,same,same,same,Yes,
+MIC,Imipenem,Pediococcus species,0.5,-,,,False,,same,same,same,Yes,
+MIC,Imipenem,Pediococcus species,0.5,-,,,False,,same,same,same,Yes,
+MIC,Penicillin,Pediococcus species,8.0,-,,,False,,same,same,same,Yes,
+MIC,Amikacin,Pseudomonas aeruginosa,16.0,32,32,32,False,64.0,same,same,same,Yes,
+MIC,Aztreonam,Pseudomonas aeruginosa,8.0,16,16,16,False,32.0,same,same,same,Yes,
+MIC,Cefepime,Pseudomonas aeruginosa,8.0,16,16,16,False,32.0,same,same,same,Yes,
+MIC,Cefepime-Enmetazobactam,Pseudomonas aeruginosa,,-,,,False,,8/8,,16/8,No,CLSI does not have BPs for this drug/bug combination
+MIC,Cefiderocol,Pseudomonas aeruginosa,4.0,8,8,8,False,16.0,1,2,4,No,
+MIC,Ceftazidime,Pseudomonas aeruginosa,8.0,16,16,16,False,32.0,same,same,same,Yes,
+MIC,Ceftazidime-Avibactam,Pseudomonas aeruginosa,8/4,-,,,False,16/4,same,same,same,Yes,
+MIC,Ceftolozane-Tazobactam,Pseudomonas aeruginosa,4/4,8/4,8/4,8/4,False,16/4,same,same,same,Yes,
+MIC,Ciprofloxacin,Pseudomonas aeruginosa,0.5,1,1,1,False,2.0,same,same,same,Yes,
+MIC,Colistin,Pseudomonas aeruginosa,,2,2,2,False,4.0,same,same,same,Yes,"Note that the lower breakpoint is for intermediate, not susceptible."
+MIC,Delafloxacin,Pseudomonas aeruginosa,,-,,,False,,0.5,1,2,No,CLSI does not have BPs for this drug/bug combination
+MIC,Doripenem,Pseudomonas aeruginosa,2.0,4,4,4,False,8.0,same,same,same,Yes,
+MIC,Gatifloxacin,Pseudomonas aeruginosa,2.0,4,4,4,False,8.0,,,,No,Gatifloxacin not listed on FDA STIC website
+MIC,Imipenem,Pseudomonas aeruginosa,2.0,4,4,4,False,8.0,same,same,same,Yes,
+MIC,Imipenem-Relebactam,Pseudomonas aeruginosa,2/4,4/4,4/4,4/4,False,8/4,same,same,same,Yes,
+MIC,Levofloxacin,Pseudomonas aeruginosa,1.0,2,2,2,False,4.0,same,same,same,Yes,
+MIC,Lomefloxacin,Pseudomonas aeruginosa,2.0,4,4,4,False,8.0,,,,No,Lomefloxacin not listed on FDA STIC website
+MIC,Meropenem,Pseudomonas aeruginosa,2.0,4,4,4,False,8.0,same,same,same,Yes,
+MIC,Netilmicin,Pseudomonas aeruginosa,8.0,16,16,16,False,32.0,,,,No,Netilmicin not listed on FDA STIC website
+MIC,Norfloxacin,Pseudomonas aeruginosa,4.0,8,8,8,False,16.0,,,,No,"Norfloxacin not listed on FDA STIC website; CLSI BPs removed in 2019, reinstated in 2020"
+MIC,Ofloxacin,Pseudomonas aeruginosa,2.0,4,4,4,False,8.0,same,same,same,Yes,
+MIC,Piperacillin,Pseudomonas aeruginosa,16.0,32,32,32,False,64.0,same,same,same,Yes,
+MIC,Piperacillin-Tazobactam,Pseudomonas aeruginosa,16/4,32/4,32/4,32/4,False,64/4,same,same,same,Yes,
+MIC,Polymyxin B,Pseudomonas aeruginosa,,2,2,2,False,8.0,same,same,same,Yes,"Note that the lower breakpoint is for intermediate, not susceptible."
+MIC,Ticarcillin-Clavulanate,Pseudomonas aeruginosa,16/2,32/2-64/2,32/2,64/2,False,128/2,same,same,same,Yes,
+MIC,Tobramycin,Pseudomonas aeruginosa,1.0,2,2,2,False,4.0,same,same,same,Yes,
+MIC,Clindamycin,Rothia mucilaginosa,1.0,2,2,2,False,4.0,same,same,same,Yes,
+MIC,Erythromycin,Rothia mucilaginosa,0.5,1-4,1,4,False,8.0,same,same,same,Yes,
+MIC,Levofloxacin,Rothia mucilaginosa,1.0,2,2,2,False,4.0,same,same,same,Yes,
+MIC,Penicillin,Rothia mucilaginosa,0.12,0.25-2,0.25,2,False,4.0,same,same,same,Yes,
+MIC,Trimethoprim-Sulfamethoxazole,Rothia mucilaginosa,2/38,-,,,False,4/76,same,same,same,Yes,
+MIC,Vancomycin,Rothia mucilaginosa,2.0,-,,,False,,same,same,same,Yes,
+MIC,Ceftobiprole,Staphylococcus aureus,,-,,,False,,2,4,8,No,CLSI does not have BPs for this drug/bug combination
+MIC,Eravacycline,Staphylococcus aureus,,-,,,False,,0.06,,,No,CLSI does not have BPs for this drug/bug combination
+MIC,Kanamycin,Staphylococcus aureus,,-,,,False,,16,32,64,No,CLSI does not have BPs for this drug/bug combination
+MIC,Omadacycline (for ABSSSI),Staphylococcus aureus,,-,,,False,,0.5,1,2,No,CLSI does not have BPs for this drug/bug combination
+MIC,Delafloxacin,Staphylococcus aureus,,-,,,False,,0.25,0.5,1,No,CLSI does not have BPs for this drug/bug combination
+MIC,Tobramycin,Staphylococcus aureus,,-,,,False,,4,8,16,No,CLSI does not have BPs for this drug/bug combination
+MIC,Omadacycline (for CABP),Staphylococcus aureus (MSSA only),,-,,,False,,0.25,0.5,1,No,CLSI does not have BPs for this drug/bug combination
+MIC,Delafloxacin,Staphylococcus haemolyticus,,-,,,False,,0.25,0.5,1,No,CLSI does not have BPs for this drug/bug combination
+MIC,Delafloxacin,Staphylococcus lugdunensis,,-,,,False,,0.03,,,No,CLSI does not have BPs for this drug/bug combination
+MIC,Omadacycline (for ABSSSI),Staphylococcus lugdunensis,,-,,,False,,0.12,0.25,0.5,No,CLSI does not have BPs for this drug/bug combination
+MIC,Gepotidacin,Staphylococcus saprophyticus,,-,,,False,,0.25,,,No,CLSI does not have BPs for this drug/bug combination
+MIC,Azithromycin,Staphylococcus species,2.0,4,4,4,False,8.0,same,same,same,Yes,
+MIC,Chloramphenicol,Staphylococcus species,8.0,16,16,16,False,32.0,,,,No,FDA STIC website does not recognize BPs for this drug/bug combination.
+MIC,Ciprofloxacin,Staphylococcus species,1.0,2,2,2,False,4.0,same,same,same,Yes,
+MIC,Clarithromycin,Staphylococcus species,2.0,4,4,4,False,8.0,same,same,same,Yes,
+MIC,Clindamycin,Staphylococcus species,0.5,1-2,1,2,False,4.0,same,same,same,Yes,
+MIC,Daptomycin,Staphylococcus species,1.0,-,,,False,,same,same,same,Yes,
+MIC,Dirithromycin,Staphylococcus species,2.0,4,4,4,False,8.0,,,,No,Dirithromycin not listed on FDA STIC website
+MIC,Doxycycline,Staphylococcus species,4.0,8,8,8,False,16.0,,,,No,FDA STIC website does not recognize BPs for this drug/bug combination.
+MIC,Enoxacin,Staphylococcus species,2.0,4,4,4,False,8.0,,,,No,for UTI only; Enoxacin not listed on FDA STIC website
+MIC,Ertapenem,Staphylococcus species,,-,,,False,,2,4,8,No,CLSI does not have BPs for this drug/bug combination
+MIC,Erythromycin,Staphylococcus species,0.5,1-4,1,4,False,8.0,same,same,same,Yes,
+MIC,Fleroxacin,Staphylococcus species,2.0,4,4,4,False,8.0,,,,No,Fleroxacin not listed on FDA STIC website.
+MIC,Gatifloxacin,Staphylococcus species,0.5,1,1,1,False,2.0,,,,No,Gatifloxacin not listed on FDA STIC website
+MIC,Gentamicin,Staphylococcus species,4.0,8,8,8,False,16.0,same,same,same,Yes,
+MIC,Grepafloxacin,Staphylococcus species,1.0,2,2,2,False,4.0,,,,No,Grepafloxacin not listed on FDA STIC website.
+MIC,Levofloxacin,Staphylococcus species,1.0,2,2,2,False,4.0,2,4,8,No,FDA STIC website lists BPs for MSSA only
+MIC,Linezolid,Staphylococcus species,4.0,-,,,False,8.0,same,same,same,Yes,
+MIC,Lomefloxacin,Staphylococcus species,2.0,4,4,4,False,8.0,,,,No,Lomefloxacin not listed on FDA STIC website
+MIC,Minocycline,Staphylococcus species,4.0,8,8,8,False,16.0,same,same,same,Yes,
+MIC,Moxifloxacin,Staphylococcus species,0.5,1,1,1,False,2.0,same,same,same,Yes,
+MIC,Mupirocin High level,Staphylococcus species,,,,,False,,,,,No,No CLSI or FDA BPs for this drug/bug combination
+MIC,Nitrofurantoin,Staphylococcus species,32.0,64,64,64,False,128.0,same,same,same,Yes,
+MIC,Norfloxacin,Staphylococcus species,4.0,8,8,8,False,16.0,,,,No,"Norfloxacin not listed on FDA STIC website; CLSI BPs removed in 2019, reinstated in 2020"
+MIC,Ofloxacin,Staphylococcus species,1.0,2,2,2,False,4.0,2,4,8,No,*FDA STIC website lists BPs as 2/4/8 for MSSA only
+MIC,Penicillin,Staphylococcus species,0.125,-,,,False,0.25,same,same,same,Yes,
+MIC,Rifampin,Staphylococcus species,1.0,2,2,2,False,4.0,,,,No,FDA STIC website does not recognize BPs for this drug/bug combination.
+MIC,Sparfloxacin,Staphylococcus species,0.5,1,1,1,False,2.0,,,,No,Sparfloxacin not listed on FDA STIC website
+MIC,Sulfonamides,Staphylococcus species,256.0,,,,False,512.0,,,,No,Sulfamethoxazole and sulfisoxazole not listed on FDA STIC website
+MIC,Teicoplanin,Staphylococcus species,8.0,16,16,16,False,32.0,,,,No,Teicoplanin not listed on FDA STIC website
+MIC,Tetracycline,Staphylococcus species,4.0,8,8,8,False,16.0,same,same,same,Yes,
+MIC,Trimethoprim,Staphylococcus species,8.0,-,,,False,16.0,same,same,same,Yes,
+MIC,Trimethoprim-Sulfamethoxazole,Staphylococcus species,2/38,-,,,False,4/76,,,,No,FDA STIC website does not recognize BPs for this drug/bug combination.
+MIC,Oxacillin,Staphylococcus species except Staphylococcus aureus and S. lugdunensis,0.5,-,,,False,1.0,same,same,same,Yes,
+MIC,Vancomycin,Staphylococcus species other than Staphylococcus aureus (SOSA),4.0,8-16,8,16,False,32.0,same,same,same,Yes,
+MIC,Oxacillin,Staphylococcus species: Staphylococcus aureus and Staphylococcus lugdunensis,2.0,-,,,False,4.0,same,same,same,Yes,
+MIC,Cefoxitin,Staphylococcus species: Staphylococcus aureus complex and Staphylococcus lugdunensis,4.0,-,,,False,8.0,same,same,same,Yes,
+MIC,Amikacin,Staphylococcus species: Staphylococcus aureus only,,-,,,False,,16,32,64,No,CLSI does not have BPs for this drug/bug combination
+MIC,Ceftaroline,Staphylococcus species: Staphylococcus aureus only,1.0,2-4 (SDD),2,4,True,8.0,same,same,same,Yes,
+MIC,Dalbavancin,Staphylococcus species: Staphylococcus aureus only,0.25,-,,,False,,same,same,same,Yes,S. aureus BPs only
+MIC,Lefamulin,Staphylococcus species: Staphylococcus aureus only,0.25,-,,,False,,same,same,same,Yes,FDA recognizes CLSI BPs for MSSA only
+MIC,Oritavancin,Staphylococcus species: Staphylococcus aureus only,0.125,-,,,False,,same,same,same,Yes,
+MIC,Quinupristin-dalfopristin,Staphylococcus species: Staphylococcus aureus only,1.0,2,2,2,False,4.0,same,same,same,Yes,Methicillin susceptible S. aureus only
+MIC,Tedizolid,Staphylococcus species: Staphylococcus aureus only,0.5,1,1,1,False,2.0,same,same,same,Yes,
+MIC,Telavancin,Staphylococcus species: Staphylococcus aureus only,0.125,-,,,False,,same,same,same,Yes,
+MIC,Tigecycline,Staphylococcus species: Staphylococcus aureus only,,,,,False,,0.5,,,No,CLSI does not have BPs for this drug/bug combination
+MIC,Vancomycin,Staphylococcus species: Staphylococcus aureus only,2.0,4-8,4,8,False,16.0,same,same,same,Yes,
+MIC,Cefiderocol,Stenotrophomonas maltophilia,1.0,-,,,False,,same,same,same,Yes,
+MIC,Chloramphenicol,Stenotrophomonas maltophilia,8.0,16,16,16,False,32.0,,,,No,FDA STIC website does not recognize BPs for this drug/bug combination.
+MIC,Levofloxacin,Stenotrophomonas maltophilia,2.0,4,4,4,False,8.0,,,,No,FDA STIC website does not recognize BPs for this drug/bug combination.
+MIC,Minocycline,Stenotrophomonas maltophilia,1.0,2,2,2,False,4.0,,,,No,FDA STIC website does not recognize BPs for this drug/bug combination.
+MIC,Ticarcillin-Clavulanate,Stenotrophomonas maltophilia,16/2,32/2-64/2,32/2,64/2,False,128/2,,,,No,FDA STIC website does not recognize BPs for this drug/bug combination.
+MIC,Trimethoprim-Sulfamethoxazole,Stenotrophomonas maltophilia,2/38,-,,,False,4/76,,,,No,FDA STIC website does not recognize BPs for this drug/bug combination.
+MIC,Delafloxacin,Streptococcus agalactiae,,-,,,False,,0.06,0.12,0.25,No,CLSI does not have BPs for this drug/bug combination
+MIC,Delafloxacin,Streptococcus anginosus Group,,-,,,False,,0.06,,,No,"Includes S. anginosus, S. constellatus and S. intermedius
+CLSI does not have BPs for this drug/bug combination"
+MIC,Eravacycline,Streptococcus anginosus Group,,-,,,False,,0.06,,,No,CLSI does not have BPs for this drug/bug combination
+MIC,Omadacycline (for ABSSSI),Streptococcus anginosus Group,,-,,,False,,0.12,0.25,0.5,No,"Includes S. anginosus, S. intermedius, and S. constellatus
+CLSI does not have BPs for this drug/bug combination"
+MIC,Amoxicillin,Streptococcus pneumoniae,2.0,4,4,4,False,8.0,same,same,same,Yes,Nonmeningitis/Oral BPs
+MIC,Amoxicillin-Clavulanate,Streptococcus pneumoniae,2/1,4/2,4/2,4/2,False,8/4,same,same,same,Yes,Nonmeningitis BPs
+MIC,Azithromycin,Streptococcus pneumoniae,0.5,1,1,1,False,2.0,same,same,same,Yes,
+MIC,Cefaclor,Streptococcus pneumoniae,1.0,2,2,2,False,4.0,same,same,same,Yes,
+MIC,Cefdinir,Streptococcus pneumoniae,0.5,1,1,1,False,2.0,same,same,same,Yes,
+MIC,Cefditoren Pivoxil,Streptococcus pneumoniae,,-,,,False,,0.125,0.25,0.50,No,CLSI does not have BPs for this drug/bug combination
+MIC,Cefepime (meningitis),Streptococcus pneumoniae,0.5,1,1,1,False,2.0,same,same,same,Yes,
+MIC,Cefepime (nonmeningitis),Streptococcus pneumoniae,1.0,2,2,2,False,4.0,same,same,same,Yes,
+MIC,Cefotaxime (meningitis),Streptococcus pneumoniae,0.5,1,1,1,False,2.0,same,same,same,Yes,
+MIC,Cefotaxime (nonmeningitis),Streptococcus pneumoniae,1.0,2,2,2,False,4.0,same,same,same,Yes,
+MIC,Cefpodoxime,Streptococcus pneumoniae,0.5,1,1,1,False,2.0,same,same,same,Yes,
+MIC,Cefprozil,Streptococcus pneumoniae,2.0,4,4,4,False,8.0,0.5,,1,No,
+MIC,Ceftaroline,Streptococcus pneumoniae,0.5,-,,,False,,same,same,same,Yes,
+MIC,Ceftobiprole,Streptococcus pneumoniae,,-,,,False,,0.5,1,2,No,CLSI does not have BPs for this drug/bug combination
+MIC,Ceftriaxone (meningitis),Streptococcus pneumoniae,0.5,1,1,1,False,2.0,same,same,same,Yes,
+MIC,Ceftriaxone (nonmeningitis),Streptococcus pneumoniae,1.0,2,2,2,False,4.0,same,same,same,Yes,Nonmeningitis BPs
+MIC,Cefuroxime (oral),Streptococcus pneumoniae,1.0,2,2,2,False,4.0,same,same,same,Yes,Oral BPs
+MIC,Cefuroxime (parenteral),Streptococcus pneumoniae,0.5,1,1,1,False,2.0,same,same,same,Yes,Parenteral BPs
+MIC,Chloramphenicol,Streptococcus pneumoniae,4.0,-,,,False,8.0,,,,No,FDA STIC website does not recognize BPs for this drug/bug combination.
+MIC,Ciprofloxacin,Streptococcus pneumoniae,,-,,,False,,1,2,4,No,CLSI does not have BPs for this drug/bug combination
+MIC,Clarithromycin,Streptococcus pneumoniae,0.25,0.5,0.5,0.5,False,1.0,same,same,same,Yes,
+MIC,Clindamycin,Streptococcus pneumoniae,0.25,0.5,0.5,0.5,False,1.0,same,same,same,Yes,
+MIC,Dirithromycin,Streptococcus pneumoniae,0.5,1,1,1,False,2.0,,,,No,Dirithromycin not listed on FDA STIC website
+MIC,Doripenem,Streptococcus pneumoniae,1.0,-,,,False,,,,,No,FDA STIC website does not recognize BPs for this drug/bug combination.
+MIC,Doxycycline,Streptococcus pneumoniae,0.25,0.5,0.5,0.5,False,1.0,same,same,same,Yes,
+MIC,Ertapenem,Streptococcus pneumoniae,1.0,2,2,2,False,4.0,same,same,same,Yes,
+MIC,Erythromycin,Streptococcus pneumoniae,0.25,0.5,0.5,0.5,False,1.0,same,same,same,Yes,
+MIC,Gatifloxacin,Streptococcus pneumoniae,1.0,2,2,2,False,4.0,,,,No,Gatifloxacin not listed on FDA STIC website
+MIC,Gemifloxacin,Streptococcus pneumoniae,0.125,0.25,0.25,0.25,False,0.5,same,same,same,Yes,
+MIC,Imipenem,Streptococcus pneumoniae,0.125,0.25-0.5,0.25,0.5,False,1.0,same,same,same,Yes,
+MIC,Lefamulin,Streptococcus pneumoniae,0.5,-,,,False,,same,same,same,Yes,
+MIC,Levofloxacin,Streptococcus pneumoniae,2.0,4,4,4,False,8.0,same,same,same,Yes,
+MIC,Linezolid,Streptococcus pneumoniae,2.0,-,,,False,,same,same,same,Yes,
+MIC,Loracarbef,Streptococcus pneumoniae,2.0,4,4,4,False,8.0,,,,No,FDA STIC website does not recognize BPs for this drug/bug combination.
+MIC,Meropenem,Streptococcus pneumoniae,0.25,0.5,0.5,0.5,False,1.0,same,same,same,Yes,
+MIC,Moxifloxacin,Streptococcus pneumoniae,1.0,2,2,2,False,4.0,same,same,same,Yes,
+MIC,Ofloxacin,Streptococcus pneumoniae,2.0,4,4,4,False,8.0,same,same,same,Yes,
+MIC,Omadacycline (for CABP),Streptococcus pneumoniae,,-,,,False,,0.12,0.25,0.5,No,CLSI does not have BPs for this drug/bug combination
+MIC,Penicillin (meningitis),Streptococcus pneumoniae,0.06,-,,,False,0.12,same,same,same,Yes,
+MIC,Penicillin (nonmeningitis),Streptococcus pneumoniae,2.0,4,4,4,False,8.0,same,same,same,Yes,
+MIC,Penicillin V (oral),Streptococcus pneumoniae,0.06,0.12-1,0.12,1,False,2.0,same,same,same,Yes,Oral (non-meningitis) BPs
+MIC,Quinupristin-dalfopristin,Streptococcus pneumoniae,1.0,2,2,2,False,4.0,,,,No,FDA STIC website does not recognize BPs for this drug/bug combination.
+MIC,Rifampin,Streptococcus pneumoniae,1.0,2,2,2,False,4.0,,,,No,FDA STIC website does not recognize BPs for this drug/bug combination.
+MIC,Sparfloxacin,Streptococcus pneumoniae,0.5,1,1,1,False,2.0,,,,No,Sparfloxacin not listed on FDA STIC website
+MIC,Tetracycline,Streptococcus pneumoniae,1.0,2,2,2,False,4.0,same,same,same,Yes,
+MIC,Tigecycline,Streptococcus pneumoniae,,-,,,False,,0.06,,,No,CLSI does not have BPs for this drug/bug combination
+MIC,Trimethoprim-Sulfamethoxazole,Streptococcus pneumoniae,0.5/9.5,1/19-2/38,1/19,2/38,False,4/76,same,same,same,Yes,
+MIC,Vancomycin,Streptococcus pneumoniae,1.0,-,,,False,,,,,No,FDA STIC website does not recognize BPs for this drug/bug combination.
+MIC,Ceftobiprole,Streptococcus pyogenes,,-,,,False,,0.5,,,No,CLSI does not have BPs for this drug/bug combination
+MIC,Delafloxacin,Streptococcus pyogenes,,-,,,False,,0.06,,,No,CLSI does not have BPs for this drug/bug combination
+MIC,Omadacycline (for ABSSSI),Streptococcus pyogenes,,-,,,False,,0.12,0.25,0.5,No,CLSI does not have BPs for this drug/bug combination
+MIC,Tigecycline,Streptococcus species other than S. pneumoniae,,-,,,False,,0.25,,,No,CLSI does not have BPs for this drug/bug combination
+MIC,Ampicillin,Streptococcus viridans group,0.25,0.5-4,0.5,4,False,8.0,same,same,same,Yes,
+MIC,Azithromycin,Streptococcus viridans group,0.5,1,1,1,False,2.0,,,,No,FDA STIC website does not recognize BPs for this drug/bug combination.
+MIC,Cefepime,Streptococcus viridans group,1.0,2,2,2,False,4.0,same,same,same,Yes,
+MIC,Cefotaxime,Streptococcus viridans group,1.0,2,2,2,False,4.0,same,same,same,Yes,
+MIC,Ceftolozane-Tazobactam,Streptococcus viridans group,8/4,16/4,16/4,16/4,False,32/4,same,same,same,Yes,
+MIC,Ceftriaxone,Streptococcus viridans group,1.0,2,2,2,False,4.0,same,same,same,Yes,
+MIC,Chloramphenicol,Streptococcus viridans group,4.0,8,8,8,False,16.0,,,,No,FDA STIC website does not recognize BPs for this drug/bug combination.
+MIC,Clarithromycin,Streptococcus viridans group,0.25,0.5,0.5,0.5,False,1.0,,,,No,FDA STIC website does not recognize BPs for this drug/bug combination.
+MIC,Clindamycin,Streptococcus viridans group,0.25,0.5,0.5,0.5,False,1.0,same,same,same,Yes,
+MIC,Daptomycin,Streptococcus viridans group,1.0,-,,,False,,same,same,same,Yes,
+MIC,Dirithromycin,Streptococcus viridans group,0.5,1,1,1,False,2.0,,,,No,Dirithromycin not listed on FDA STIC website
+MIC,Doripenem,Streptococcus viridans group,1.0,-,,,False,,same,same,same,Yes,
+MIC,Ertapenem,Streptococcus viridans group,1.0,-,,,False,,same,same,same,Yes,
+MIC,Erythromycin,Streptococcus viridans group,0.25,0.5,0.5,0.5,False,1.0,same,same,same,Yes,
+MIC,Gatifloxacin,Streptococcus viridans group,1.0,2,2,2,False,4.0,,,,No,Gatifloxacin not listed on FDA STIC website
+MIC,Grepafloxacin,Streptococcus viridans group,0.5,1,1,1,False,2.0,,,,No,Grepafloxacin not listed on FDA STIC website.
+MIC,Levofloxacin,Streptococcus viridans group,2.0,4,4,4,False,8.0,,,,No,FDA STIC website does not recognize BPs for this drug/bug combination.
+MIC,Linezolid,Streptococcus viridans group,2.0,-,,,False,,same,same,same,Yes,
+MIC,Meropenem,Streptococcus viridans group,0.5,-,,,False,,same,same,same,Yes,
+MIC,Moxifloxacin,Streptococcus viridans group,,-,,,False,,1,2,4,No,CLSI does not have BPs for this drug/bug combination
+MIC,Ofloxacin,Streptococcus viridans group,2.0,4,4,4,False,8.0,,,,No,FDA STIC website does not recognize BPs for this drug/bug combination.
+MIC,Oritavancin,Streptococcus viridans group,0.25,-,,,False,,same,same,same,Yes,
+MIC,Penicillin,Streptococcus viridans group,0.125,0.25-2,0.25,2,False,4.0,same,same,same,Yes,
+MIC,Quinupristin-dalfopristin,Streptococcus viridans group,1.0,2,2,2,False,4.0,same,same,same,Yes,
+MIC,Telavancin,Streptococcus viridans group,0.0625,-,,,False,,same,same,same,Yes,
+MIC,Tetracycline,Streptococcus viridans group,2.0,4,4,4,False,8.0,,,,No,FDA STIC website does not recognize BPs for this drug/bug combination.
+MIC,Trovafloxacin,Streptococcus viridans group,1.0,2,2,2,False,4.0,,,,No,Trovafloxacin not listed on FDA STIC website
+MIC,Vancomycin,Streptococcus viridans group,1.0,-,,,False,,same,same,same,Yes,
+MIC,Dalbavancin,Streptococcus viridans group: S. anginosus group,0.25,-,,,False,,same,same,same,Yes,
+MIC,Tedizolid,Streptococcus viridans group: S. anginosus group,0.25,-,,,False,,same,same,same,Yes,
+MIC,Amikacin,Vibrio species (including V. cholerae),16.0,32,32,32,False,64.0,same,same,same,Yes,
+MIC,Amoxicillin-Clavulanate,Vibrio species (including V. cholerae),8/4,16/8,16/8,16/8,False,32/16,same,same,same,Yes,
+MIC,Ampicillin,Vibrio species (including V. cholerae),8.0,16,16,16,False,32.0,same,same,same,Yes,
+MIC,Ampicillin-sulbactam,Vibrio species (including V. cholerae),8/4,16/8,16/8,16/8,False,32/16,same,same,same,Yes,
+MIC,Azithromycin,Vibrio species (including V. cholerae),2.0,-,,,False,,same,same,same,Yes,
+MIC,Cefazolin,Vibrio species (including V. cholerae),2.0,4,4,4,False,8.0,same,same,same,Yes,
+MIC,Cefepime,Vibrio species (including V. cholerae),2.0,4-8,4,8,False,16.0,same,same,same,Yes,
+MIC,Cefotaxime,Vibrio species (including V. cholerae),1.0,2,2,2,False,4.0,same,same,same,Yes,
+MIC,Cefoxitin,Vibrio species (including V. cholerae),8.0,16,16,16,False,32.0,same,same,same,Yes,
+MIC,Ceftazidime,Vibrio species (including V. cholerae),4.0,8,8,8,False,16.0,same,same,same,Yes,
+MIC,Cefuroxime (parenteral),Vibrio species (including V. cholerae),8.0,16,16,16,False,32.0,same,same,same,Yes,
+MIC,Chloramphenicol,Vibrio species (including V. cholerae),8.0,16,16,16,False,32.0,same,same,same,Yes,
+MIC,Ciprofloxacin,Vibrio species (including V. cholerae),1.0,2,2,2,False,4.0,same,same,same,Yes,
+MIC,Doxycycline,Vibrio species (including V. cholerae),4.0,8,8,8,False,16.0,same,same,same,Yes,
+MIC,Gentamicin,Vibrio species (including V. cholerae),4.0,8,8,8,False,16.0,same,same,same,Yes,
+MIC,Imipenem,Vibrio species (including V. cholerae),1.0,2,2,2,False,4.0,same,same,same,Yes,
+MIC,Imipenem,Vibrio species (including V. cholerae),1.0,2,2,2,False,4.0,same,same,same,Yes,
+MIC,Levofloxacin,Vibrio species (including V. cholerae),2.0,4,4,4,False,8.0,same,same,same,Yes,
+MIC,Meropenem,Vibrio species (including V. cholerae),1.0,2,2,2,False,4.0,same,same,same,Yes,
+MIC,Ofloxacin,Vibrio species (including V. cholerae),2.0,4,4,4,False,8.0,same,same,same,Yes,
+MIC,Piperacillin,Vibrio species (including V. cholerae),16.0,32-64,32,64,False,128.0,,,,No,FDA STIC website does not recognize BPs for this drug/bug combination.
+MIC,Piperacillin-Tazobactam,Vibrio species (including V. cholerae),16/4,32/4-64/4,32/4,64/4,False,128/4,same,same,same,Yes,
+MIC,Sulfonamides,Vibrio species (including V. cholerae),256.0,-,,,False,512.0,,,,No,FDA STIC website does not recognize BPs for this drug/bug combination.
+MIC,Tetracycline,Vibrio species (including V. cholerae),4.0,8,8,8,False,16.0,same,same,same,Yes,
+MIC,Trimethoprim-Sulfamethoxazole,Vibrio species (including V. cholerae),2/38,-,,,False,4/76,same,same,same,Yes,
+MIC,Chloramphenicol,Yersinia pestis,8.0,16,16,16,False,32.0,same,same,same,Yes,
+MIC,Ciprofloxacin,Yersinia pestis,0.25,-,,,False,,same,same,same,Yes,
+MIC,Doxycycline,Yersinia pestis,4.0,8,8,8,False,16.0,same,same,same,Yes,
+MIC,Gentamicin,Yersinia pestis,4.0,8,8,8,False,16.0,same,same,same,Yes,
+MIC,Levofloxacin,Yersinia pestis,0.25,-,,,False,,same,same,same,Yes,
+MIC,Moxifloxacin,Yersinia pestis,,-,,,False,,0.25,,,No,CLSI does not have BPs for this drug/bug combination
+MIC,Tetracycline,Yersinia pestis,4.0,8,8,8,False,16.0,same,same,same,Yes,
+MIC,Trimethoprim-Sulfamethoxazole,Yersinia pestis,2/38,-,,,False,4/76,same,same,same,Yes,

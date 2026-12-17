@@ -1,0 +1,10 @@
+# Built artefacts: the database is regenerated from data/ by db/build_db.py and is
+# never the source of truth.
+db/orange_micro.db
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# The raw CLSI toolkit workbook, if it is downloaded into the working tree.
+# The parsed extracts in data/source/ are what the import reads.
+part_b.xlsb

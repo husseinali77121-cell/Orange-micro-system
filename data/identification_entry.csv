@@ -1,0 +1,14 @@
+entry_id,tree_id,gram_reaction,morphology,extra_condition_en,root_node_id,notes,source_ref,rule_version,review_date,reviewed_by,needs_decision
+IDE-001,TREE-GPC,positive,cocci,,ND-GPC-01,Clusters suggest a staphylococcus and chains a streptococcus but the catalase test decides and the arrangement does not,ASM-CMPH,,,,0
+IDE-002,TREE-GPB,positive,bacilli,,ND-GPB-01,Includes the organisms most often dismissed as diphtheroid contaminants,ASM-CMPH,,,,0
+IDE-003,TREE-GPB,positive,branching_filamentous,,ND-GPB-01,Branching filaments enter the same tree and separate at the partial acid fast step,CLSI-M24,,,,0
+IDE-004,TREE-GNB,negative,bacilli,Grows on MacConkey agar,ND-GNB-01,Growth on MacConkey is what marks this tree off from the fastidious one,ASM-CMPH,,,,0
+IDE-005,TREE-GNCB,negative,coccobacilli,No growth on blood agar or on MacConkey agar,ND-GNCB-01,A gram negative organism that will not grow on blood agar is fastidious by definition and is never worked up on the routine gram negative panel,ASM-CMPH,,,,0
+IDE-006,TREE-GNC,negative,cocci,,ND-GNC-01,Diplococci from a genital or a CSF specimen are handled with the extra caution that a gonococcal or meningococcal report demands,IDSA-CPG,,,,0
+IDE-007,TREE-ANA,variable,bacilli,Grew only on the anaerobic plate,ND-ANA-01,An organism that grew anaerobically and not aerobically enters here whatever the Gram stain suggested; the special potency discs settle the gram reaction,ASM-ANAEROBE,,,,0
+IDE-013,TREE-ANA,variable,cocci,Grew only on the anaerobic plate,ND-ANA-01,Anaerobic cocci enter the same tree and separate at the special potency disc step,ASM-ANAEROBE,,,,0
+IDE-008,TREE-CUR,negative,curved_bacilli,,ND-CUR-01,,ASM-CMPH,,,,0
+IDE-009,TREE-YST,not_applicable,yeast,,ND-YST-01,,ASM-CMPH,,,,0
+IDE-010,TREE-MLD,not_applicable,mould,,ND-MLD-01,Opened only inside a biological safety cabinet,ASM-CMPH,,,,0
+IDE-011,TREE-AFB,not_applicable,bacilli,Acid fast on Ziehl Neelsen or auramine stain,ND-AFB-01,All work in containment,WHO-GUIDE,,,,0
+IDE-012,TREE-MLD,not_applicable,dimorphic_fungus,,ND-MLD-01,A suspected dimorphic fungus is sealed and referred rather than examined further,ASM-CMPH,,,,0

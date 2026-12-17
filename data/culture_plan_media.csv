@@ -1,0 +1,149 @@
+plan_id,media_id,media_role,inoculation_method,plate_count,protocol_id,mandatory,notes,source_ref,rule_version,review_date,reviewed_by,needs_decision
+CP-001,MED-022,primary,Four quadrant streak from the specimen or its minced suspension,1,INC-007,1,The reference anaerobic plate. Not opened before 48 hours,ASM-ANAEROBE,1.0,2026-12-17,Hussein (scientific officer),0
+CP-001,MED-023,selective,Four quadrant streak,1,INC-006,1,Recovers anaerobic gram negatives when facultative flora would overgrow them,ASM-ANAEROBE,1.0,2026-12-17,Hussein (scientific officer),0
+CP-001,MED-024,selective,Single streak with a spot inoculum,1,INC-006,1,Presumptive identification of the Bacteroides fragilis group,ASM-ANAEROBE,1.0,2026-12-17,Hussein (scientific officer),0
+CP-001,MED-025,selective,Four quadrant streak,1,INC-006,0,Added where swarming or heavy facultative growth is expected,ASM-ANAEROBE,1.0,2026-12-17,Hussein (scientific officer),0
+CP-001,MED-026,enrichment,Specimen inoculated below the surface of the broth,1,INC-014,1,Broth only growth is interpreted under its own rule and never reported as equivalent to plate growth,ASM-ANAEROBE,1.0,2026-12-17,Hussein (scientific officer),0
+CP-002,MED-032,primary,Streak or embed depending on the specimen,1,INC-015,1,,ASM-CMPH,1.0,2026-12-17,Hussein (scientific officer),0
+CP-002,MED-033,selective,Streak or embed depending on the specimen,1,INC-016,0,Never the only fungal medium for a sterile site specimen because cycloheximide inhibits several pathogens,ASM-CMPH,1.0,2026-12-17,Hussein (scientific officer),0
+CP-003,MED-036,primary,Concentrated deposit spread over the slope,2,INC-018,1,Two slopes raise recovery and allow for contamination of one,CLSI-M54,1.0,2026-12-17,Hussein (scientific officer),0
+CP-003,MED-037,enrichment,Concentrated deposit into the supplemented broth,1,INC-019,0,Liquid culture shortens time to detection; it does not replace the slope,CLSI-M24,1.0,2026-12-17,Hussein (scientific officer),0
+CP-010,MED-039,primary,Bedside inoculation of the drawn volume,2,INC-012,1,Two bottles per set from separate venepuncture sites,CLSI-M47,1.0,2026-12-17,Hussein (scientific officer),0
+CP-010,MED-040,primary,Bedside inoculation after the aerobic bottle,1,INC-012,0,Whether the anaerobic bottle is routine or requested is the open question flagged on SPC-002,LAB-SOP,1.0,2026-12-17,Hussein (scientific officer),0
+CP-011,MED-001,primary,Deposit streaked over the whole plate,1,INC-004,1,,ASM-CMPH,1.0,2026-12-17,Hussein (scientific officer),0
+CP-011,MED-002,primary,Deposit streaked over the whole plate,1,INC-005,1,Mandatory. Haemophilus and Neisseria are what a blood plate alone misses,ASM-CMPH,1.0,2026-12-17,Hussein (scientific officer),0
+CP-011,MED-027,enrichment,Remaining deposit into broth,1,INC-026,1,Low organism numbers are usual in treated meningitis,ASM-CMPH,1.0,2026-12-17,Hussein (scientific officer),0
+CP-012,MED-005,primary,Calibrated loop spread over the whole plate,1,INC-011,1,CLED or a chromogenic urine agar; the lab runs one of them and the choice is open,LAB-SOP,1.0,2026-12-17,Hussein (scientific officer),0
+CP-012,MED-009,primary,Calibrated loop spread over the whole plate,1,INC-011,0,The alternative primary urine plate. Colour is presumptive only,LAB-SOP,1.0,2026-12-17,Hussein (scientific officer),0
+CP-013,MED-001,primary,Four quadrant streak from the swab,1,INC-004,1,,ASM-CMPH,1.0,2026-12-17,Hussein (scientific officer),0
+CP-013,MED-002,primary,Four quadrant streak from the swab,1,INC-004,0,Added where Haemophilus is in the differential,ASM-CMPH,1.0,2026-12-17,Hussein (scientific officer),0
+CP-014,MED-001,primary,Four quadrant streak from the purulent portion,1,INC-004,1,,ASM-CMPH,1.0,2026-12-17,Hussein (scientific officer),0
+CP-014,MED-002,primary,Four quadrant streak from the purulent portion,1,INC-004,1,,ASM-CMPH,1.0,2026-12-17,Hussein (scientific officer),0
+CP-014,MED-003,selective,Four quadrant streak,1,INC-002,1,,ASM-CMPH,1.0,2026-12-17,Hussein (scientific officer),0
+CP-015,MED-001,primary,Swab rolled over the first quadrant then streaked out,1,INC-004,1,,ASM-CMPH,1.0,2026-12-17,Hussein (scientific officer),0
+CP-015,MED-003,selective,Four quadrant streak,1,INC-002,1,,ASM-CMPH,1.0,2026-12-17,Hussein (scientific officer),0
+CP-015,MED-006,selective,Four quadrant streak,1,INC-004,0,Added where gram negative overgrowth would hide a gram positive pathogen,ASM-CMPH,1.0,2026-12-17,Hussein (scientific officer),0
+CP-016,MED-001,primary,Minced tissue suspension spread over the plate,1,INC-004,1,,ASM-CMPH,1.0,2026-12-17,Hussein (scientific officer),0
+CP-016,MED-002,primary,Minced tissue suspension spread over the plate,1,INC-005,1,,ASM-CMPH,1.0,2026-12-17,Hussein (scientific officer),0
+CP-016,MED-003,selective,Four quadrant streak,1,INC-002,1,,ASM-CMPH,1.0,2026-12-17,Hussein (scientific officer),0
+CP-016,MED-027,enrichment,Remaining suspension into broth,1,INC-026,1,,ASM-CMPH,1.0,2026-12-17,Hussein (scientific officer),0
+CP-017,MED-001,primary,Four quadrant streak from the swab,1,INC-004,1,,ASM-CMPH,1.0,2026-12-17,Hussein (scientific officer),0
+CP-017,MED-002,primary,Four quadrant streak from the swab,1,INC-004,0,,ASM-CMPH,1.0,2026-12-17,Hussein (scientific officer),0
+CP-017,MED-028,selective,Four quadrant streak then incubate in CO2 without delay,1,INC-005,0,Only where gonorrhoea is a clinical question and the lab offers culture rather than molecular detection,LAB-SOP,1.0,2026-12-17,Hussein (scientific officer),0
+CP-018,MED-028,selective,Swab rolled then streaked; plate pre warmed,1,INC-005,1,Pre warming the plate matters; a cold selective plate loses gonococci,ASM-CMPH,1.0,2026-12-17,Hussein (scientific officer),0
+CP-018,MED-002,primary,Four quadrant streak,1,INC-004,0,Kept beside the selective plate because vancomycin inhibits some gonococcal strains,ASM-CMPH,1.0,2026-12-17,Hussein (scientific officer),0
+CP-018,MED-001,backup,Four quadrant streak,1,INC-004,0,,ASM-CMPH,1.0,2026-12-17,Hussein (scientific officer),0
+CP-020,MED-013,selective,Four quadrant streak from the faecal suspension,1,INC-002,1,,ASM-CMPH,1.0,2026-12-17,Hussein (scientific officer),0
+CP-020,MED-003,selective,Four quadrant streak,1,INC-002,1,,ASM-CMPH,1.0,2026-12-17,Hussein (scientific officer),0
+CP-020,MED-017,selective,Four quadrant streak,1,INC-009,0,Campylobacter is only recovered if the atmosphere and temperature are right; the lab must confirm it can provide both,LAB-SOP,1.0,2026-12-17,Hussein (scientific officer),0
+CP-020,MED-016,enrichment,Faecal suspension into enrichment broth then subculture,1,INC-026,0,Whether an enrichment broth is used routinely and when it is subcultured are open decisions,LAB-SOP,1.0,2026-12-17,Hussein (scientific officer),0
+CP-021,MED-001,primary,Direct inoculation in C streaks,1,INC-004,1,C streaks let growth at the inoculation site be told from contamination,ASM-CMPH,1.0,2026-12-17,Hussein (scientific officer),0
+CP-021,MED-002,primary,Direct inoculation in C streaks,1,INC-005,1,,ASM-CMPH,1.0,2026-12-17,Hussein (scientific officer),0
+CP-021,MED-032,primary,Direct inoculation in C streaks,1,INC-015,0,Fungal keratitis and endophthalmitis are missed when no fungal medium is set up,ASM-CMPH,1.0,2026-12-17,Hussein (scientific officer),0
+CP-022,MED-001,primary,Swab rolled then streaked,1,INC-004,1,,ASM-CMPH,1.0,2026-12-17,Hussein (scientific officer),0
+CP-022,MED-003,selective,Four quadrant streak,1,INC-002,1,Pseudomonas is the organism this plate is there for in otitis externa,ASM-CMPH,1.0,2026-12-17,Hussein (scientific officer),0
+CP-022,MED-002,primary,Four quadrant streak,1,INC-004,0,Added for middle ear specimens where Haemophilus is in the differential,ASM-CMPH,1.0,2026-12-17,Hussein (scientific officer),0
+CP-023,MED-001,primary,Deposit streaked over the whole plate,1,INC-004,1,,ASM-CMPH,1.0,2026-12-17,Hussein (scientific officer),0
+CP-023,MED-002,primary,Deposit streaked over the whole plate,1,INC-005,1,,ASM-CMPH,1.0,2026-12-17,Hussein (scientific officer),0
+CP-023,MED-003,selective,Four quadrant streak,1,INC-002,1,,ASM-CMPH,1.0,2026-12-17,Hussein (scientific officer),0
+CP-023,MED-039,enrichment,Bedside inoculation of fluid into a bottle in addition to the plated deposit,1,INC-012,0,The bottle raises recovery; it does not replace the plates and it loses the quantitative read,ASM-CMPH,1.0,2026-12-17,Hussein (scientific officer),0
+CP-023,MED-027,backup,Remaining deposit into broth,1,INC-026,0,,ASM-CMPH,1.0,2026-12-17,Hussein (scientific officer),0
+CP-024,MED-001,primary,Roll plate or sonicate deposit depending on the recorded method,1,INC-004,1,,IDSA-CPG,1.0,2026-12-17,Hussein (scientific officer),0
+CP-024,MED-003,selective,Four quadrant streak,1,INC-002,0,,IDSA-CPG,1.0,2026-12-17,Hussein (scientific officer),0
+CP-026,MED-049,primary,As the applicable standard requires,2,INC-025,1,Dual temperature incubation; the scheme follows the standard the lab names,NEEDS-DECISION,,,,1
+CP-030,MED-041,primary,Bedside inoculation of the weight band volume,1,INC-012,1,The weight band volume table does not exist yet,NEEDS-DECISION,,,,1
+CP-031,MED-042,primary,Bedside inoculation of the drawn volume,1,INC-012,1,,LAB-SOP,1.0,2026-12-17,Hussein (scientific officer),0
+CP-031,MED-039,backup,Bedside inoculation of the drawn volume,1,INC-012,1,The standard aerobic bottle stays in the set; the fungal bottle is added to it,CLSI-M47,1.0,2026-12-17,Hussein (scientific officer),0
+CP-032,MED-039,primary,Bedside inoculation with the draw time recorded,2,INC-012,1,One set from the line and one from a peripheral site,IDSA-CPG,1.0,2026-12-17,Hussein (scientific officer),0
+CP-032,MED-040,primary,Bedside inoculation after the aerobic bottle,1,INC-012,0,,LAB-SOP,1.0,2026-12-17,Hussein (scientific officer),0
+CP-033,MED-002,primary,Deposit streaked over the whole plate,1,INC-005,1,,ASM-CMPH,1.0,2026-12-17,Hussein (scientific officer),0
+CP-033,MED-026,enrichment,Remaining deposit below the surface of the broth,1,INC-014,0,,ASM-ANAEROBE,1.0,2026-12-17,Hussein (scientific officer),0
+CP-034,MED-005,primary,Calibrated loop; the loop volume is recorded with the count,1,INC-011,1,,IDSA-CPG,1.0,2026-12-17,Hussein (scientific officer),0
+CP-034,MED-009,primary,Calibrated loop; the loop volume is recorded with the count,1,INC-011,0,,LAB-SOP,1.0,2026-12-17,Hussein (scientific officer),0
+CP-035,MED-005,primary,Calibrated loop,1,INC-011,1,A bag urine is used to exclude infection; a positive is confirmed by a cleaner route,IDSA-CPG,1.0,2026-12-17,Hussein (scientific officer),0
+CP-036,MED-005,primary,Calibrated loop,1,INC-011,1,,ASM-CMPH,1.0,2026-12-17,Hussein (scientific officer),0
+CP-036,MED-003,selective,Four quadrant streak,1,INC-002,0,The conduit carries mixed flora and the plate keeps the enteric organisms readable,ASM-CMPH,1.0,2026-12-17,Hussein (scientific officer),0
+CP-037,MED-036,primary,Concentrated deposit spread over the slope,2,INC-018,1,,CLSI-M54,1.0,2026-12-17,Hussein (scientific officer),0
+CP-037,MED-037,enrichment,Concentrated deposit into the supplemented broth,1,INC-019,0,,CLSI-M24,1.0,2026-12-17,Hussein (scientific officer),0
+CP-038,MED-001,primary,Swab rolled over the first quadrant then streaked with stabs into the agar,1,INC-004,1,Stabs show subsurface haemolysis which is how group A streptococcus is not missed,IDSA-CPG,1.0,2026-12-17,Hussein (scientific officer),0
+CP-038,MED-006,selective,Four quadrant streak,1,INC-004,0,Keeps streptococci readable against heavy throat flora,ASM-CMPH,1.0,2026-12-17,Hussein (scientific officer),0
+CP-038,MED-045,confirmatory,Four quadrant streak,1,INC-004,0,Set up only on clinical suspicion of diphtheria and only when a control strain is available,LAB-SOP,1.0,2026-12-17,Hussein (scientific officer),0
+CP-040,MED-001,primary,Aspirate spread over the plate,1,INC-004,1,,IDSA-CPG,1.0,2026-12-17,Hussein (scientific officer),0
+CP-040,MED-002,primary,Aspirate spread over the plate,1,INC-004,1,,IDSA-CPG,1.0,2026-12-17,Hussein (scientific officer),0
+CP-040,MED-003,selective,Four quadrant streak,1,INC-002,0,,ASM-CMPH,1.0,2026-12-17,Hussein (scientific officer),0
+CP-041,MED-001,primary,Purulent portion streaked out,1,INC-004,1,,ASM-CMPH,1.0,2026-12-17,Hussein (scientific officer),0
+CP-041,MED-002,primary,Purulent portion streaked out,1,INC-004,1,,ASM-CMPH,1.0,2026-12-17,Hussein (scientific officer),0
+CP-041,MED-003,selective,Four quadrant streak,1,INC-002,1,,ASM-CMPH,1.0,2026-12-17,Hussein (scientific officer),0
+CP-042,MED-001,primary,Calibrated loop from the agreed dilution,1,INC-004,1,The dilution and the loop volume must both be recorded or the count means nothing,IDSA-CPG,1.0,2026-12-17,Hussein (scientific officer),0
+CP-042,MED-002,primary,Calibrated loop from the agreed dilution,1,INC-004,1,,IDSA-CPG,1.0,2026-12-17,Hussein (scientific officer),0
+CP-042,MED-003,selective,Calibrated loop from the agreed dilution,1,INC-002,1,,IDSA-CPG,1.0,2026-12-17,Hussein (scientific officer),0
+CP-043,MED-001,primary,Calibrated loop from the agreed dilution,1,INC-004,1,,IDSA-CPG,1.0,2026-12-17,Hussein (scientific officer),0
+CP-043,MED-002,primary,Calibrated loop from the agreed dilution,1,INC-004,1,,IDSA-CPG,1.0,2026-12-17,Hussein (scientific officer),0
+CP-043,MED-003,selective,Calibrated loop from the agreed dilution,1,INC-002,1,,IDSA-CPG,1.0,2026-12-17,Hussein (scientific officer),0
+CP-043,MED-030,selective,Concentrated lavage spread over the plate,1,INC-020,0,Legionella is found only when it is asked for; humidified incubation is part of the method,LAB-SOP,1.0,2026-12-17,Hussein (scientific officer),0
+CP-044,MED-001,primary,Calibrated loop from the agreed dilution,1,INC-004,1,,IDSA-CPG,1.0,2026-12-17,Hussein (scientific officer),0
+CP-044,MED-002,primary,Calibrated loop from the agreed dilution,1,INC-004,1,,IDSA-CPG,1.0,2026-12-17,Hussein (scientific officer),0
+CP-044,MED-003,selective,Calibrated loop from the agreed dilution,1,INC-002,1,,IDSA-CPG,1.0,2026-12-17,Hussein (scientific officer),0
+CP-045,MED-001,primary,Calibrated loop from the brush diluent,1,INC-004,1,,IDSA-CPG,1.0,2026-12-17,Hussein (scientific officer),0
+CP-045,MED-002,primary,Calibrated loop from the brush diluent,1,INC-004,1,,IDSA-CPG,1.0,2026-12-17,Hussein (scientific officer),0
+CP-046,MED-036,primary,Decontaminated concentrated deposit over the slope,2,INC-018,1,,WHO-GUIDE,1.0,2026-12-17,Hussein (scientific officer),0
+CP-046,MED-037,enrichment,Decontaminated concentrated deposit into the supplemented broth,1,INC-019,0,,CLSI-M24,1.0,2026-12-17,Hussein (scientific officer),0
+CP-047,MED-001,primary,Swab rolled then streaked,1,INC-004,1,,ASM-SPEC-MGMT,1.0,2026-12-17,Hussein (scientific officer),0
+CP-047,MED-003,selective,Four quadrant streak,1,INC-002,1,,ASM-SPEC-MGMT,1.0,2026-12-17,Hussein (scientific officer),0
+CP-047,MED-006,selective,Four quadrant streak,1,INC-004,0,,ASM-CMPH,1.0,2026-12-17,Hussein (scientific officer),0
+CP-048,MED-002,primary,Minced tissue suspension spread over the plate,1,INC-004,1,,IDSA-CPG,1.0,2026-12-17,Hussein (scientific officer),0
+CP-048,MED-006,selective,Four quadrant streak,1,INC-004,0,,IDSA-CPG,1.0,2026-12-17,Hussein (scientific officer),0
+CP-049,MED-033,primary,Scales pressed into the agar surface,2,INC-016,1,Two plates so one may be subcultured without disturbing the other,ASM-CMPH,1.0,2026-12-17,Hussein (scientific officer),0
+CP-049,MED-035,confirmatory,Scales pressed into the agar surface,1,INC-016,0,Colour change is presumptive and false positives occur,LAB-SOP,1.0,2026-12-17,Hussein (scientific officer),0
+CP-050,MED-033,primary,Finely divided nail pressed into the agar surface,2,INC-016,1,,ASM-CMPH,1.0,2026-12-17,Hussein (scientific officer),0
+CP-051,MED-033,primary,Hair laid on the agar with the root embedded,2,INC-016,1,,ASM-CMPH,1.0,2026-12-17,Hussein (scientific officer),0
+CP-051,MED-035,confirmatory,Hair laid on the agar with the root embedded,1,INC-016,0,,LAB-SOP,1.0,2026-12-17,Hussein (scientific officer),0
+CP-052,MED-022,primary,Ground or sonicated tissue spread over the plate,1,INC-008,1,Fourteen day incubation is what recovers Cutibacterium acnes; it also raises the contamination rate,IDSA-CPG,1.0,2026-12-17,Hussein (scientific officer),0
+CP-052,MED-026,enrichment,Remaining material below the surface of the broth,1,INC-014,1,,ASM-ANAEROBE,1.0,2026-12-17,Hussein (scientific officer),0
+CP-053,MED-044,enrichment,Swab into the selective broth then subculture after incubation,1,INC-004,1,The enrichment step is what makes antenatal screening worth doing,IDSA-CPG,1.0,2026-12-17,Hussein (scientific officer),0
+CP-053,MED-001,primary,Subculture from the broth,1,INC-004,1,,IDSA-CPG,1.0,2026-12-17,Hussein (scientific officer),0
+CP-053,MED-055,primary,Subculture from the broth,1,INC-002,0,A chromogenic plate shortens the read; it does not replace confirmation,MFR-IFU,,,,1
+CP-056,MED-011,primary,Swab streaked directly onto the screening plate,1,INC-002,1,Which resistance mechanism is screened decides which plate is bought,LAB-SOP,1.0,2026-12-17,Hussein (scientific officer),0
+CP-057,MED-010,primary,Swab streaked directly onto the screening plate,1,INC-002,1,,LAB-SOP,1.0,2026-12-17,Hussein (scientific officer),0
+CP-057,MED-055,primary,Swab streaked directly onto the screening plate,1,INC-002,0,Used where carriage of any Staphylococcus aureus rather than resistant carriage is the question,LAB-SOP,1.0,2026-12-17,Hussein (scientific officer),0
+CP-058,MED-001,primary,Direct inoculation in C streaks at the slit lamp,1,INC-004,1,,ASM-CMPH,1.0,2026-12-17,Hussein (scientific officer),0
+CP-058,MED-002,primary,Direct inoculation in C streaks at the slit lamp,1,INC-005,1,,ASM-CMPH,1.0,2026-12-17,Hussein (scientific officer),0
+CP-058,MED-032,primary,Direct inoculation in C streaks at the slit lamp,1,INC-015,1,Fungal keratitis is common enough in this setting that the medium is mandatory,ASM-CMPH,1.0,2026-12-17,Hussein (scientific officer),0
+CP-058,MED-026,enrichment,Remaining material below the surface of the broth,1,INC-014,0,,ASM-ANAEROBE,1.0,2026-12-17,Hussein (scientific officer),0
+CP-058,MED-046,confirmatory,Scraping placed on the bacterial lawn,1,INC-015,0,For Acanthamoeba in contact lens associated keratitis; the lab must state whether it offers this,LAB-SOP,1.0,2026-12-17,Hussein (scientific officer),0
+CP-059,MED-001,primary,Solution or lens material spread over the plate,1,INC-004,1,,LAB-SOP,1.0,2026-12-17,Hussein (scientific officer),0
+CP-059,MED-032,primary,Solution or lens material spread over the plate,1,INC-015,1,,LAB-SOP,1.0,2026-12-17,Hussein (scientific officer),0
+CP-059,MED-046,confirmatory,Lens material placed on the bacterial lawn,1,INC-015,0,,LAB-SOP,1.0,2026-12-17,Hussein (scientific officer),0
+CP-060,MED-039,enrichment,Bedside inoculation of effluent into bottles,2,INC-012,1,Volume cultured is the variable that decides whether the organism is found,IDSA-CPG,1.0,2026-12-17,Hussein (scientific officer),0
+CP-060,MED-001,primary,Deposit after large volume centrifugation,1,INC-004,1,,IDSA-CPG,1.0,2026-12-17,Hussein (scientific officer),0
+CP-060,MED-002,primary,Deposit after large volume centrifugation,1,INC-005,0,,IDSA-CPG,1.0,2026-12-17,Hussein (scientific officer),0
+CP-061,MED-001,primary,Catheter tip rolled across the plate four times,1,INC-004,1,The count that defines a positive tip is undecided; until it is the plate is read but not interpreted,IDSA-CPG,1.0,2026-12-17,Hussein (scientific officer),0
+CP-062,MED-001,primary,Sonicate deposit spread over the plate,1,INC-004,1,,IDSA-CPG,1.0,2026-12-17,Hussein (scientific officer),0
+CP-062,MED-022,primary,Sonicate deposit spread over the plate,1,INC-008,1,,IDSA-CPG,1.0,2026-12-17,Hussein (scientific officer),0
+CP-063,MED-049,primary,Aseptic sampling of the product,2,INC-025,1,,NEEDS-DECISION,,,,1
+CP-063,MED-039,enrichment,Product inoculated into bottles,2,INC-012,1,,CLSI-M47,1.0,2026-12-17,Hussein (scientific officer),0
+CP-064,MED-048,primary,Contact plate applied for the time the method states,1,INC-022,1,,LAB-SOP,1.0,2026-12-17,Hussein (scientific officer),0
+CP-065,MED-047,primary,Membrane filter placed on the agar surface,1,INC-023,1,,NEEDS-DECISION,,,,1
+CP-066,MED-049,primary,As the applicable standard requires,2,INC-025,1,,CLSI-M22,,,,1
+CP-070,MED-054,selective,Four quadrant streak,1,INC-002,1,A positive has infection control consequences for other cystic fibrosis patients,LAB-SOP,1.0,2026-12-17,Hussein (scientific officer),0
+CP-070,MED-053,selective,Four quadrant streak,1,INC-004,1,Haemophilus is buried under other growth in chronic airway specimens,ASM-CMPH,1.0,2026-12-17,Hussein (scientific officer),0
+CP-072,MED-042,primary,Bedside inoculation of the drawn volume,1,INC-012,1,,IDSA-CPG,1.0,2026-12-17,Hussein (scientific officer),0
+CP-073,MED-039,primary,Bedside inoculation with extended incubation requested at receipt,2,INC-013,1,Brucella is a laboratory acquired infection risk; the bench is warned before any subculture is opened,WHO-GUIDE,1.0,2026-12-17,Hussein (scientific officer),0
+CP-074,MED-027,enrichment,Remaining specimen into broth,1,INC-026,1,,ASM-CMPH,1.0,2026-12-17,Hussein (scientific officer),0
+CP-075,MED-022,primary,Minced tissue suspension spread over the plate,1,INC-007,1,,ASM-ANAEROBE,1.0,2026-12-17,Hussein (scientific officer),0
+CP-075,MED-024,selective,Single streak with a spot inoculum,1,INC-006,1,,ASM-ANAEROBE,1.0,2026-12-17,Hussein (scientific officer),0
+CP-075,MED-026,enrichment,Remaining suspension below the surface of the broth,1,INC-014,1,,ASM-ANAEROBE,1.0,2026-12-17,Hussein (scientific officer),0
+CP-019,MED-028,selective,Swab rolled then streaked onto a pre warmed plate,1,INC-005,1,Gonococcal culture from a genital or anal specimen. Chlamydia; syphilis and herpes are answered by molecular or serological testing and not by this plate,ASM-CMPH,1.0,2026-12-17,Hussein (scientific officer),0
+CP-019,MED-002,primary,Four quadrant streak,1,INC-004,1,Kept beside the selective plate because vancomycin inhibits some gonococcal strains,ASM-CMPH,1.0,2026-12-17,Hussein (scientific officer),0
+CP-019,MED-001,backup,Four quadrant streak,1,INC-004,0,For the pyogenic organisms that also cause genital ulceration,ASM-CMPH,1.0,2026-12-17,Hussein (scientific officer),0
+CP-039,MED-029,primary,Swab plated directly at the bedside then transported on the same plate,1,INC-021,1,Bordetella culture is performed in house. Recovery falls sharply after two weeks of cough and after antibiotics and the report says so,ASM-CMPH,1.0,2026-12-17,Hussein (scientific officer),0
+CP-039,MED-002,backup,Four quadrant streak,1,INC-004,0,For the other upper respiratory pathogens in the differential,ASM-CMPH,1.0,2026-12-17,Hussein (scientific officer),0
+CP-054,MED-004,selective,Four quadrant streak from the faecal suspension,1,INC-002,1,Sorbitol non fermenting Escherichia coli O157 in bloody diarrhoea,ASM-CMPH,1.0,2026-12-17,Hussein (scientific officer),0
+CP-054,MED-018,selective,Four quadrant streak,1,INC-002,1,Vibrio species. Part of the routine panel because the lab runs the full enteric panel in house,ASM-CMPH,1.0,2026-12-17,Hussein (scientific officer),0
+CP-054,MED-020,selective,Four quadrant streak,1,INC-024,1,Yersinia enterocolitica at the lower incubation temperature,ASM-CMPH,1.0,2026-12-17,Hussein (scientific officer),0
+CP-054,MED-016,enrichment,Faecal suspension into enrichment broth then subculture at 18 to 24 hours,1,INC-026,1,Salmonella enrichment. Subculture time fixed at 18 to 24 hours by lab SOP,LAB-SOP,1.0,2026-12-17,Hussein (scientific officer),0
+CP-055,MED-021,primary,Alcohol or heat shock then plating onto the pre reduced selective plate,1,INC-006,1,Toxigenic culture is performed in house as the confirmatory arm of the two step algorithm. Culture alone never diagnoses disease and the report says so,ASM-ANAEROBE,1.0,2026-12-17,Hussein (scientific officer),0
+CP-080,MED-010,primary,Swab streaked directly onto the screening plate,1,INC-002,1,Resistant carriage is the question in a staff screen,LAB-SOP,1.0,2026-12-17,Hussein (scientific officer),0
+CP-080,MED-055,primary,Swab streaked directly onto the screening plate,1,INC-002,0,Used where carriage of any Staphylococcus aureus is the question,LAB-SOP,1.0,2026-12-17,Hussein (scientific officer),0
+CP-081,MED-001,primary,Swab rolled then streaked; one plate per site,1,INC-004,1,,LAB-SOP,1.0,2026-12-17,Hussein (scientific officer),0
+CP-081,MED-003,selective,Four quadrant streak; one plate per site,1,INC-002,1,Resistant gram negatives are the organisms a neonatal unit needs to know about,LAB-SOP,1.0,2026-12-17,Hussein (scientific officer),0

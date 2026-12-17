@@ -1,0 +1,233 @@
+panel_agent_id,panel_id,agent_id,tier,report_mode,cascade_trigger_en,report_comment_en,source_ref,rule_version,review_date,reviewed_by,needs_decision
+PA-001,P-001,AB-002,primary,routine,,Reported as amoxicillin for oral therapy.,CLSI-M100,1.0,,,0
+PA-002,P-001,AB-024,primary,routine,,,CLSI-M100,1.0,,,0
+PA-003,P-001,AB-041,primary,routine,,,CLSI-M100,1.0,,,0
+PA-004,P-001,AB-013,primary,routine,,Cefotaxime may be substituted; the two are interchangeable for the Enterobacterales.,CLSI-M100,1.0,,,0
+PA-005,P-001,AB-004,secondary,routine,,,CLSI-M100,1.0,,,0
+PA-006,P-001,AB-006,secondary,routine,,,CLSI-M100,1.0,,,0
+PA-007,P-001,AB-015,secondary,routine,,A susceptible-dose-dependent result must be reported with the dose it depends on.,CLSI-M100,1.0,,,0
+PA-008,P-001,AB-011,secondary,selective,,,CLSI-M100,1.0,,,0
+PA-009,P-001,AB-014,secondary,selective,,,CLSI-M100,1.0,,,0
+PA-010,P-001,AB-025,secondary,selective,,Reported when gentamicin is resistant.,CLSI-M100,1.0,,,0
+PA-011,P-001,AB-029,secondary,selective,,,CLSI-M100,1.0,,,0
+PA-012,P-001,AB-030,secondary,selective,,,CLSI-M100,1.0,,,0
+PA-013,P-001,AB-005,secondary,selective,,,CLSI-M100,1.0,,,0
+PA-014,P-001,AB-021,secondary,cascade,"Reported when the isolate is resistant to a third generation cephalosporin, or on request",An ertapenem resistant result triggers carbapenemase work-up.,CLSI-M100,1.0,,,0
+PA-015,P-001,AB-023,secondary,cascade,"Reported when the isolate is resistant to a third generation cephalosporin, or on request",A meropenem resistant result triggers carbapenemase work-up and an infection control notification.,CLSI-M100,1.0,,,0
+PA-016,P-001,AB-022,supplemental,cascade,Reported with meropenem when a carbapenem is needed,"Not the agent of choice for Proteus, Morganella or Providencia.",CLSI-M100,1.0,,,0
+PA-017,P-001,AB-020,supplemental,cascade,Reported when a metallo-beta-lactamase is suspected,,CLSI-M100,1.0,,,0
+PA-018,P-001,AB-018,supplemental,cascade,Reported only when the isolate is carbapenem resistant,Inactive against metallo-beta-lactamase producers; the carbapenemase class must be considered.,CLSI-M100,1.0,,,0
+PA-019,P-001,AB-019,supplemental,cascade,Reported only when the isolate is carbapenem resistant,,CLSI-M100,1.0,,,0
+PA-020,P-001,AB-040,supplemental,on_request,,Not for bacteraemia or urinary infection.,CLSI-M100,1.0,,,0
+PA-021,P-001,AB-051,supplemental,on_request,,Broth microdilution only. No susceptible category exists.,CLSI-M100,1.0,,,0
+PA-022,P-001,AB-053,supplemental,on_request,,,CLSI-M100,1.0,,,0
+PA-023,P-001,AB-038,supplemental,on_request,,,CLSI-M100,1.0,,,0
+PA-024,P-001,AB-007,supplemental,suppress,,Suppressed because CLSI M100 publishes no breakpoint for cefoperazone-sulbactam. It cannot be given a category and must not appear on the report.,CLSI-M100,1.0,,,0
+PA-025,P-002,AB-050,primary,routine,,Cystitis only. Never for pyelonephritis or bacteraemia.,CLSI-M100,1.0,,,0
+PA-026,P-002,AB-042,primary,routine,,,CLSI-M100,1.0,,,0
+PA-027,P-002,AB-041,primary,routine,,,CLSI-M100,1.0,,,0
+PA-028,P-002,AB-010,primary,routine,,The urinary cefazolin breakpoint. It predicts the oral cephalosporins for uncomplicated cystitis and must not be read as a systemic result.,CLSI-M100,1.0,,,0
+PA-029,P-002,AB-049,secondary,selective,Reported for Escherichia coli only,The CLSI breakpoint covers Escherichia coli from urine by agar dilution. No other organism may carry a fosfomycin result.,CLSI-M100,1.0,,,0
+PA-030,P-002,AB-032,secondary,on_request,,,CLSI-M100,1.0,,,0
+PA-031,P-002,AB-029,secondary,selective,,,CLSI-M100,1.0,,,0
+PA-032,P-002,AB-002,primary,routine,,,CLSI-M100,1.0,,,0
+PA-033,P-002,AB-004,secondary,routine,,,CLSI-M100,1.0,,,0
+PA-034,P-003,AB-002,primary,routine,,,CLSI-M100,1.0,,,0
+PA-035,P-003,AB-041,primary,routine,,,CLSI-M100,1.0,,,0
+PA-036,P-003,AB-029,primary,routine,,A ciprofloxacin susceptible result must be confirmed by a pefloxacin or levofloxacin screen: low level quinolone resistance in Salmonella causes treatment failure with a susceptible zone.,CLSI-M100,1.0,,,0
+PA-037,P-003,AB-013,primary,routine,,,CLSI-M100,1.0,,,0
+PA-038,P-003,AB-034,secondary,selective,"Reported for Salmonella Typhi, Salmonella Paratyphi and Shigella",The only macrolide with a breakpoint in the Enterobacterales.,CLSI-M100,1.0,,,0
+PA-039,P-003,AB-053,supplemental,on_request,,,CLSI-M100,1.0,,,0
+PA-040,P-003,AB-024,primary,suppress,,"Suppressed deliberately. Aminoglycosides are active against Salmonella and Shigella in vitro and fail in the patient, because the organism is intracellular. Reporting gentamicin here would be a direct cause of treatment failure.",CLSI-M100,1.0,,,0
+PA-041,P-003,AB-010,primary,suppress,,Suppressed for the same reason: first and second generation cephalosporins and the cephamycins are active in vitro and clinically ineffective.,CLSI-M100,1.0,,,0
+PA-042,P-003,AB-011,secondary,suppress,,Suppressed with the other early generation cephalosporins.,CLSI-M100,1.0,,,0
+PA-043,P-003,AB-050,secondary,suppress,,A Salmonella or Shigella isolate is not a urinary pathogen; nitrofurantoin has no place on its report.,CLSI-M100,1.0,,,0
+PA-044,P-004,AB-006,primary,routine,,,CLSI-M100,1.0,,,0
+PA-045,P-004,AB-014,primary,routine,,,CLSI-M100,1.0,,,0
+PA-046,P-004,AB-015,primary,routine,,,CLSI-M100,1.0,,,0
+PA-047,P-004,AB-023,primary,routine,,,CLSI-M100,1.0,,,0
+PA-048,P-004,AB-022,secondary,routine,,,CLSI-M100,1.0,,,0
+PA-049,P-004,AB-029,primary,routine,,,CLSI-M100,1.0,,,0
+PA-050,P-004,AB-030,secondary,selective,,,CLSI-M100,1.0,,,0
+PA-051,P-004,AB-024,secondary,selective,,Never as monotherapy for a Pseudomonas infection.,CLSI-M100,1.0,,,0
+PA-052,P-004,AB-026,secondary,selective,,,CLSI-M100,1.0,,,0
+PA-053,P-004,AB-025,secondary,selective,,,CLSI-M100,1.0,,,0
+PA-054,P-004,AB-020,supplemental,on_request,,,CLSI-M100,1.0,,,0
+PA-055,P-004,AB-018,supplemental,cascade,Reported only when the isolate is carbapenem resistant,,CLSI-M100,1.0,,,0
+PA-056,P-004,AB-019,supplemental,cascade,Reported only when the isolate is carbapenem resistant,,CLSI-M100,1.0,,,0
+PA-057,P-004,AB-051,supplemental,cascade,Reported only when the isolate is resistant to all primary agents,Broth microdilution only. Only intermediate and resistant categories exist.,CLSI-M100,1.0,,,0
+PA-058,P-005,AB-005,primary,routine,,"Sulbactam carries the activity, not the ampicillin.",CLSI-M100,1.0,,,0
+PA-059,P-005,AB-023,primary,routine,,,CLSI-M100,1.0,,,0
+PA-060,P-005,AB-022,primary,routine,,,CLSI-M100,1.0,,,0
+PA-061,P-005,AB-029,secondary,selective,,,CLSI-M100,1.0,,,0
+PA-062,P-005,AB-030,secondary,selective,,,CLSI-M100,1.0,,,0
+PA-063,P-005,AB-024,secondary,selective,,,CLSI-M100,1.0,,,0
+PA-064,P-005,AB-025,secondary,selective,,,CLSI-M100,1.0,,,0
+PA-065,P-005,AB-026,secondary,selective,,,CLSI-M100,1.0,,,0
+PA-066,P-005,AB-041,secondary,selective,,,CLSI-M100,1.0,,,0
+PA-067,P-005,AB-039,supplemental,on_request,,,CLSI-M100,1.0,,,0
+PA-068,P-005,AB-051,supplemental,cascade,Reported when the isolate is carbapenem resistant,Broth microdilution only.,CLSI-M100,1.0,,,0
+PA-069,P-005,AB-040,supplemental,on_request,,No CLSI breakpoint for Acinetobacter; the basis of any category must be named.,CLSI-M100,1.0,,,0
+PA-070,P-006,AB-041,primary,routine,,,CLSI-M100,1.0,,,0
+PA-071,P-006,AB-023,primary,routine,,,CLSI-M100,1.0,,,0
+PA-072,P-006,AB-014,secondary,selective,,,CLSI-M100,1.0,,,0
+PA-073,P-006,AB-039,secondary,selective,,,CLSI-M100,1.0,,,0
+PA-074,P-006,AB-053,supplemental,on_request,,,CLSI-M100,1.0,,,0
+PA-075,P-006,AB-030,supplemental,on_request,,,CLSI-M100,1.0,,,0
+PA-076,P-007,AB-041,primary,routine,,The agent of record for Stenotrophomonas maltophilia.,CLSI-M100,1.0,,,0
+PA-077,P-007,AB-039,primary,routine,,,CLSI-M100,1.0,,,0
+PA-078,P-007,AB-030,secondary,selective,,Resistance emerges on therapy; a susceptible result does not guarantee it will hold.,CLSI-M100,1.0,,,0
+PA-079,P-007,AB-019,supplemental,on_request,,,CLSI-M100,1.0,,,0
+PA-080,P-007,AB-040,supplemental,on_request,,,CLSI-M100,1.0,,,0
+PA-081,P-007,AB-023,primary,suppress,,"Suppressed and reported resistant from the intrinsic resistance table. The L1 metallo-beta-lactamase makes every carbapenem inactive, whatever the zone.",CLSI-M100,1.0,,,0
+PA-082,P-008,AB-041,primary,routine,,,CLSI-M100,1.0,,,0
+PA-083,P-008,AB-029,primary,routine,,,CLSI-M100,1.0,,,0
+PA-084,P-008,AB-023,primary,routine,,,CLSI-M100,1.0,,,0
+PA-085,P-008,AB-006,secondary,selective,,,CLSI-M100,1.0,,,0
+PA-086,P-008,AB-014,secondary,selective,,,CLSI-M100,1.0,,,0
+PA-087,P-008,AB-015,secondary,selective,,,CLSI-M100,1.0,,,0
+PA-088,P-008,AB-024,secondary,selective,,,CLSI-M100,1.0,,,0
+PA-089,P-008,AB-038,supplemental,on_request,,,CLSI-M100,1.0,,,0
+PA-090,P-009,AB-009,primary,routine,,Reported as the methicillin result. Cefoxitin itself is never offered as therapy.,CLSI-M100,1.0,,,0
+PA-091,P-009,AB-001,primary,routine,,Reportable only with a penicillinase test; a zone alone is not enough.,CLSI-M100,1.0,,,0
+PA-092,P-009,AB-033,primary,routine,,An erythromycin resistant isolate must have a D-test before clindamycin is released.,CLSI-M100,1.0,,,0
+PA-093,P-009,AB-036,primary,cascade,"Released only when erythromycin is susceptible, or when the D-test is negative",A positive D-test is reported as clindamycin resistant with the reason stated.,CLSI-M100,1.0,,,0
+PA-094,P-009,AB-041,primary,routine,,,CLSI-M100,1.0,,,0
+PA-095,P-009,AB-024,secondary,selective,,Never as monotherapy for a staphylococcal infection.,CLSI-M100,1.0,,,0
+PA-096,P-009,AB-029,secondary,selective,,,CLSI-M100,1.0,,,0
+PA-097,P-009,AB-030,secondary,selective,,,CLSI-M100,1.0,,,0
+PA-098,P-009,AB-037,secondary,selective,,,CLSI-M100,1.0,,,0
+PA-099,P-009,AB-038,secondary,selective,,,CLSI-M100,1.0,,,0
+PA-100,P-009,AB-047,secondary,cascade,"Released only for prosthetic or device infection, and only beside a second active agent",Never reported as a single agent: resistance appears during therapy.,CLSI-M100,1.0,,,0
+PA-101,P-009,AB-043,primary,routine,,MIC only. A vancomycin disk cannot detect reduced susceptibility in Staphylococcus aureus.,CLSI-M100,1.0,,,0
+PA-102,P-009,AB-046,secondary,selective,,,CLSI-M100,1.0,,,0
+PA-103,P-009,AB-045,secondary,selective,,Never for pneumonia: pulmonary surfactant inactivates it.,CLSI-M100,1.0,,,0
+PA-104,P-009,AB-017,supplemental,on_request,,The only beta-lactam reportable for a methicillin resistant isolate.,CLSI-M100,1.0,,,0
+PA-105,P-009,AB-040,supplemental,on_request,,,CLSI-M100,1.0,,,0
+PA-106,P-009,AB-048,supplemental,suppress,,No CLSI breakpoint. Suppressed unless the lab names the standard it uses.,CLSI-M100,1.0,,,0
+PA-107,P-010,AB-009,primary,routine,,The methicillin result still governs every beta-lactam.,CLSI-M100,1.0,,,0
+PA-108,P-010,AB-050,primary,routine,,,CLSI-M100,1.0,,,0
+PA-109,P-010,AB-041,primary,routine,,,CLSI-M100,1.0,,,0
+PA-110,P-010,AB-029,secondary,selective,,,CLSI-M100,1.0,,,0
+PA-111,P-010,AB-042,secondary,on_request,,,CLSI-M100,1.0,,,0
+PA-112,P-011,AB-009,primary,routine,,"Declares whether the coloniser is MRSA, which is the point of the screen.",CLSI-M100,1.0,,,0
+PA-113,P-011,AB-055,primary,routine,,Decolonisation only. A mupirocin result must never be read as treatment for an infection.,CLSI-M100,1.0,,,0
+PA-114,P-011,AB-043,primary,suppress,,Suppressed. A screening isolate is not an infection and a systemic agent on a screening report invites treatment of a coloniser.,CLSI-M100,1.0,,,0
+PA-115,P-011,AB-036,primary,suppress,,Suppressed for the same reason.,CLSI-M100,1.0,,,0
+PA-116,P-012,AB-002,primary,routine,,The first line agent. Enterococcus faecium is usually resistant; Enterococcus faecalis usually is not.,CLSI-M100,1.0,,,0
+PA-117,P-012,AB-043,primary,routine,,Read at a full 24 hours. Any haze within the zone is resistance.,CLSI-M100,1.0,,,0
+PA-118,P-012,AB-027,primary,routine,,"A synergy screen, not a susceptibility result. It answers whether a cell wall agent plus gentamicin will work together.",CLSI-M100,1.0,,,0
+PA-119,P-012,AB-028,secondary,selective,,Reported when the gentamicin screen is positive.,CLSI-M100,1.0,,,0
+PA-120,P-012,AB-046,secondary,cascade,"Released when the isolate is vancomycin resistant, or ampicillin resistant in a serious infection",,CLSI-M100,1.0,,,0
+PA-121,P-012,AB-045,secondary,cascade,Released when the isolate is vancomycin resistant,Never for pneumonia.,CLSI-M100,1.0,,,0
+PA-122,P-012,AB-044,supplemental,on_request,,No CLSI breakpoint; EUCAST has one and the report must name which standard was used.,CLSI-M100,1.0,,,0
+PA-123,P-012,AB-040,supplemental,on_request,,,CLSI-M100,1.0,,,0
+PA-124,P-012,AB-013,primary,suppress,,Suppressed and reported resistant from the intrinsic resistance table. No cephalosporin treats an enterococcus.,CLSI-M100,1.0,,,0
+PA-125,P-012,AB-041,primary,suppress,,Suppressed. It appears active in vitro and fails in the patient because the organism uses exogenous folate.,CLSI-M100,1.0,,,0
+PA-126,P-013,AB-002,primary,routine,,,CLSI-M100,1.0,,,0
+PA-127,P-013,AB-050,primary,routine,,Covers Enterococcus faecalis cystitis.,CLSI-M100,1.0,,,0
+PA-128,P-013,AB-049,secondary,selective,Reported for Enterococcus faecalis only,The CLSI breakpoint covers Enterococcus faecalis from urine only.,CLSI-M100,1.0,,,0
+PA-129,P-013,AB-043,primary,routine,,,CLSI-M100,1.0,,,0
+PA-130,P-013,AB-027,primary,suppress,,"Suppressed for an uncomplicated urinary isolate: a synergy screen answers a question about endocarditis therapy, not about cystitis.",CLSI-M100,1.0,,,0
+PA-131,P-014,AB-002,primary,routine,,Reported with a beta-lactamase test: a beta-lactamase positive isolate is ampicillin resistant whatever the zone.,CLSI-M100,1.0,,,0
+PA-132,P-014,AB-004,primary,routine,,,CLSI-M100,1.0,,,0
+PA-133,P-014,AB-013,primary,routine,,,CLSI-M100,1.0,,,0
+PA-134,P-014,AB-034,primary,routine,,,CLSI-M100,1.0,,,0
+PA-135,P-014,AB-041,primary,routine,,,CLSI-M100,1.0,,,0
+PA-136,P-014,AB-011,secondary,selective,,,CLSI-M100,1.0,,,0
+PA-137,P-014,AB-023,secondary,selective,,,CLSI-M100,1.0,,,0
+PA-138,P-014,AB-029,secondary,selective,,,CLSI-M100,1.0,,,0
+PA-139,P-014,AB-053,supplemental,on_request,,,CLSI-M100,1.0,,,0
+PA-140,P-015,AB-013,primary,routine,,The national treatment guideline governs therapy; this result is surveillance.,CLSI-M100,1.0,,,0
+PA-141,P-015,AB-016,secondary,selective,,,CLSI-M100,1.0,,,0
+PA-142,P-015,AB-034,primary,routine,,,CLSI-M100,1.0,,,0
+PA-143,P-015,AB-029,secondary,selective,,Quinolone resistance is widespread; a susceptible result must be confirmed before it changes therapy.,CLSI-M100,1.0,,,0
+PA-144,P-015,AB-001,supplemental,on_request,,With a penicillinase test.,CLSI-M100,1.0,,,0
+PA-145,P-016,AB-008,primary,routine,,The oxacillin screen. 20 mm or more means penicillin susceptible; anything less needs a penicillin MIC.,CLSI-M100,1.0,,,0
+PA-146,P-016,AB-001,primary,cascade,Released as an MIC when the oxacillin screen is 19 mm or less,The non-meningeal breakpoint applies here. A CSF isolate is interpreted against the meningitis breakpoint instead.,CLSI-M100,1.0,,,0
+PA-147,P-016,AB-033,primary,routine,,,CLSI-M100,1.0,,,0
+PA-148,P-016,AB-036,primary,cascade,"Released when erythromycin is susceptible, or when the D-test is negative",,CLSI-M100,1.0,,,0
+PA-149,P-016,AB-041,primary,routine,,,CLSI-M100,1.0,,,0
+PA-150,P-016,AB-030,secondary,selective,,,CLSI-M100,1.0,,,0
+PA-151,P-016,AB-037,secondary,selective,,,CLSI-M100,1.0,,,0
+PA-152,P-016,AB-013,secondary,routine,,,CLSI-M100,1.0,,,0
+PA-153,P-016,AB-029,secondary,suppress,,Suppressed. Ciprofloxacin has inadequate pneumococcal activity and has caused treatment failure in pneumonia; the respiratory quinolones are reported instead.,CLSI-M100,1.0,,,0
+PA-154,P-017,AB-001,primary,routine,,"Interpreted against the meningitis breakpoint, which is far lower than the non-meningeal one.",CLSI-M100,1.0,,,0
+PA-155,P-017,AB-012,primary,routine,,Meningitis breakpoint.,CLSI-M100,1.0,,,0
+PA-156,P-017,AB-013,primary,routine,,Meningitis breakpoint.,CLSI-M100,1.0,,,0
+PA-157,P-017,AB-043,primary,routine,,Added for meningitis until the cephalosporin result is known.,CLSI-M100,1.0,,,0
+PA-158,P-017,AB-047,secondary,selective,,Only beside a second active agent.,CLSI-M100,1.0,,,0
+PA-159,P-017,AB-023,secondary,selective,,Meningitis breakpoint.,CLSI-M100,1.0,,,0
+PA-160,P-017,AB-053,supplemental,on_request,,,CLSI-M100,1.0,,,0
+PA-161,P-018,AB-001,primary,routine,,Reported susceptible without testing: no penicillin resistant beta-haemolytic streptococcus has been described.,CLSI-M100,1.0,,,0
+PA-162,P-018,AB-033,primary,routine,,,CLSI-M100,1.0,,,0
+PA-163,P-018,AB-036,primary,cascade,"Released when erythromycin is susceptible, or when the D-test is negative",Clindamycin matters here beyond therapy: it is the agent that switches off toxin production in necrotising infection.,CLSI-M100,1.0,,,0
+PA-164,P-018,AB-043,secondary,selective,,For the penicillin allergic patient.,CLSI-M100,1.0,,,0
+PA-165,P-018,AB-037,supplemental,on_request,,,CLSI-M100,1.0,,,0
+PA-166,P-018,AB-030,supplemental,on_request,,,CLSI-M100,1.0,,,0
+PA-167,P-018,AB-041,primary,suppress,,Suppressed for a throat isolate of Streptococcus pyogenes: the in vitro result does not predict eradication and the agent does not prevent rheumatic fever.,CLSI-M100,1.0,,,0
+PA-168,P-019,AB-001,primary,routine,,"MIC, not a disk, for a sterile site isolate: endocarditis therapy is chosen on the exact value.",CLSI-M100,1.0,,,0
+PA-169,P-019,AB-013,primary,routine,,,CLSI-M100,1.0,,,0
+PA-170,P-019,AB-043,primary,routine,,,CLSI-M100,1.0,,,0
+PA-171,P-019,AB-033,secondary,selective,,,CLSI-M100,1.0,,,0
+PA-172,P-019,AB-036,secondary,cascade,"Released when erythromycin is susceptible, or when the D-test is negative",,CLSI-M100,1.0,,,0
+PA-173,P-019,AB-030,supplemental,on_request,,,CLSI-M100,1.0,,,0
+PA-174,P-020,AB-001,primary,routine,,MIC. Reported for surveillance and for the treatment of an established case.,CLSI-M100,1.0,,,0
+PA-175,P-020,AB-013,primary,routine,,,CLSI-M100,1.0,,,0
+PA-176,P-020,AB-029,secondary,selective,,"Relevant to prophylaxis of close contacts, not to treatment.",CLSI-M100,1.0,,,0
+PA-177,P-020,AB-047,secondary,selective,,Prophylaxis agent.,CLSI-M100,1.0,,,0
+PA-178,P-020,AB-053,supplemental,on_request,,,CLSI-M100,1.0,,,0
+PA-179,P-021,AB-054,primary,routine,,"No activity against Actinomyces or Cutibacterium, which are reported resistant from the intrinsic resistance table.",CLSI-M100,1.0,,,0
+PA-180,P-021,AB-004,primary,routine,,,CLSI-M100,1.0,,,0
+PA-181,P-021,AB-006,primary,routine,,,CLSI-M100,1.0,,,0
+PA-182,P-021,AB-023,primary,routine,,,CLSI-M100,1.0,,,0
+PA-183,P-021,AB-036,secondary,selective,,Resistance in the Bacteroides fragilis group is common enough that an empirical choice needs the result.,CLSI-M100,1.0,,,0
+PA-184,P-021,AB-031,secondary,selective,,,CLSI-M100,1.0,,,0
+PA-185,P-021,AB-001,secondary,selective,,For the Gram positive anaerobes and the non-fragilis Gram negatives.,CLSI-M100,1.0,,,0
+PA-186,P-021,AB-024,primary,suppress,,Suppressed and reported as not applicable. Aminoglycoside uptake needs oxygen dependent transport that no anaerobe has.,CLSI-M100,1.0,,,0
+PA-187,P-022,AB-001,primary,routine,,,CLSI-M100,1.0,,,0
+PA-188,P-022,AB-002,primary,routine,,,CLSI-M100,1.0,,,0
+PA-189,P-022,AB-013,primary,routine,,,CLSI-M100,1.0,,,0
+PA-190,P-022,AB-041,secondary,selective,,,CLSI-M100,1.0,,,0
+PA-191,P-022,AB-029,secondary,selective,,,CLSI-M100,1.0,,,0
+PA-192,P-022,AB-034,secondary,selective,,The reported agent for Campylobacter.,CLSI-M100,1.0,,,0
+PA-193,P-022,AB-033,secondary,selective,,,CLSI-M100,1.0,,,0
+PA-194,P-022,AB-037,secondary,selective,,,CLSI-M100,1.0,,,0
+PA-195,P-022,AB-038,secondary,selective,,,CLSI-M100,1.0,,,0
+PA-196,P-022,AB-043,supplemental,on_request,,"Not reportable for Lactobacillus or Erysipelothrix, which are intrinsically resistant.",CLSI-M100,1.0,,,0
+PA-197,P-022,AB-023,supplemental,on_request,,,CLSI-M100,1.0,,,0
+PA-198,P-023,AB-056,primary,routine,,,CLSI-M100,1.0,,,0
+PA-199,P-023,AB-047,primary,routine,,"Here rifampicin is a first line antituberculous agent, not an adjunct, and resistance to it defines multidrug resistant tuberculosis.",CLSI-M100,1.0,,,0
+PA-200,P-023,AB-058,primary,routine,,,CLSI-M100,1.0,,,0
+PA-201,P-023,AB-057,primary,routine,,Requires an acid medium; the least reproducible of the four.,CLSI-M100,1.0,,,0
+PA-202,P-023,AB-059,secondary,on_request,,,CLSI-M100,1.0,,,0
+PA-203,P-023,AB-030,secondary,cascade,Released when rifampicin or isoniazid resistance is found,,CLSI-M100,1.0,,,0
+PA-204,P-023,AB-025,secondary,cascade,Released when rifampicin or isoniazid resistance is found,,CLSI-M100,1.0,,,0
+PA-205,P-024,AB-035,primary,routine,,Re-read at 14 days for Mycobacterium abscessus: inducible erm resistance appears late and treating on the early result fails.,CLSI-M100,1.0,,,0
+PA-206,P-024,AB-025,primary,routine,,,CLSI-M100,1.0,,,0
+PA-207,P-024,AB-031,secondary,selective,,,CLSI-M100,1.0,,,0
+PA-208,P-024,AB-030,secondary,selective,,,CLSI-M100,1.0,,,0
+PA-209,P-024,AB-041,secondary,selective,,,CLSI-M100,1.0,,,0
+PA-210,P-024,AB-038,secondary,selective,,,CLSI-M100,1.0,,,0
+PA-211,P-024,AB-046,secondary,selective,,,CLSI-M100,1.0,,,0
+PA-212,P-024,AB-022,secondary,selective,,Relevant to Mycobacterium abscessus and the rapid growers.,CLSI-M100,1.0,,,0
+PA-213,P-025,AB-060,primary,routine,,"Nakaseomyces glabratus is interpreted only as susceptible-dose-dependent or resistant, never plain susceptible. Pichia kudriavzevii is reported resistant from the intrinsic resistance table.",CLSI-M100,1.0,,,0
+PA-214,P-025,AB-061,primary,routine,,,CLSI-M100,1.0,,,0
+PA-215,P-025,AB-067,primary,routine,,Tested as the echinocandin class representative.,CLSI-M100,1.0,,,0
+PA-216,P-025,AB-068,secondary,selective,,,CLSI-M100,1.0,,,0
+PA-217,P-025,AB-065,secondary,selective,,,CLSI-M100,1.0,,,0
+PA-218,P-025,AB-062,secondary,on_request,,,CLSI-M100,1.0,,,0
+PA-219,P-025,AB-063,secondary,on_request,,,CLSI-M100,1.0,,,0
+PA-220,P-025,AB-069,supplemental,on_request,,Only beside a second agent: resistance appears on monotherapy.,CLSI-M100,1.0,,,0
+PA-221,P-025,AB-066,primary,suppress,,Suppressed. CLSI advises against caspofungin susceptibility testing because results vary too much between laboratories; micafungin or anidulafungin is tested instead and the class result is inferred.,CLSI-M100,1.0,,,0
+PA-222,P-026,AB-061,primary,routine,,Mucorales are reported resistant from the intrinsic resistance table.,CLSI-M100,1.0,,,0
+PA-223,P-026,AB-065,primary,routine,,,CLSI-M100,1.0,,,0
+PA-224,P-026,AB-062,primary,routine,,,CLSI-M100,1.0,,,0
+PA-225,P-026,AB-063,secondary,selective,,,CLSI-M100,1.0,,,0
+PA-226,P-026,AB-064,secondary,on_request,,,CLSI-M100,1.0,,,0
+PA-227,P-026,AB-067,supplemental,on_request,,No activity against Mucorales or Fusarium.,CLSI-M100,1.0,,,0
+PA-228,P-026,AB-060,primary,suppress,,Suppressed: fluconazole has no mould activity at all.,CLSI-M100,1.0,,,0
+PA-229,P-027,AB-070,primary,routine,,"The reason this panel exists. A resistant result must name the species, because the clinical question is Trichophyton indotineae.",CLSI-M100,1.0,,,0
+PA-230,P-027,AB-064,secondary,selective,,,CLSI-M100,1.0,,,0
+PA-231,P-027,AB-061,supplemental,on_request,,,CLSI-M100,1.0,,,0
+PA-232,P-027,AB-060,supplemental,on_request,,,CLSI-M100,1.0,,,0

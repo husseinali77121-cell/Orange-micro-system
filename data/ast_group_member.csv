@@ -1,0 +1,117 @@
+member_id,group_id,organism_id,notes,source_ref,rule_version,review_date,reviewed_by,needs_decision
+AGM-001,AG-01,ORG-033,,CLSI-M100,1.0,,,0
+AGM-002,AG-01,ORG-034,"Escherichia coli O157 belongs here taxonomically, but a reporting rule forbids any susceptibility result from being issued for it.",CLSI-M100,1.0,,,0
+AGM-003,AG-01,ORG-035,,CLSI-M100,1.0,,,0
+AGM-004,AG-01,ORG-036,,CLSI-M100,1.0,,,0
+AGM-005,AG-01,ORG-037,,CLSI-M100,1.0,,,0
+AGM-006,AG-01,ORG-038,,CLSI-M100,1.0,,,0
+AGM-007,AG-01,ORG-039,,CLSI-M100,1.0,,,0
+AGM-008,AG-01,ORG-040,,CLSI-M100,1.0,,,0
+AGM-009,AG-01,ORG-041,,CLSI-M100,1.0,,,0
+AGM-010,AG-01,ORG-042,,CLSI-M100,1.0,,,0
+AGM-011,AG-01,ORG-043,,CLSI-M100,1.0,,,0
+AGM-012,AG-01,ORG-044,,CLSI-M100,1.0,,,0
+AGM-013,AG-01,ORG-045,,CLSI-M100,1.0,,,0
+AGM-014,AG-01,ORG-049,"Yersinia enterocolitica is listed by CLSI with the infrequently isolated organisms; it is kept with the Enterobacterales here because the bench handles it there, and its panel is cut to the agents M45 supports.",CLSI-M100,1.0,,,0
+AGM-015,AG-02,ORG-046,,CLSI-M100,1.0,,,0
+AGM-016,AG-02,ORG-047,,CLSI-M100,1.0,,,0
+AGM-017,AG-02,ORG-048,,CLSI-M100,1.0,,,0
+AGM-018,AG-03,ORG-051,,CLSI-M100,1.0,,,0
+AGM-019,AG-04,ORG-052,,CLSI-M100,1.0,,,0
+AGM-020,AG-05,ORG-054,,CLSI-M100,1.0,,,0
+AGM-021,AG-06,ORG-053,,CLSI-M100,1.0,,,0
+AGM-022,AG-07,ORG-056,,CLSI-M100,1.0,,,0
+AGM-023,AG-07,ORG-078,,CLSI-M100,1.0,,,0
+AGM-024,AG-08,ORG-001,,CLSI-M100,1.0,,,0
+AGM-025,AG-08,ORG-002,,CLSI-M100,1.0,,,0
+AGM-026,AG-08,ORG-003,,CLSI-M100,1.0,,,0
+AGM-027,AG-08,ORG-004,,CLSI-M100,1.0,,,0
+AGM-028,AG-08,ORG-005,,CLSI-M100,1.0,,,0
+AGM-029,AG-08,ORG-006,Coagulase negative staphylococci are reported as a group; the panel is the staphylococcal one with a significance comment attached.,CLSI-M100,1.0,,,0
+AGM-030,AG-09,ORG-015,,CLSI-M100,1.0,,,0
+AGM-031,AG-09,ORG-016,,CLSI-M100,1.0,,,0
+AGM-032,AG-10,ORG-057,,CLSI-M100,1.0,,,0
+AGM-033,AG-10,ORG-058,,CLSI-M100,1.0,,,0
+AGM-034,AG-11,ORG-060,,CLSI-M100,1.0,,,0
+AGM-035,AG-12,ORG-010,,CLSI-M100,1.0,,,0
+AGM-036,AG-13,ORG-008,,CLSI-M100,1.0,,,0
+AGM-037,AG-13,ORG-009,,CLSI-M100,1.0,,,0
+AGM-038,AG-13,ORG-013,,CLSI-M100,1.0,,,0
+AGM-039,AG-14,ORG-011,,CLSI-M100,1.0,,,0
+AGM-040,AG-14,ORG-012,,CLSI-M100,1.0,,,0
+AGM-041,AG-14,ORG-014,,CLSI-M100,1.0,,,0
+AGM-042,AG-15,ORG-061,,CLSI-M100,1.0,,,0
+AGM-043,AG-16,ORG-023,Cutibacterium acnes is an anaerobe and is almost always a contaminant; the panel is released only for prosthetic and device infections.,CLSI-M100,1.0,,,0
+AGM-044,AG-16,ORG-029,Actinomyces is an anaerobe but is never treated on a susceptibility result: penicillin is given for months regardless.,CLSI-M100,1.0,,,0
+AGM-045,AG-16,ORG-079,,CLSI-M100,1.0,,,0
+AGM-046,AG-16,ORG-080,,CLSI-M100,1.0,,,0
+AGM-047,AG-16,ORG-081,,CLSI-M100,1.0,,,0
+AGM-048,AG-16,ORG-082,,CLSI-M100,1.0,,,0
+AGM-049,AG-16,ORG-083,,CLSI-M100,1.0,,,0
+AGM-050,AG-16,ORG-084,,CLSI-M100,1.0,,,0
+AGM-051,AG-16,ORG-086,Clostridioides difficile is never susceptibility tested: therapy is fixed and a result would mislead.,CLSI-M100,1.0,,,0
+AGM-052,AG-16,ORG-087,,CLSI-M100,1.0,,,0
+AGM-053,AG-17,ORG-017,,CLSI-M100,1.0,,,0
+AGM-054,AG-17,ORG-018,,CLSI-M100,1.0,,,0
+AGM-055,AG-17,ORG-019,,CLSI-M100,1.0,,,0
+AGM-056,AG-17,ORG-021,,CLSI-M100,1.0,,,0
+AGM-057,AG-17,ORG-022,,CLSI-M100,1.0,,,0
+AGM-058,AG-17,ORG-025,,CLSI-M100,1.0,,,0
+AGM-059,AG-17,ORG-026,,CLSI-M100,1.0,,,0
+AGM-060,AG-17,ORG-027,,CLSI-M100,1.0,,,0
+AGM-061,AG-17,ORG-031,,CLSI-M100,1.0,,,0
+AGM-062,AG-17,ORG-032,,CLSI-M100,1.0,,,0
+AGM-063,AG-17,ORG-063,,CLSI-M100,1.0,,,0
+AGM-064,AG-17,ORG-064,,CLSI-M100,1.0,,,0
+AGM-065,AG-17,ORG-065,,CLSI-M100,1.0,,,0
+AGM-066,AG-17,ORG-066,,CLSI-M100,1.0,,,0
+AGM-067,AG-17,ORG-067,,CLSI-M100,1.0,,,0
+AGM-068,AG-17,ORG-072,,CLSI-M100,1.0,,,0
+AGM-069,AG-17,ORG-073,,CLSI-M100,1.0,,,0
+AGM-070,AG-17,ORG-075,,CLSI-M100,1.0,,,0
+AGM-071,AG-17,ORG-076,,CLSI-M100,1.0,,,0
+AGM-072,AG-17,ORG-077,,CLSI-M100,1.0,,,0
+AGM-073,AG-18,ORG-089,,CLSI-M100,1.0,,,0
+AGM-074,AG-19,ORG-090,,CLSI-M100,1.0,,,0
+AGM-075,AG-19,ORG-091,,CLSI-M100,1.0,,,0
+AGM-076,AG-19,ORG-092,,CLSI-M100,1.0,,,0
+AGM-077,AG-19,ORG-093,,CLSI-M100,1.0,,,0
+AGM-078,AG-19,ORG-094,,CLSI-M100,1.0,,,0
+AGM-079,AG-20,ORG-095,,CLSI-M100,1.0,,,0
+AGM-080,AG-20,ORG-096,,CLSI-M100,1.0,,,0
+AGM-081,AG-20,ORG-097,,CLSI-M100,1.0,,,0
+AGM-082,AG-20,ORG-098,,CLSI-M100,1.0,,,0
+AGM-083,AG-20,ORG-099,,CLSI-M100,1.0,,,0
+AGM-084,AG-20,ORG-100,,CLSI-M100,1.0,,,0
+AGM-085,AG-20,ORG-101,Cryptococcus susceptibility testing is not routine; it is performed only for treatment failure or relapse.,CLSI-M100,1.0,,,0
+AGM-086,AG-20,ORG-102,Cryptococcus susceptibility testing is not routine; it is performed only for treatment failure or relapse.,CLSI-M100,1.0,,,0
+AGM-087,AG-21,ORG-103,,CLSI-M100,1.0,,,0
+AGM-088,AG-21,ORG-104,,CLSI-M100,1.0,,,0
+AGM-089,AG-21,ORG-105,,CLSI-M100,1.0,,,0
+AGM-090,AG-21,ORG-106,,CLSI-M100,1.0,,,0
+AGM-091,AG-21,ORG-107,,CLSI-M100,1.0,,,0
+AGM-092,AG-22,ORG-108,,CLSI-M100,1.0,,,0
+AGM-093,AG-22,ORG-109,,CLSI-M100,1.0,,,0
+AGM-094,AG-22,ORG-110,,CLSI-M100,1.0,,,0
+AGM-095,AG-22,ORG-111,,CLSI-M100,1.0,,,0
+AGM-096,AG-23,ORG-007,,CLSI-M100,1.0,,,0
+AGM-097,AG-23,ORG-020,,CLSI-M100,1.0,,,0
+AGM-098,AG-23,ORG-024,,CLSI-M100,1.0,,,0
+AGM-099,AG-23,ORG-028,,CLSI-M100,1.0,,,0
+AGM-100,AG-23,ORG-030,,CLSI-M100,1.0,,,0
+AGM-101,AG-23,ORG-050,,CLSI-M100,1.0,,,0
+AGM-102,AG-23,ORG-055,,CLSI-M100,1.0,,,0
+AGM-103,AG-23,ORG-059,,CLSI-M100,1.0,,,0
+AGM-104,AG-23,ORG-062,,CLSI-M100,1.0,,,0
+AGM-105,AG-23,ORG-068,,CLSI-M100,1.0,,,0
+AGM-106,AG-23,ORG-069,,CLSI-M100,1.0,,,0
+AGM-107,AG-23,ORG-070,,CLSI-M100,1.0,,,0
+AGM-108,AG-23,ORG-071,Legionella has no validated susceptibility method and therapy is empirical.,CLSI-M100,1.0,,,0
+AGM-109,AG-23,ORG-074,Helicobacter pylori susceptibility needs a dedicated method and a gastric biopsy workflow the lab has not declared.,CLSI-M100,1.0,,,0
+AGM-110,AG-23,ORG-085,Clostridium tetani disease is toxin mediated; a susceptibility result changes nothing.,CLSI-M100,1.0,,,0
+AGM-111,AG-23,ORG-088,,CLSI-M100,1.0,,,0
+AGM-112,AG-23,ORG-112,Malassezia has no standardised antifungal susceptibility method.,CLSI-M100,1.0,,,0
+AGM-113,AG-23,ORG-113,,CLSI-M100,1.0,,,0
+AGM-114,AG-23,ORG-114,,CLSI-M100,1.0,,,0
+AGM-115,AG-23,ORG-115,Pneumocystis jirovecii cannot be cultured and therefore cannot be tested.,CLSI-M100,1.0,,,0
+AGM-116,AG-23,ORG-116,,CLSI-M100,1.0,,,0
