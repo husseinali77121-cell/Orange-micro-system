@@ -176,7 +176,15 @@ def panel_for(con, organism_id: str, specimen_group: str = "") -> list:
         if a["urinary_only"] == 1 and specimen_group and specimen_group != "urine":
             continue
         out.append(a)
-    return out
+    # An organism can sit under an "all sites" panel and a site-specific one
+    # (urine) that both carry the same agent. The bench sees one agent once, and
+    # the site-specific row wins because it is the more specific statement.
+    best: dict = {}
+    for a in out:
+        seen = best.get(a["agent_id"])
+        if seen is None or (seen["site_scope_type"] == "all" and a["site_scope_type"] != "all"):
+            best[a["agent_id"]] = a
+    return [a for a in out if best[a["agent_id"]] is a]
 
 
 def intrinsic_for(con, organism_id: str) -> list:

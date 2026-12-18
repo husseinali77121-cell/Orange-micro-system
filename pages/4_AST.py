@@ -120,6 +120,7 @@ released = rules.released_agents(work, iso["isolate_id"])
 st.markdown("#### Panel")
 for agent in panel:
     aid = agent["agent_id"]
+    kid = f'{agent["panel_id"]}-{aid}'   # unique per panel row, so no two widgets share a key
     policy = rules.agent_policy(ref, organism["organism_id"], aid, agent, method_row)
     report = rules.report_policy(ref, agent)
     flags = rules.patient_flags(ref, aid, spec["specimen_group"], factors)
@@ -141,9 +142,9 @@ for agent in panel:
             c3.markdown(theme.category_badge("do not test"), unsafe_allow_html=True)
             with c4.expander("why, and how to continue anyway"):
                 st.error(f"{policy.reason}\n\nRule {policy.rule_ref}")
-                agree = st.checkbox("Test it anyway, on my responsibility", key=f"a-{aid}")
-                why = st.text_input("Why", key=f"w-{aid}")
-                if st.button("Sign and open this agent", key=f"b-{aid}",
+                agree = st.checkbox("Test it anyway, on my responsibility", key=f"a-{kid}")
+                why = st.text_input("Why", key=f"w-{kid}")
+                if st.button("Sign and open this agent", key=f"b-{kid}",
                              disabled=not (agree and why.strip() and state.actor())):
                     rules.override(work, case["case_id"], f"agent:{aid}", policy.rule_ref,
                                    why, state.actor())
@@ -160,7 +161,7 @@ for agent in panel:
                            policy.reason, lot)
             continue
 
-        value = c2.text_input("Value", key=f"v-{aid}",
+        value = c2.text_input("Value", key=f"v-{kid}",
                               value=saved.get(aid, {}).get("raw_value", ""),
                               placeholder="mm" if method == "disk_diffusion" else "mg/L",
                               label_visibility="collapsed")
@@ -173,7 +174,7 @@ for agent in panel:
             labels = {(c["applies_to_note"] or c["breakpoint_id"]): c for c in choices}
             chosen = c2.selectbox(
                 "Which breakpoint", ["(choose)"] + list(labels),
-                key=f"bp-{aid}",
+                key=f"bp-{kid}",
                 help="This agent is published more than once for this organism and "
                      "method. The categories differ, so the reading cannot be placed "
                      "until the right one is named.")
@@ -229,8 +230,8 @@ for agent in panel:
             if report.state == rules.CONDITIONAL and aid not in released:
                 st.caption("This agent does not reach the report until it is released, with "
                            "a reason.")
-                why = st.text_input("Reason for releasing it", key=f"rel-{aid}")
-                if st.button("Release it to the report", key=f"relb-{aid}",
+                why = st.text_input("Reason for releasing it", key=f"rel-{kid}")
+                if st.button("Release it to the report", key=f"relb-{kid}",
                              disabled=not (why.strip() and state.actor())):
                     rules.release_agent(work, case["case_id"], iso["isolate_id"], aid, why,
                                         state.actor())
