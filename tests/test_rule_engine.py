@@ -118,10 +118,25 @@ def test_report_resistant_fills_the_category_in_instead_of_measuring_it(ref):
 
 
 def test_a_method_the_laboratory_cannot_run_is_stopped(ref):
-    method = db.one(ref, "SELECT * FROM ast_method WHERE available_in_house != 'yes' LIMIT 1")
-    decision = rules.agent_policy(ref, "ORG-001", "AB-001", method_row=dict(method))
+    """Recorded as 'no'. Every row in the reference data still says 'unknown',
+    which is a different answer and is tested below."""
+    method = dict(db.one(ref, "SELECT * FROM ast_method LIMIT 1"))
+    method["available_in_house"] = "no"
+    decision = rules.agent_policy(ref, "ORG-001", "AB-001", method_row=method)
     assert decision.blocked
     assert "capability" in decision.reason
+
+
+def test_a_method_whose_capability_was_never_recorded_is_said_not_stopped(ref):
+    """Blocking on 'unknown' would stop every agent on every panel: the
+    laboratory has recorded nothing for any of the 23 methods. The bench works
+    and the result carries the fact that nobody recorded it."""
+    method = db.one(ref, "SELECT * FROM ast_method WHERE available_in_house = 'unknown' "
+                         "LIMIT 1")
+    decision = rules.agent_policy(ref, "ORG-001", "AB-001", method_row=dict(method))
+    assert not decision.blocked
+    assert decision.state == rules.CONDITIONAL
+    assert "has not recorded" in decision.reason
 
 
 # ------------------------------------------------- what reaches the report ---
@@ -171,9 +186,14 @@ def test_a_routine_agent_needs_no_release(ref, work):
 # ------------------------------------------------------------------ the QC ---
 
 def test_a_control_on_another_lot_does_not_cover_this_lot(ref, work):
-    target = db.one(ref, """SELECT target_id FROM qc_schedule
-                            WHERE target_type = 'medium' AND frequency = 'each_lot' LIMIT 1""")
-    cases.record_qc(work, "QC-0001", "medium", target["target_id"], "pass", "LOT-A", "",
+    # One scheduled control, so that the target is covered once this one passes:
+    # since the December review each scheduled control answers only for itself.
+    target = db.one(ref, """SELECT qc_id, target_id FROM qc_schedule
+                            WHERE target_type = 'medium' AND frequency = 'each_lot'
+                              AND target_id IN (SELECT target_id FROM qc_schedule
+                                                GROUP BY target_type, target_id
+                                                HAVING count(*) = 1) LIMIT 1""")
+    cases.record_qc(work, target["qc_id"], "medium", target["target_id"], "pass", "LOT-A", "",
                     "grew", "")
     assert rules.qc_cover(ref, work, "medium", target["target_id"], "LOT-B").state == rules.BLOCK
     covered = rules.qc_cover(ref, work, "medium", target["target_id"], "LOT-A")
@@ -181,13 +201,17 @@ def test_a_control_on_another_lot_does_not_cover_this_lot(ref, work):
 
 
 def test_a_daily_control_goes_stale(ref, work):
-    target = db.one(ref, """SELECT target_id FROM qc_schedule
-                            WHERE target_type = 'ast_method' LIMIT 1""")
+    target = db.one(ref, """SELECT qc_id, target_id FROM qc_schedule
+                            WHERE target_type = 'ast_method'
+                              AND target_id IN (SELECT target_id FROM qc_schedule
+                                                GROUP BY target_type, target_id
+                                                HAVING count(*) = 1) LIMIT 1""")
     work.execute("""INSERT INTO work_qc_result (qc_result_id, qc_id, target_type, target_id,
                                                 run_at, run_by, lot_number, expiry, outcome,
                                                 observed_en, action_taken, qc_rule_id)
-                    VALUES ('old','QC-1','ast_method',?,'2020-01-01T08:00:00','t','LOT-1','',
-                            'pass','in range','','')""", (target["target_id"],))
+                    VALUES ('old',?,'ast_method',?,'2020-01-01T08:00:00','t','LOT-1','',
+                            'pass','in range','','')""",
+                 (target["qc_id"], target["target_id"]))
     work.commit()
     decision = rules.qc_cover(ref, work, "ast_method", target["target_id"], "LOT-1")
     assert decision.state == rules.BLOCK

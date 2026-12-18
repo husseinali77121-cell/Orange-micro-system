@@ -67,15 +67,35 @@ for iso in cases.isolates(work, case["case_id"]):
         # The engine decides what is printed, not the screen: suppressed agents
         # never appear, and cascade, selective and on-request agents appear only
         # once somebody released them by name.
+        ast_rows = cases.ast_results(work, iso["isolate_id"])
+        # The engine decides, and it is given the identification state too: an
+        # isolate that is not confirmed carries no susceptibility block, because a
+        # table printed under "NOT REPORTED" is still read as a result.
+        # The organism's AST group and the specimen group are given too, because
+        # the reporting rules are written against those scopes and a report built
+        # without them silently skips every one of them.
+        group = engine.db.one(ref, "SELECT group_id FROM ast_group_member WHERE organism_id = ?",
+                              (iso["organism_id"],)) or {}
+        group_id = group.get("group_id", "")
         results = rules.reportable(ref, work, case["case_id"], iso["isolate_id"],
-                                   cases.ast_results(work, iso["isolate_id"]), panel_by_agent)
+                                   ast_rows, panel_by_agent, iso["id_status"],
+                                   iso["organism_id"], group_id, spec["specimen_group"])
+        held = rules.withheld(ref, work, iso["isolate_id"], ast_rows, panel_by_agent,
+                              iso["id_status"], iso["organism_id"], group_id,
+                              spec["specimen_group"])
+        if held:
+            st.caption(f"Isolate {iso['label']}, not printed: " + "; ".join(
+                f"{h['agent_id']} - {h['withheld_reason']}" for h in held[:8]))
         if results:
             lines.append("  Susceptibility:")
             for r in results:
                 agent = engine.db.one(ref, "SELECT name_en FROM antimicrobial_master "
                                            "WHERE agent_id = ?", (r["agent_id"],)) or {}
+                shown = r["category"]
+                if r.get("forced_by"):
+                    shown = f"{r['category']} (rule {r['forced_by']})"
                 lines.append(f"    {agent.get('name_en', r['agent_id']):<32} "
-                             f"{r['raw_value']:>8}  {r['category']}"
+                             f"{r['raw_value']:>8}  {shown}"
                              + (f"   [{r['report_note']}]" if r.get("report_note") else ""))
             lines.append(f"  Method: {results[0]['method']}; interpreted against the "
                          f"approved breakpoint table.")
@@ -89,7 +109,13 @@ if template["footer_en"]:
     lines += ["", template["footer_en"], template["footer_ar"]]
 
 body = "\n".join(lines)
-edited = st.text_area("Report", value=body, height=420)
+edited = st.text_area(
+    "Report", value=body, height=420,
+    help="Built from what was recorded. An edit here is kept beside the generated text "
+         "and written into the audit trail against your name.")
+if edited.strip() != body.strip():
+    st.warning("This text is not the report the engines built. The difference is recorded "
+               "with your name when the report is issued, and a named person is required.")
 
 verdicts = release.evaluate(ref, work, case)
 settled = {e["rule_ref"] for e in cases.events(work, case["case_id"])
@@ -111,7 +137,7 @@ if c1.button("Issue this report", type="primary",
              disabled=bool(open_gates) and not (acknowledged and state.actor())):
     try:
         cases.save_report(work, case["case_id"], edited, state.actor(), ref=ref,
-                          acknowledged=acknowledged)
+                          acknowledged=acknowledged, generated_body=body)
     except cases.ReleaseRefused as exc:
         st.error(str(exc))
     else:
@@ -131,17 +157,25 @@ payload = {
 
 # The exports are the report. They carry the same gate, because a downloaded
 # file leaves the laboratory exactly as a printed one does.
-if open_gates and not acknowledged:
+if open_gates and not (acknowledged and state.actor()):
     c2.caption("Download is held while a gate is open.")
     c3.caption("Export is held while a gate is open.")
 else:
-    c2.download_button("Download as text", edited, file_name=f"{case['accession']}.txt")
+    if c2.download_button("Download as text", edited, file_name=f"{case['accession']}.txt"):
+        cases.log(work, case["case_id"], "export",
+                  "the report text was downloaded"
+                  + (" with open gates" if open_gates else ""),
+                  "report_export", state.actor())
 
-    c3.download_button("Export the case as JSON",
-                       json.dumps(payload, indent=2, ensure_ascii=False),
-                       file_name=f"{case['accession']}.json", mime="application/json",
-                       help="The handover format for an external system. Every entry carries "
-                            "the reference id it was decided from.")
+    if c3.download_button("Export the case as JSON",
+                          json.dumps(payload, indent=2, ensure_ascii=False),
+                          file_name=f"{case['accession']}.json", mime="application/json",
+                          help="The handover format for an external system. Every entry "
+                               "carries the reference id it was decided from."):
+        cases.log(work, case["case_id"], "export",
+                  "the whole case was exported as JSON"
+                  + (" with open gates" if open_gates else ""),
+                  "case_export", state.actor())
 
 st.divider()
 st.markdown("#### Audit trail")

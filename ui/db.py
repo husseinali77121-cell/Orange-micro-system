@@ -54,7 +54,13 @@ def work() -> sqlite3.Connection:
 ADDED_COLUMNS = {
     "work_plate": [("lot_number", "TEXT NOT NULL DEFAULT ''"),
                    ("lot_expiry", "TEXT NOT NULL DEFAULT ''")],
-    "work_ast": [("lot_number", "TEXT NOT NULL DEFAULT ''")],
+    "work_ast": [("lot_number", "TEXT NOT NULL DEFAULT ''"),
+                 ("superseded_at", "TEXT NOT NULL DEFAULT ''"),
+                 ("superseded_by", "TEXT NOT NULL DEFAULT ''")],
+    "work_id_step": [("withdrawn_at", "TEXT NOT NULL DEFAULT ''"),
+                     ("withdrawn_by", "TEXT NOT NULL DEFAULT ''"),
+                     ("withdrawn_why", "TEXT NOT NULL DEFAULT ''")],
+    "work_report": [("generated_body", "TEXT NOT NULL DEFAULT ''")],
 }
 
 

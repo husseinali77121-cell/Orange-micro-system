@@ -145,18 +145,26 @@ def acceptance(ref, spec: dict, met: list) -> Decision:
 
 # ------------------------------------------------------- may this be tested ---
 
-def ast_for_isolate(ref, organism_id: str, specimen_group: str) -> Decision:
+def ast_for_isolate(ref, organism_id: str, specimen_group: str,
+                    group_id: str = "") -> Decision:
     """Whether susceptibility may be done on this organism from this site.
 
     Two tables decide, and neither of them was being obeyed before: the
     organism's role at that site, and any reporting rule that forbids a
     susceptibility report for the organism outright.
+
+    Group scope is read here too; it was skipped before. The five rules written
+    at `all` scope are deliberately NOT read here: each of them states a
+    condition ("an agent suppressed by intrinsic resistance but a result exists")
+    rather than a ban on the isolate, and each is enforced where that condition
+    is computed. Reading them here would refuse every isolate in the laboratory.
     """
     for rule in db.rows(ref, """SELECT * FROM ast_reporting_rule
                                 WHERE action = 'force_not_reported'
                                   AND ((scope_type = 'organism' AND scope_value = ?)
+                                    OR (scope_type = 'group' AND scope_value = ?)
                                     OR (scope_type = 'specimen_group' AND scope_value = ?))""",
-                        (organism_id, specimen_group)):
+                        (organism_id, group_id, specimen_group)):
         return Decision(BLOCK, f"{rule['condition_en']} — {rule['report_comment_en']}",
                         rule["ast_rule_id"])
 
@@ -207,14 +215,52 @@ def agent_policy(ref, organism_id: str, agent_id: str, panel_row: dict | None = 
                             f"May be tested, never reported: {ir['mechanism_en']}",
                             ir["ir_id"])
 
-    if method_row is not None and method_row.get("available_in_house") != "yes":
-        return Decision(BLOCK,
-                        f"The laboratory has not recorded that it can run "
-                        f"{method_row.get('method', 'this method')} "
-                        f"(availability: {method_row.get('available_in_house')}). "
-                        f"Scientific possibility is not laboratory capability.",
-                        method_row.get("method_id", ""), override_by="Scientific officer")
+    # available_in_house on the method and tested_in_house on the agent were
+    # both stored and never read: method_row was never passed in, and the one
+    # line that used it read it with .get, which a database row does not carry.
+    # 'no' and 'unknown' are not the same answer. A laboratory that has recorded
+    # it cannot run a method must not report it; a laboratory that has recorded
+    # nothing is the state this reference data is actually in, for all 23
+    # methods and all 129 agents, so that stops no work and is said on the
+    # result instead.
+    unrecorded = []
+    if method_row is not None:
+        state = _value(method_row, "available_in_house") or "unknown"
+        name = _value(method_row, "method") or "this method"
+        if state == "no":
+            return Decision(BLOCK,
+                            f"The laboratory has recorded that it cannot run {name}. "
+                            f"Scientific possibility is not laboratory capability.",
+                            _value(method_row, "method_id"),
+                            override_by="Scientific officer")
+        if state != "yes":
+            unrecorded.append(f"the laboratory has not recorded whether it can run {name}")
+
+    agent = db.one(ref, "SELECT tested_in_house, name_en FROM antimicrobial_master "
+                        "WHERE agent_id = ?", (agent_id,))
+    if agent is not None:
+        if agent["tested_in_house"] == "no":
+            return Decision(BLOCK,
+                            f"The laboratory has recorded that it does not test "
+                            f"{agent['name_en']}.", agent_id,
+                            override_by="Scientific officer")
+        if agent["tested_in_house"] != "yes":
+            unrecorded.append("nor whether it tests this agent")
+
+    if unrecorded:
+        return Decision(CONDITIONAL,
+                        "May be tested, and " + ", ".join(unrecorded) +
+                        ". Record the laboratory's own capability before these results "
+                        "are relied on.", "capability_not_recorded")
     return Decision(ALLOW, "No rule forbids testing this agent.")
+
+
+def _value(row, key: str):
+    """One field of a row that may be a dict or a database row."""
+    try:
+        return row[key]
+    except (KeyError, IndexError):
+        return ""
 
 
 # -------------------------------------------------- what reaches the report ---
@@ -263,36 +309,273 @@ def released_agents(work, isolate_id: str) -> dict:
             db.rows(work, "SELECT * FROM work_ast_release WHERE isolate_id = ?", (isolate_id,))}
 
 
+# An identification in one of these states carries no susceptibility on the
+# report. The report used to print "NOT REPORTED, confirmatory test outstanding"
+# and the susceptibility table underneath it, which reads as a result.
+ID_STATES_WITHOUT_SUSCEPTIBILITY = {"needs_confirmation", "in_progress", "stopped", "referred"}
+
+
 def reportable(ref, work, case_id: str, isolate_id: str, results: list,
-               panel_by_agent: dict) -> list:
+               panel_by_agent: dict, id_status: str = "", organism_id: str = "",
+               group_id: str = "", specimen_group: str = "") -> list:
     """Filter finished results down to the ones that may be printed.
 
     This is the function the report is built from. It is the engine, not the
     screen, that decides, so hiding or disabling a button cannot change it.
     """
+    return [row for row, reason
+            in _report_decisions(ref, work, isolate_id, results, panel_by_agent, id_status,
+                                 organism_id, group_id, specimen_group)
+            if reason is None]
+
+
+def withheld(ref, work, isolate_id: str, results: list, panel_by_agent: dict,
+             id_status: str = "", organism_id: str = "", group_id: str = "",
+             specimen_group: str = "") -> list:
+    """The results reportable() did not print, each with the reason it was held.
+
+    The bench has to be able to see what was withheld and why, otherwise
+    fail-closed looks like data loss. This is for the screen, not the report.
+    """
+    return [dict(r, withheld_reason=reason)
+            for r, reason in _report_decisions(ref, work, isolate_id, results,
+                                               panel_by_agent, id_status, organism_id,
+                                               group_id, specimen_group)
+            if reason is not None]
+
+
+# ------------------------------------------------ the reporting rules -------
+# 37 rules sit in ast_reporting_rule and until the December review the engine
+# read one action of one of them. The AST page listed every rule under the
+# heading "applied", which told the technologist something that was not true.
+#
+# Two things were missing: nothing resolved action_target, which holds an agent
+# id, a drug class, a drug subclass or the name of a flag column; and nothing
+# recorded a resistance phenotype, so the 13 rules scoped to one could never
+# match. Both exist now.
+
+#: The actions the engine carries out, and in one line what it does.
+ENFORCED_ACTIONS = {
+    "force_not_reported": "no susceptibility is issued for this isolate",
+    "suppress_agent": "the agent is held off the report",
+    "force_resistant": "the category is reported resistant whatever the value shows",
+    "require_confirmation": "the agent is held until the confirmation is recorded",
+    "add_comment": "the comment is printed with the result",
+}
+
+#: The actions the engine does not carry out, and what each waits on. The page
+#: says this in these words rather than calling them applied.
+UNENFORCED_ACTIONS = {
+    "notify_clinician": "telephoned under the critical result rules, not by this rule",
+    "release_agent": "a held agent is released by name on this page, not automatically",
+    "refer_out": "the isolate is referred by hand; the laboratory has no referral record yet",
+}
+
+
+def agents_in_target(ref, target: str) -> set:
+    """Which agents an ast_reporting_rule.action_target names.
+
+    One column, four kinds of value, and nothing read it before:
+
+        AB-001          one agent
+        beta_lactam     every agent of that drug class
+        cephalosporin_3 every agent of that drug subclass
+        urinary_only    every agent the master marks with that flag
+
+    An empty target is not an agent at all: the rule is about the isolate.
+    """
+    target = (target or "").strip()
+    if not target:
+        return set()
+    if target.startswith("AB-"):
+        return {target}
+    if target == "urinary_only":
+        return {r["agent_id"] for r in
+                db.rows(ref, "SELECT agent_id FROM antimicrobial_master WHERE urinary_only = 1")}
+    return {r["agent_id"] for r in
+            db.rows(ref, """SELECT agent_id FROM antimicrobial_master
+                            WHERE drug_class = ? OR drug_subclass = ?""", (target, target))}
+
+
+def reporting_actions(ref, work, isolate_id: str, organism_id: str, group_id: str,
+                      specimen_group: str) -> list:
+    """Every reporting rule that is in force on this isolate, resolved.
+
+    [{rule, action, agents, whole_isolate}]. Phenotype-scoped rules are in force
+    only where a person recorded that phenotype as confirmed: a positive screen
+    is not a confirmation, and the table says which test confirms it.
+
+    Rules written at `all` scope are not returned. Each of the five states a
+    condition the engine computes elsewhere - an agent suppressed by intrinsic
+    resistance, growth called insignificant, a missing breakpoint, an unapproved
+    rule - except the urinary-only one, which is a site condition and is
+    returned when the specimen is not urine.
+    """
+    from . import cases
+    confirmed = {p["phenotype_id"] for p in cases.confirmed_phenotypes(work, isolate_id)} \
+        if isolate_id else set()
+    out = []
+    for rule in db.rows(ref, "SELECT * FROM ast_reporting_rule ORDER BY ast_rule_id"):
+        scope, value = rule["scope_type"], rule["scope_value"]
+        if scope == "organism":
+            in_force = value == organism_id
+        elif scope == "group":
+            in_force = value == group_id
+        elif scope == "specimen_group":
+            in_force = value == specimen_group
+        elif scope == "phenotype":
+            in_force = value in confirmed
+        elif scope == "all":
+            in_force = (rule["action_target"] or "").strip() == "urinary_only" \
+                and specimen_group != "urine"
+        else:
+            in_force = False
+        if not in_force:
+            continue
+        agents = agents_in_target(ref, rule["action_target"])
+        out.append({"rule": rule, "action": rule["action"], "agents": agents,
+                    "whole_isolate": not agents})
+    return out
+
+
+def forced_resistant(ref, work, isolate_id: str, agent_id: str, organism_id: str,
+                     group_id: str, specimen_group: str) -> dict | None:
+    """The rule that makes this agent resistant, whatever the measurement says.
+
+    This is the rule that stops a laboratory reporting a cephalosporin as
+    susceptible for an MRSA isolate, and it was listed but never carried out.
+    """
+    for item in reporting_actions(ref, work, isolate_id, organism_id, group_id, specimen_group):
+        if item["action"] == "force_resistant" and agent_id in item["agents"]:
+            return item["rule"]
+    return None
+
+
+def confirmation_recorded(work, isolate_id: str, phenotype_id: str) -> bool:
+    """Whether the phenotype a rule waits on has been settled either way."""
+    row = db.one(work, """SELECT confirmation FROM work_phenotype
+                          WHERE isolate_id = ? AND phenotype_id = ?""",
+                 (isolate_id, phenotype_id))
+    return bool(row) and row["confirmation"] in ("confirmed", "excluded")
+
+
+def _report_decisions(ref, work, isolate_id: str, results: list, panel_by_agent: dict,
+                      id_status: str = "", organism_id: str = "", group_id: str = "",
+                      specimen_group: str = "") -> list:
+    """(row, None) for a result that is printed, (row, reason) for one that is not.
+
+    Fail closed. A result reaches the report when the panel says it may, or when
+    a named person released it; anything else is withheld. Until the December
+    review an agent with no panel row was printed "as recorded", and the
+    reported flag on the result was never read at all.
+    """
     released = released_agents(work, isolate_id)
+    # Always asked. A phenotype-scoped rule needs no organism or site to be in
+    # force: the confirmation recorded on the isolate is what puts it in force.
+    actions = reporting_actions(ref, work, isolate_id, organism_id, group_id,
+                                specimen_group) if isolate_id else []
+    suppressed, forced, awaiting, comments = {}, {}, {}, {}
+    for item in actions:
+        rule, action = item["rule"], item["action"]
+        for agent_id in (item["agents"] or {"*"}):
+            if action in ("suppress_agent", "force_not_reported"):
+                suppressed.setdefault(agent_id, rule)
+            elif action == "force_resistant":
+                forced.setdefault(agent_id, rule)
+            elif action == "require_confirmation":
+                # Scoped to a phenotype, the rule is satisfied once that
+                # phenotype has been settled either way; otherwise the bench has
+                # to record the test the rule names.
+                if rule["scope_type"] == "phenotype" and \
+                        confirmation_recorded(work, isolate_id, rule["scope_value"]):
+                    continue
+                awaiting.setdefault(agent_id, rule)
+            elif action == "add_comment":
+                comments.setdefault(agent_id, []).append(rule)
+
+    def _for(agent_id, table):
+        return table.get(agent_id) or table.get("*")
+
     out = []
     for r in results:
-        panel_row = panel_by_agent.get(r["agent_id"])
-        if panel_row is None:
-            out.append(dict(r, report_note="no panel row; reported as recorded"))
-            continue
-        policy = report_policy(ref, panel_row)
-        if policy.state == BLOCK:
-            continue
-        if policy.state == CONDITIONAL and r["agent_id"] not in released:
-            continue
         note = ""
         if r["agent_id"] in released:
             note = f"released by {released[r['agent_id']]['released_by']}: " \
                    f"{released[r['agent_id']]['reason_en']}"
-        out.append(dict(r, report_note=note))
+        if id_status in ID_STATES_WITHOUT_SUSCEPTIBILITY and not note:
+            out.append((r, f"the identification is {id_status.replace('_', ' ')}; no "
+                           f"susceptibility is reported until it is confirmed"))
+            continue
+        panel_row = panel_by_agent.get(r["agent_id"])
+        if panel_row is None:
+            if note:
+                out.append((dict(r, report_note=note + " (not on this organism's panel)"), None))
+            else:
+                out.append((r, "not on this organism's panel; a named release is needed "
+                               "before it can be reported"))
+            continue
+        if not _is_reported(r):
+            if note:
+                out.append((dict(r, report_note=note + " (recorded as not reported)"), None))
+            else:
+                out.append((r, "recorded as not reported at the bench"))
+            continue
+        policy = report_policy(ref, panel_row)
+        if policy.state == BLOCK:
+            out.append((r, policy.reason))
+            continue
+        if policy.state == CONDITIONAL and r["agent_id"] not in released:
+            out.append((r, policy.reason))
+            continue
+
+        # The reporting rules, which were listed and never carried out.
+        held = _for(r["agent_id"], suppressed)
+        if held and not note:
+            out.append((r, f"{held['ast_rule_id']}: {held['report_comment_en']}"))
+            continue
+        wait = _for(r["agent_id"], awaiting)
+        if wait and not note:
+            out.append((r, f"{wait['ast_rule_id']}: {wait['report_comment_en']}"))
+            continue
+
+        printed = dict(r, report_note=note)
+        force = _for(r["agent_id"], forced)
+        if force:
+            # Reported resistant whatever the measurement shows. The measured
+            # value is kept beside it, because the bench has to see both.
+            printed["measured_category"] = r["category"]
+            printed["category"] = "R"
+            printed["forced_by"] = force["ast_rule_id"]
+            printed["report_note"] = "; ".join(
+                x for x in (note, f"{force['ast_rule_id']}: {force['report_comment_en']}") if x)
+        said = comments.get(r["agent_id"], []) + comments.get("*", [])
+        if said:
+            printed["report_note"] = "; ".join(
+                x for x in [printed.get("report_note", "")] +
+                [f"{c['ast_rule_id']}: {c['report_comment_en']}" for c in said] if x)
+        out.append((printed, None))
     return out
+
+
+def _is_reported(row) -> bool:
+    """work_ast.reported, defaulting to reported when the column is absent."""
+    try:
+        keys = row.keys()
+    except AttributeError:
+        keys = row
+    if "reported" not in keys:
+        return True
+    value = row["reported"]
+    return value is None or int(value) == 1
 
 
 # ---------------------------------------------------------------------- QC ---
 
 WINDOW_DAYS = {"daily": 1, "each_run": 1, "weekly": 7, "monthly": 31}
+
+# These two are tied to the material, not to the clock: the control answers for
+# the lot it was run on and for no other, however recent it is.
+PER_LOT_FREQUENCIES = {"each_lot", "each_shipment"}
 
 
 def qc_cover(ref, work, target_type: str, target_id: str, lot_number: str = "",
@@ -310,50 +593,78 @@ def qc_cover(ref, work, target_type: str, target_id: str, lot_number: str = "",
     if not schedules:
         return Decision(BLOCK, f"No control is scheduled for {target_type} {target_id}.", "")
 
+    verdicts = []
     for sched in schedules:
         frequency = sched["frequency"]
-        params = [target_type, target_id]
+        by_lot = frequency in PER_LOT_FREQUENCIES
+        if by_lot and not lot_number:
+            # 179 of 212 scheduled controls are per lot or per shipment, and a
+            # control proves nothing about a lot nobody named.
+            verdicts.append(Decision(BLOCK,
+                            f"{target_type} {target_id} is controlled {frequency.replace('_', ' ')} "
+                            f"and the lot in use was not recorded, so no control can be matched "
+                            f"to it.", sched["qc_id"]))
+            continue
+        # Keyed on this scheduled control, not merely on the target. A medium
+        # usually has more than one (81 of 131 targets do: a growth control and
+        # an inhibition control), and until the December review a pass on any one
+        # of them answered for all of them.
+        params = [sched["qc_id"], target_type, target_id]
         sql = """SELECT * FROM work_qc_result
-                 WHERE target_type = ? AND target_id = ? AND outcome = 'pass'
+                 WHERE qc_id = ? AND target_type = ? AND target_id = ? AND outcome = 'pass'
                    AND trim(lot_number) != ''"""
-        if frequency in ("each_lot", "each_shipment") and lot_number:
+        if by_lot:
             sql += " AND lot_number = ?"
             params.append(lot_number)
         sql += " ORDER BY run_at DESC LIMIT 1"
         last = db.one(work, sql, params)
 
         if not last:
-            if frequency in ("each_lot", "each_shipment") and lot_number:
-                return Decision(BLOCK,
-                                f"No passing control on record for lot {lot_number}. A control "
+            which = f"{sched['qc_id']} ({sched['qc_role']} control)"
+            if by_lot:
+                verdicts.append(Decision(BLOCK,
+                                f"No passing {which} on record for lot {lot_number}. A control "
                                 f"that passed on another lot does not cover this one.",
-                                sched["qc_id"])
-            return Decision(BLOCK,
-                            f"No passing control with a recorded lot number for "
-                            f"{target_type} {target_id}.", sched["qc_id"])
+                                sched["qc_id"]))
+            else:
+                verdicts.append(Decision(BLOCK,
+                                f"No passing {which} with a recorded lot number for "
+                                f"{target_type} {target_id}.", sched["qc_id"]))
+            continue
 
         window = WINDOW_DAYS.get(frequency)
         if window is not None:
             age = datetime.fromisoformat(when) - datetime.fromisoformat(last["run_at"])
             if age > timedelta(days=window):
-                return Decision(BLOCK,
+                verdicts.append(Decision(BLOCK,
                                 f"The last passing control is {age.days} days old and this "
                                 f"target is controlled {frequency.replace('_', ' ')}.",
-                                sched["qc_id"])
+                                sched["qc_id"]))
         if last["expiry"].strip():
             try:
                 if date.fromisoformat(last["expiry"]) < date.fromisoformat(when[:10]):
-                    return Decision(BLOCK,
+                    verdicts.append(Decision(BLOCK,
                                     f"The controlled lot expired on {last['expiry']}.",
-                                    sched["qc_id"])
+                                    sched["qc_id"]))
             except ValueError:
                 pass
         if sched["strain_available"] != "yes":
-            return Decision(CONDITIONAL,
+            verdicts.append(Decision(CONDITIONAL,
                             f"The control passed, but the laboratory has not recorded that it "
                             f"holds {sched['strain_designation'] or sched['control_organism_id']}.",
-                            sched["qc_id"])
-    return Decision(ALLOW, f"Covered by a passing control on lot {lot_number or '(not stated)'}.")
+                            sched["qc_id"]))
+    # Worst first. Until the December review the loop returned on the first
+    # schedule it could judge, so a conditional on the growth control hid a
+    # missing inhibition control behind it.
+    for state in (BLOCK, CONDITIONAL):
+        same = [v for v in verdicts if v.state == state]
+        if same:
+            if len(same) == 1:
+                return same[0]
+            return Decision(state, " | ".join(v.reason for v in same),
+                            ", ".join(v.rule_ref for v in same))
+    return Decision(ALLOW, f"Covered by a passing control on lot {lot_number or '(not stated)'}, "
+                           f"for each of the {len(schedules)} control(s) scheduled.")
 
 
 def results_affected_by(work, target_type: str, target_id: str, failed_at: str) -> list:

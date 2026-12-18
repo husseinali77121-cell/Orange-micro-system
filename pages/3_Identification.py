@@ -153,9 +153,28 @@ else:
         st.success("Recorded.")
         st.page_link("pages/4_AST.py", label="Go to AST", icon="💊")
 
-    if st.button("Go back one step", disabled=not steps):
-        last = steps[-1]
-        cases.update_isolate(work, iso["isolate_id"], node_id=last["node_id"])
-        work.execute("DELETE FROM work_id_step WHERE step_id = ?", (last["step_id"],))
-        work.commit()
-        st.rerun()
+    if steps:
+        with st.expander("Go back one step"):
+            last = steps[-1]
+            st.caption(f"The last step recorded: {last['test_id'] or last['node_id']} read as "
+                       f"{last['result'] or '-'}. The step is kept and marked withdrawn, "
+                       f"because a test that was done on this isolate is part of its record.")
+            why = st.text_input("Why is it being taken back",
+                                placeholder="misread, wrong tube, wrong isolate")
+            if st.button("Take this step back",
+                         disabled=not (why.strip() and state.actor())):
+                try:
+                    cases.withdraw_id_step(work, case["case_id"], last["step_id"], why,
+                                           state.actor())
+                except ValueError as exc:
+                    st.error(str(exc))
+                else:
+                    cases.update_isolate(work, iso["isolate_id"], node_id=last["node_id"])
+                    st.rerun()
+            if not state.actor():
+                st.caption("Put your name in the sidebar first: the signature is the record.")
+    taken_back = cases.withdrawn_id_steps(work, iso["isolate_id"])
+    if taken_back:
+        st.caption("Taken back: " + "; ".join(
+            f"{t['test_id'] or t['node_id']} read as {t['result'] or '-'} "
+            f"({t['withdrawn_by']}: {t['withdrawn_why']})" for t in taken_back[-4:]))

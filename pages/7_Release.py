@@ -36,7 +36,12 @@ for v in verdicts:
                      expanded=v["state"] != "pass"):
         st.caption(v["rule"]["condition_en"])
         st.caption(f"Why: {v['rule']['rationale_en']}")
-        if v["state"] == "block":
+        if v["state"] == "block" and not v["override_allowed"]:
+            st.error(v["rule"]["action_en"])
+            st.caption("This gate cannot be passed by a signature. The reference table "
+                       "marks it as blocking without override, so the condition itself has "
+                       "to be met before the report can be issued.")
+        elif v["state"] == "block":
             st.error(v["rule"]["action_en"])
             st.caption(f"This gate can be passed, by: {v['override_by']}. It is never passed "
                        f"silently: your name and your reason are written beside the result.")
@@ -49,13 +54,18 @@ for v in verdicts:
             if not state.actor():
                 st.caption("Put your name in the sidebar first.")
         elif v["state"] == "ask":
+            # An answer is the gate. Confirming with an empty box settled gates
+            # like phenotype_workup_complete on one click until the review.
             note = st.text_input("Your answer, which goes in the audit trail",
                                  key=f"a-{v['gate']}")
             if st.button("Confirm this gate", key=f"ab-{v['gate']}",
-                         disabled=not state.actor()):
+                         disabled=not (note.strip() and state.actor())):
                 cases.record_release(work, case["case_id"], v["gate"], "confirmed",
                                      note, state.actor())
                 st.rerun()
+            if not note.strip():
+                st.caption("Write the answer before you confirm it: an empty confirmation "
+                           "records nothing that can be read later.")
 
 st.divider()
 st.markdown("#### Critical results to telephone")

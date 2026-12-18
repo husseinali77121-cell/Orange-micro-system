@@ -76,6 +76,19 @@ def culture_plans(con, spec: dict, method_id: str = "", factors: list | None = N
         out.append(plan)
     rank = {"flag": 0, "group": 1, "specimen": 2}
     out.sort(key=lambda p: (rank.get(p["scope_type"], 3), p["plan_id"]))
+
+    # plan_action was stored and never read, so a plan written to stand in place
+    # of the general one was listed beside it: urine for mycobacterial culture
+    # also set up the routine quantitative urine plates, and a nail clipping for
+    # onychomycosis three bacterial plates. A replacing plan takes the place of
+    # the set_up plans written at a broader scope. Plates a flag plan adds are
+    # additions to whatever is set up, so they stay, and a process_only plan
+    # carries handling instructions rather than plates and stays too.
+    replacing = [p for p in out if p["plan_action"] == "replace"]
+    if replacing:
+        narrowest = max(rank.get(p["scope_type"], 3) for p in replacing)
+        out = [p for p in out if p["plan_action"] != "set_up"
+               or rank.get(p["scope_type"], 3) > narrowest]
     return out
 
 
@@ -181,7 +194,7 @@ def breakpoints_for(con, organism_id: str, agent_id: str, method: str = "",
              FROM breakpoint b LEFT JOIN ast_organism_group g USING (group_id)
              WHERE b.agent_id = ?
                AND (b.organism_id = ?
-                    OR (b.organism_id = '' AND b.group_id IN
+                    OR ((b.organism_id IS NULL OR b.organism_id = '') AND b.group_id IN
                         (SELECT group_id FROM ast_group_member WHERE organism_id = ?)))"""
     params = [agent_id, organism_id, organism_id]
     if method:
@@ -196,12 +209,68 @@ def breakpoints_for(con, organism_id: str, agent_id: str, method: str = "",
         con, "SELECT source_ref, precedence FROM reference_hierarchy")}
     rows.sort(key=lambda r: order.get(r["source_ref"], 99))
 
+    general = [r for r in rows if _site_is_general(r)]
     if specimen_group:
-        site = [r for r in rows if r["site_scope_value"] in (specimen_group,)]
-        if site:
-            return site
-    return [r for r in rows if r["site_scope_type"] == "all" or
-            r["site_scope_value"] in ("*", specimen_group)] or rows
+        here = [r for r in rows if not _site_is_general(r)
+                and r["site_scope_value"] == specimen_group]
+        if here:
+            return here
+    # A row written for one site does not answer for another. Fosfomycin against
+    # E. faecalis, for instance, is published for urinary isolates only, and the
+    # earlier fallback handed that row to a blood isolate as well. Where nothing
+    # general exists, the caller gets nothing and must leave the agent
+    # uninterpreted: a missing breakpoint stops interpretation, it does not
+    # borrow one.
+    return general
+
+
+def _site_is_general(row) -> bool:
+    """True when the row is written for every site rather than for one of them."""
+    return row["site_scope_type"] == "all" or row["site_scope_value"] in ("*", "", None)
+
+
+def breakpoint_sites(con, organism_id: str, agent_id: str, method: str = "") -> list:
+    """The sites this agent has a breakpoint for, when it has one for some sites only.
+
+    Empty when the agent has a breakpoint for every site, or none at all. It is
+    what the bench is told when breakpoints_for() comes back empty, so the
+    reason reads 'published for urine only' and not 'no breakpoint'.
+    """
+    sql = """SELECT DISTINCT b.site_scope_value AS site
+             FROM breakpoint b
+             WHERE b.agent_id = ?
+               AND (b.organism_id = ?
+                    OR ((b.organism_id IS NULL OR b.organism_id = '') AND b.group_id IN
+                        (SELECT group_id FROM ast_group_member WHERE organism_id = ?)))
+               AND b.site_scope_type <> 'all'
+               AND ifnull(b.site_scope_value, '') NOT IN ('', '*')"""
+    params = [agent_id, organism_id, organism_id]
+    if method:
+        sql += " AND b.method = ?"
+        params.append(method)
+    return [r["site"] for r in db.rows(con, sql, params)]
+
+
+def distinct_breakpoints(rows: list) -> list:
+    """One row per distinct reading of the same agent, in the order given.
+
+    Cefuroxime carries an oral and a parenteral breakpoint for the same
+    organism and method, and a zone of 20 mm is resistant by the oral row and
+    susceptible by the parenteral one. The page used to read rows[0] and the
+    route was never asked, so half of those reports were wrong with nothing to
+    show for it. Rows whose numbers are identical, and differ only in a note
+    that narrows them, collapse to one: there is nothing to choose between.
+    """
+    seen, out = set(), []
+    for r in rows:
+        key = (r["method"], r["mic_s_max"], r["mic_r_min"], r["zone_s_min"],
+               r["zone_r_max"], r["i_low"], r["i_high"], r["i_meaning"],
+               bool(r["has_i_category"]))
+        if key in seen:
+            continue
+        seen.add(key)
+        out.append(r)
+    return out
 
 
 def _num(value: str):
@@ -231,6 +300,7 @@ def interpret(bp: dict, raw_value: str) -> dict:
         return {"category": "undetermined", "why": "no numeric value entered"}
 
     disc = bp["method"] in ("disk_diffusion", "disk")
+    note = ""
     if disc:
         s_min, r_max = _num(bp["zone_s_min"]), _num(bp["zone_r_max"])
         if s_min is None and r_max is None:
@@ -242,6 +312,11 @@ def interpret(bp: dict, raw_value: str) -> dict:
             cat = "R"
         else:
             cat = "I"
+        both_sides = s_min is not None and r_max is not None
+        if s_min is None:
+            note = "no susceptible zone is published for this agent"
+        elif r_max is None:
+            note = "no resistant zone is published for this agent"
     else:
         s_max, r_min = _num(bp["mic_s_max"]), _num(bp["mic_r_min"])
         if s_max is None and r_min is None:
@@ -253,12 +328,36 @@ def interpret(bp: dict, raw_value: str) -> dict:
             cat = "R"
         else:
             cat = "I"
+        both_sides = s_max is not None and r_min is not None
+        if s_max is None:
+            note = "no susceptible MIC is published for this agent"
+        elif r_min is None:
+            note = "no resistant MIC is published for this agent"
 
     if cat == "I":
         if not bp["has_i_category"]:
             return {"category": "undetermined",
                     "why": f"the value falls between S and R but {bp['breakpoint_id']} "
                            f"publishes no intermediate category"}
+        # The published range was stored in i_low/i_high and never read: the
+        # category was reached by elimination, so anything that was not S and
+        # not R became I even when the source puts it outside the intermediate
+        # range. Where the row states both cut-offs and the range, the value has
+        # to sit inside the range; a value that does not is an entry that is not
+        # on the dilution series, and it is not this engine's to round.
+        low, high = _num(bp["i_low"]), _num(bp["i_high"])
+        if both_sides:
+            if low is None or high is None:
+                return {"category": "undetermined",
+                        "why": f"{bp['breakpoint_id']} states an intermediate category "
+                               f"but no intermediate range, so the value between the "
+                               f"susceptible and resistant cut-offs cannot be placed"}
+            if not low <= value <= high:
+                return {"category": "undetermined",
+                        "why": f"{value:g} falls between the susceptible and resistant "
+                               f"cut-offs but outside the published intermediate range "
+                               f"{bp['i_range'] or f'{low:g}-{high:g}'}; check the reading "
+                               f"against the dilution series before it is interpreted"}
         meaning = bp["i_meaning"]
         if meaning == "susceptible_dose_dependent":
             cat = "SDD"
@@ -267,7 +366,10 @@ def interpret(bp: dict, raw_value: str) -> dict:
         elif meaning == "intermediate_or_sdd_not_distinguished_in_source":
             return {"category": "I?", "why": "the source does not say whether this is "
                                              "intermediate or dose dependent"}
-    return {"category": cat, "why": f"{bp['table_ref']} ({bp['breakpoint_id']})"}
+    why = f"{bp['table_ref']} ({bp['breakpoint_id']})"
+    if note and cat != "S":
+        why = f"{note}; {why}"
+    return {"category": cat, "why": why}
 
 
 def reporting_rules(con, organism_id: str, group_id: str = "",

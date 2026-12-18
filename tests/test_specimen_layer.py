@@ -18,8 +18,15 @@ DB = os.path.join(ROOT, "db", "orange_micro.db")
 
 @pytest.fixture(scope="module")
 def conn():
+    # The database is compiled from the CSV files, so a clone does not carry
+    # one. Until the December review these tests skipped when it was missing:
+    # 83 of them went quiet and the suite still reported success. Build it.
     if not os.path.exists(DB):
-        pytest.skip("database not built; run python3 db/build_db.py first")
+        import sys
+        sys.path.insert(0, ROOT)
+        from ui import db as _db
+        _db.ensure_reference()
+    assert os.path.exists(DB), "the reference database could not be built"
     c = sqlite3.connect(DB)
     c.row_factory = sqlite3.Row
     yield c

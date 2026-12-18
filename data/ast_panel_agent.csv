@@ -49,7 +49,7 @@ PA-047,P-004,AB-023,primary,routine,,,CLSI-M100,1.0,,,0
 PA-048,P-004,AB-022,secondary,routine,,,CLSI-M100,1.0,,,0
 PA-049,P-004,AB-029,primary,routine,,,CLSI-M100,1.0,,,0
 PA-050,P-004,AB-030,secondary,selective,,,CLSI-M100,1.0,,,0
-PA-051,P-004,AB-024,secondary,selective,,Never as monotherapy for a Pseudomonas infection.,CLSI-M100,1.0,,,0
+PA-051,P-004,AB-024,secondary,suppress,,Gentamicin is not reported for Pseudomonas aeruginosa. CLSI withdrew the breakpoints because the exposure needed for stasis is not achievable.,CLSI-M100,1.1,,,0
 PA-052,P-004,AB-026,secondary,selective,,,CLSI-M100,1.0,,,0
 PA-053,P-004,AB-025,secondary,selective,,,CLSI-M100,1.0,,,0
 PA-054,P-004,AB-020,supplemental,on_request,,,CLSI-M100,1.0,,,0

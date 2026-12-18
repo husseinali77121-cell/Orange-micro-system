@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import difflib
 import uuid
 from datetime import datetime
 
@@ -142,28 +143,103 @@ def add_id_step(con, isolate_id: str, node_id: str, test_id: str, result: str,
 
 
 def id_steps(con, isolate_id: str) -> list:
-    return db.rows(con, "SELECT * FROM work_id_step WHERE isolate_id = ? ORDER BY recorded_at",
-                   (isolate_id,))
+    """The steps that stand. A withdrawn step is history, not a deleted row."""
+    return db.rows(con, """SELECT * FROM work_id_step
+                           WHERE isolate_id = ? AND withdrawn_at = ''
+                           ORDER BY recorded_at""", (isolate_id,))
+
+
+def withdrawn_id_steps(con, isolate_id: str) -> list:
+    return db.rows(con, """SELECT * FROM work_id_step
+                           WHERE isolate_id = ? AND withdrawn_at != ''
+                           ORDER BY recorded_at""", (isolate_id,))
+
+
+def withdraw_id_step(con, case_id: str, step_id: str, why: str, actor: str = "") -> None:
+    """Take back an identification step without erasing it.
+
+    "Go back one step" deleted the row until the December review: a test that was
+    done on a patient's isolate disappeared on one click, with no name and no
+    reason. The step stays and is marked withdrawn instead.
+    """
+    if not actor.strip() or not why.strip():
+        raise ValueError("a step is withdrawn by a named person, with a reason")
+    step = db.one(con, "SELECT * FROM work_id_step WHERE step_id = ?", (step_id,))
+    if not step:
+        return
+    con.execute("""UPDATE work_id_step SET withdrawn_at = ?, withdrawn_by = ?, withdrawn_why = ?
+                   WHERE step_id = ?""", (now(), actor, why, step_id))
+    log(con, case_id, "id_step_withdrawn",
+        f"{step['test_id'] or step['node_id']} read as {step['result']!r} on "
+        f"{step['isolate_id']}, withdrawn: {why}", step["node_id"], actor)
+    con.commit()
+
+
+#: The fields a reading is made of. A save that changes none of them changes
+#: nothing, which is what stops the page rewriting every row on every rerun.
+AST_FIELDS = ("method", "raw_value", "category", "breakpoint_id", "reported",
+              "comment", "lot_number")
 
 
 def save_ast(con, case_id: str, isolate_id: str, panel_id: str, agent_id: str, method: str,
              raw_value: str, category: str, breakpoint_id: str, decided_by: str,
-             reported: int, comment: str, lot_number: str = "") -> None:
-    con.execute("DELETE FROM work_ast WHERE isolate_id = ? AND agent_id = ?",
-                (isolate_id, agent_id))
+             reported: int, comment: str, lot_number: str = "") -> str:
+    """Record a susceptibility reading, keeping the one it replaces.
+
+    This deleted the previous row until the December review, so a value that was
+    corrected left nothing behind: no previous reading, no time, no name. A
+    patient's result is not the laboratory's to erase, and a laboratory that
+    cannot show what a result used to say cannot answer a query about it.
+
+    It is also called while the page renders, not from a button, so returning
+    early when nothing changed is what keeps one reading from being rewritten
+    on every interaction.
+    """
+    incoming = {"method": method, "raw_value": raw_value, "category": category,
+                "breakpoint_id": breakpoint_id, "reported": int(reported),
+                "comment": comment, "lot_number": lot_number}
+    current = db.one(con, """SELECT * FROM work_ast
+                             WHERE isolate_id = ? AND agent_id = ? AND superseded_at = ''
+                             ORDER BY recorded_at DESC LIMIT 1""", (isolate_id, agent_id))
+    if current:
+        changed = [f for f in AST_FIELDS
+                   if str(current.get(f, "")) != str(incoming[f])]
+        if not changed:
+            return current["ast_id"]
+        con.execute("""UPDATE work_ast SET superseded_at = ?, superseded_by = ?
+                       WHERE ast_id = ?""", (now(), decided_by, current["ast_id"]))
+        log(con, case_id, "ast_changed",
+            f"{agent_id} on {isolate_id}: " + "; ".join(
+                f"{f} {current.get(f, '')!r} to {incoming[f]!r}" for f in changed),
+            breakpoint_id, decided_by)
+
+    ast_id = _id("AST")
     con.execute("""INSERT INTO work_ast (ast_id, isolate_id, case_id, panel_id, agent_id,
                                          method, raw_value, category, breakpoint_id,
                                          decided_by, reported, comment, recorded_at,
                                          lot_number)
                    VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
-                (_id("AST"), isolate_id, case_id, panel_id, agent_id, method, raw_value,
+                (ast_id, isolate_id, case_id, panel_id, agent_id, method, raw_value,
                  category, breakpoint_id, decided_by, reported, comment, now(), lot_number))
     con.commit()
+    return ast_id
 
 
 def ast_results(con, isolate_id: str) -> list:
-    return db.rows(con, "SELECT * FROM work_ast WHERE isolate_id = ? ORDER BY agent_id",
-                   (isolate_id,))
+    """The reading that stands for each agent. Superseded rows are history."""
+    return db.rows(con, """SELECT * FROM work_ast
+                           WHERE isolate_id = ? AND superseded_at = ''
+                           ORDER BY agent_id""", (isolate_id,))
+
+
+def ast_history(con, isolate_id: str, agent_id: str = "") -> list:
+    """Every reading recorded for an agent, newest first, superseded ones included."""
+    sql = "SELECT * FROM work_ast WHERE isolate_id = ?"
+    params = [isolate_id]
+    if agent_id:
+        sql += " AND agent_id = ?"
+        params.append(agent_id)
+    return db.rows(con, sql + " ORDER BY recorded_at DESC", params)
 
 
 class ReleaseRefused(Exception):
@@ -171,7 +247,7 @@ class ReleaseRefused(Exception):
 
 
 def save_report(con, case_id: str, body: str, actor: str = "", ref=None,
-                acknowledged: bool = False) -> str:
+                acknowledged: bool = False, generated_body: str | None = None) -> str:
     """Issue a report.
 
     The check lives here, in the service, not in the screen. Hiding a button
@@ -185,8 +261,21 @@ def save_report(con, case_id: str, body: str, actor: str = "", ref=None,
         verdicts = _release.evaluate(ref, con, case(con, case_id))
         settled = {e["rule_ref"] for e in events(con, case_id)
                    if e["step"] in ("release_gate", "override")}
-        open_gates = [v["gate"] for v in verdicts
+        still_open = [v for v in verdicts
                       if v["state"] != "pass" and v["gate"] not in settled]
+        # A gate the reference table marks as blocking without override is not
+        # passed by an acknowledgement. Until the December review every gate was
+        # treated as overridable, so a name in the sidebar released a case over
+        # failed QC or unapproved rules.
+        unpassable = [v["gate"] for v in still_open
+                      if v["state"] == "block" and not v["override_allowed"]]
+        if unpassable:
+            raise ReleaseRefused(
+                "these release gates cannot be passed by a signature: " +
+                ", ".join(unpassable) +
+                ". The reference table marks them as blocking without override, so the "
+                "condition itself has to be met before this report can be issued.")
+        open_gates = [v["gate"] for v in still_open]
         if open_gates:
             if not acknowledged or not actor.strip():
                 raise ReleaseRefused(
@@ -195,12 +284,43 @@ def save_report(con, case_id: str, body: str, actor: str = "", ref=None,
             log(con, case_id, "release_gate",
                 "issued with open gates, acknowledged by " + actor + ": " +
                 ", ".join(open_gates), "acknowledged_open_gates", actor)
+    # A report that was typed over is not the report the engines built. The
+    # difference is recorded here, in the service, because the screen cannot be
+    # trusted to report its own editing.
+    edited_lines = []
+    if generated_body is not None:
+        edited_lines = _body_difference(generated_body, body)
+        if edited_lines and not actor.strip():
+            raise ReleaseRefused(
+                "the report text was edited by hand. An edited report can only be issued "
+                "by a named person, because the edit is recorded against that name.")
     report_id = _id("REP")
-    con.execute("""INSERT INTO work_report (report_id, case_id, body, issued_at, issued_by)
-                   VALUES (?,?,?,?,?)""", (report_id, case_id, body, now(), actor))
+    con.execute("""INSERT INTO work_report
+                       (report_id, case_id, body, issued_at, issued_by, generated_body)
+                   VALUES (?,?,?,?,?,?)""",
+                (report_id, case_id, body, now(), actor,
+                 generated_body if generated_body is not None else body))
     con.commit()
+    if edited_lines:
+        log(con, case_id, "report_edited",
+            f"the issued text differs from the generated report in {len(edited_lines)} "
+            f"line(s): " + "; ".join(edited_lines[:6]),
+            "hand_edited_report", actor)
     log(con, case_id, "reported", "final report issued", actor=actor)
     return report_id
+
+
+def _body_difference(generated: str, issued: str) -> list:
+    """A short, readable account of how an issued report differs from the built one."""
+    changes = []
+    for line in difflib.unified_diff(generated.splitlines(), issued.splitlines(), n=0,
+                                     lineterm=""):
+        if line.startswith("+++") or line.startswith("---") or line.startswith("@@"):
+            continue
+        if line.startswith(("+", "-")) and line[1:].strip():
+            mark = "added" if line.startswith("+") else "removed"
+            changes.append(f"{mark}: {line[1:].strip()[:90]}")
+    return changes
 
 
 def reports(con, case_id: str) -> list:
@@ -226,6 +346,49 @@ def record_qc(con, qc_id: str, target_type: str, target_id: str, outcome: str,
                  expiry, outcome, observed, action, qc_rule_id))
     con.commit()
     return qc_result_id
+
+
+def record_phenotype(con, case_id: str, isolate_id: str, phenotype_id: str,
+                     screen: str, confirmation: str, note: str = "",
+                     actor: str = "") -> str:
+    """What the bench looked for on this isolate and what it found.
+
+    One row per isolate and phenotype, rewritten as the work goes on: the screen
+    is read first and the confirmation follows it.
+    """
+    existing = db.one(con, """SELECT pheno_id FROM work_phenotype
+                              WHERE isolate_id = ? AND phenotype_id = ?""",
+                      (isolate_id, phenotype_id))
+    pheno_id = existing["pheno_id"] if existing else _id("PHE")
+    if existing:
+        con.execute("""UPDATE work_phenotype SET screen = ?, confirmation = ?, note_en = ?,
+                                                 recorded_by = ?, recorded_at = ?
+                       WHERE pheno_id = ?""",
+                    (screen, confirmation, note, actor, now(), pheno_id))
+    else:
+        con.execute("""INSERT INTO work_phenotype (pheno_id, case_id, isolate_id, phenotype_id,
+                                                   screen, confirmation, note_en,
+                                                   recorded_by, recorded_at)
+                       VALUES (?,?,?,?,?,?,?,?,?)""",
+                    (pheno_id, case_id, isolate_id, phenotype_id, screen, confirmation,
+                     note, actor, now()))
+    log(con, case_id, "phenotype",
+        f"{phenotype_id} on {isolate_id}: screen {screen}, confirmation {confirmation}",
+        phenotype_id, actor)
+    con.commit()
+    return pheno_id
+
+
+def phenotypes(con, isolate_id: str) -> list:
+    return db.rows(con, "SELECT * FROM work_phenotype WHERE isolate_id = ? ORDER BY phenotype_id",
+                   (isolate_id,))
+
+
+def confirmed_phenotypes(con, isolate_id: str) -> list:
+    """Only the ones a person recorded as confirmed. A positive screen is not one."""
+    return db.rows(con, """SELECT * FROM work_phenotype
+                           WHERE isolate_id = ? AND confirmation = 'confirmed'
+                           ORDER BY phenotype_id""", (isolate_id,))
 
 
 def qc_results(con, target_type: str = "", target_id: str = "") -> list:

@@ -23,10 +23,25 @@ def actor() -> str:
 
 
 def actor_box() -> str:
+    """The name written onto every signature in the program.
+
+    It is a typed label and nothing checks who typed it. The program used to
+    call it "Signed in as", which reads as a sign-in and is not one: there are
+    no accounts, no roles and no password anywhere in this build, so a release
+    signature, a gate override and a rule approval all carry whatever was typed
+    here. Saying so plainly is the least that can be done until the laboratory
+    decides how people are to sign in.
+    """
     with st.sidebar:
-        name = st.text_input("Signed in as", value=actor(),
-                             placeholder="your name, e.g. Dr Ahmed")
+        name = st.text_input("Who is at the bench", value=actor(),
+                             placeholder="your name, e.g. Dr Ahmed",
+                             help="This name is written onto every signature the "
+                                  "program records. It is a label, not a sign-in: "
+                                  "nothing here checks who typed it.")
         st.session_state.actor = name
+        if name.strip():
+            st.caption("Signatures recorded in this session carry this name as it "
+                       "was typed.")
     return name
 
 

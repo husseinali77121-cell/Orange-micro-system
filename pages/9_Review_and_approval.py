@@ -29,6 +29,10 @@ LAYERS = {
     "Identification": ("identification", "v_pending_identification_review"),
     "AST intelligence": ("ast", "v_pending_ast_review"),
     "QC and reporting": ("qc", "v_pending_qc_review"),
+    # The editions and the precedence order the rest of the data cites. They
+    # carry review_date and reviewed_by like every other scientific row and
+    # belonged to no layer, so nothing could vouch for them.
+    "Sources and hierarchy": ("sources", "v_pending_sources_review"),
 }
 
 cols = st.columns(len(LAYERS))
@@ -64,22 +68,56 @@ st.divider()
 name = st.text_input("Approved by", value=state.actor(),
                      placeholder="Hussein (scientific officer)")
 when = st.date_input("Approval date", value=date.today())
-confirm = st.checkbox(f"I have reviewed the {choice} rows and I approve them as conforming "
-                      f"to the current guidelines")
+# One table at a time, and the number is typed rather than ticked. A layer can
+# hold 889 rows, and a single tick over all of them is a signature on a count
+# nobody read.
+waiting = {c["table"]: c["unsigned"] for c in counts if c["unsigned"]}
+if not waiting:
+    st.success(f"Every row in {choice} that is waiting for a signature has one.")
+    table = ""
+else:
+    table = st.selectbox("Which table is being signed",
+                         [f"{t} ({n} rows)" for t, n in waiting.items()]).split(" (")[0]
+    said = st.number_input(f"How many rows of {table} are you signing?", min_value=0,
+                           step=1, value=0,
+                           help="Type the number you have read. It has to match the "
+                                "number waiting, or nothing is signed.")
+    confirm = st.checkbox(f"I have read these {waiting[table]} rows of {table} and I "
+                          f"approve them as conforming to the current guidelines")
 
 c1, c2 = st.columns([1, 3])
-if c1.button("Approve this layer", type="primary", disabled=not (name.strip() and confirm)):
-    total = 0
-    for c in counts:
-        total += approve_rows.approve_table(c["table"], name.strip(), when.isoformat())
-    result = subprocess.run([sys.executable, "db/build_db.py"], capture_output=True, text=True)
-    st.success(f"{total} rows approved by {name} on {when.isoformat()}, "
-               f"one audit row written for each.")
-    st.code(result.stdout[-1500:] or result.stderr[-1500:])
-    st.cache_resource.clear()
+if table and c1.button(f"Approve {table}", type="primary",
+                       disabled=not (name.strip() and confirm)):
+    try:
+        total = approve_rows.approve_table(table, name.strip(), when.isoformat(),
+                                           expected=int(said))
+    except ValueError as exc:
+        st.error(str(exc))
+    else:
+        result = subprocess.run([sys.executable, "db/build_db.py"],
+                                capture_output=True, text=True)
+        st.success(f"{total} rows of {table} approved by {name} on {when.isoformat()}, "
+                   f"one audit row written for each.")
+        st.code(result.stdout[-1500:] or result.stderr[-1500:])
+        st.cache_resource.clear()
 
-if c2.button("Undo the approval of this layer"):
-    cleared = sum(approve_rows.revoke_table(c["table"]) for c in counts)
-    subprocess.run([sys.executable, "db/build_db.py"], capture_output=True, text=True)
-    st.warning(f"{cleared} rows unsigned again, and their audit rows removed.")
-    st.cache_resource.clear()
+with c2.expander("Withdraw the approval of this layer"):
+    st.caption("Withdrawing is itself an act on the record: the signature it reverses "
+               "stays in the audit file and the withdrawal is written beside it.")
+    why = st.text_input("Why is the approval being withdrawn?",
+                        placeholder="e.g. the CLSI table this layer was signed against "
+                                    "has been superseded")
+    sure = st.checkbox(f"I am withdrawing my approval of the {choice} rows, in my own name")
+    if st.button("Withdraw the approval", type="secondary",
+                 disabled=not (name.strip() and why.strip() and sure)):
+        try:
+            cleared = sum(approve_rows.revoke_table(c["table"], name.strip(),
+                                                   when.isoformat(), why.strip())
+                          for c in counts)
+        except ValueError as exc:
+            st.error(str(exc))
+        else:
+            subprocess.run([sys.executable, "db/build_db.py"], capture_output=True, text=True)
+            st.warning(f"{cleared} signatures withdrawn by {name}. Each one is recorded; "
+                       f"nothing was removed from the audit file.")
+            st.cache_resource.clear()

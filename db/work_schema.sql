@@ -97,9 +97,17 @@ CREATE TABLE IF NOT EXISTS work_id_step (
     result     TEXT NOT NULL DEFAULT '',
     next_node  TEXT NOT NULL DEFAULT '',
     recorded_at TEXT NOT NULL,
-    recorded_by TEXT NOT NULL DEFAULT ''
+    recorded_by TEXT NOT NULL DEFAULT '',
+    -- A step that was taken back. The row stays: a test was done on a patient's
+    -- isolate and the record of it is not the laboratory's to erase. Until the
+    -- December review "go back one step" deleted it outright, with no name.
+    withdrawn_at TEXT NOT NULL DEFAULT '',
+    withdrawn_by TEXT NOT NULL DEFAULT '',
+    withdrawn_why TEXT NOT NULL DEFAULT ''
 );
 
+-- A susceptibility result. A row is never rewritten: a new reading supersedes
+-- the old one, which stays with the time and the name of whoever replaced it.
 CREATE TABLE IF NOT EXISTS work_ast (
     ast_id        TEXT PRIMARY KEY,
     isolate_id    TEXT NOT NULL,
@@ -114,15 +122,21 @@ CREATE TABLE IF NOT EXISTS work_ast (
     decided_by    TEXT NOT NULL DEFAULT '',
     reported      INTEGER NOT NULL DEFAULT 1,
     comment       TEXT NOT NULL DEFAULT '',
-    recorded_at   TEXT NOT NULL
+    recorded_at   TEXT NOT NULL,
+    superseded_at TEXT NOT NULL DEFAULT '',
+    superseded_by TEXT NOT NULL DEFAULT ''
 );
 
+-- body is what left the laboratory. generated_body is what the engines built
+-- from the record. They differ only when somebody edited the text by hand, and
+-- keeping both is what makes that edit visible afterwards.
 CREATE TABLE IF NOT EXISTS work_report (
-    report_id   TEXT PRIMARY KEY,
-    case_id     TEXT NOT NULL,
-    body        TEXT NOT NULL,
-    issued_at   TEXT NOT NULL,
-    issued_by   TEXT NOT NULL DEFAULT ''
+    report_id      TEXT PRIMARY KEY,
+    case_id        TEXT NOT NULL,
+    body           TEXT NOT NULL,
+    issued_at      TEXT NOT NULL,
+    issued_by      TEXT NOT NULL DEFAULT '',
+    generated_body TEXT NOT NULL DEFAULT ''
 );
 
 -- Every bench action, in order. This is the table an external system reads to
@@ -206,3 +220,26 @@ CREATE TABLE IF NOT EXISTS work_ast_release (
 
 CREATE INDEX IF NOT EXISTS ix_override_case ON work_override(case_id);
 CREATE INDEX IF NOT EXISTS ix_astrel_isolate ON work_ast_release(isolate_id);
+
+-- A resistance phenotype looked for on an isolate: what the screen showed and
+-- what the confirmation showed. 21 phenotypes are described in the reference
+-- tables, 10 critical result rules and 13 reporting rules key on one, and until
+-- the December review the bench had nowhere to write one down, so every one of
+-- those rules was unreachable. A screen that was read is a finding whatever it
+-- showed, so a negative screen is recorded too.
+CREATE TABLE IF NOT EXISTS work_phenotype (
+    pheno_id     TEXT PRIMARY KEY,
+    case_id      TEXT NOT NULL,
+    isolate_id   TEXT NOT NULL,
+    phenotype_id TEXT NOT NULL,
+    screen       TEXT NOT NULL DEFAULT 'not_done'
+                 CHECK (screen IN ('not_done','positive','negative','equivocal')),
+    confirmation TEXT NOT NULL DEFAULT 'not_done'
+                 CHECK (confirmation IN ('not_done','pending','confirmed','excluded')),
+    note_en      TEXT NOT NULL DEFAULT '',
+    recorded_by  TEXT NOT NULL DEFAULT '',
+    recorded_at  TEXT NOT NULL
+);
+
+CREATE UNIQUE INDEX IF NOT EXISTS ix_pheno_isolate
+    ON work_phenotype(isolate_id, phenotype_id);

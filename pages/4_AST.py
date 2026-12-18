@@ -62,15 +62,6 @@ def acknowledge(scope: str, decision, key: str) -> bool:
     return False
 
 
-# ---- may this isolate be tested at all ------------------------------------
-isolate_decision = rules.ast_for_isolate(ref, organism["organism_id"], spec["specimen_group"])
-if isolate_decision.blocked:
-    st.markdown("#### This organism, from this site")
-    if not acknowledge("ast_for_isolate", isolate_decision, "isolate"):
-        st.stop()
-elif isolate_decision.state == rules.CONDITIONAL:
-    st.warning(f"{isolate_decision.reason}  \n*{isolate_decision.rule_ref}*")
-
 if iso["id_status"] == "needs_confirmation":
     st.warning("This identification is not confirmed. Susceptibility may be set up, but "
                "neither the organism nor its results are reported until it is.")
@@ -80,6 +71,19 @@ if not panel:
     st.error("No panel covers this organism at this site. Nothing is tested blind.")
     st.stop()
 group_id = panel[0]["group_id"]
+
+# ---- may this isolate be tested at all ------------------------------------
+# Asked once the AST group is known, because a reporting rule that forbids a
+# susceptibility report can be written against the group and not only against
+# the organism.
+isolate_decision = rules.ast_for_isolate(ref, organism["organism_id"],
+                                         spec["specimen_group"], group_id)
+if isolate_decision.blocked:
+    st.markdown("#### This organism, from this site")
+    if not acknowledge("ast_for_isolate", isolate_decision, "isolate"):
+        st.stop()
+elif isolate_decision.state == rules.CONDITIONAL:
+    st.warning(f"{isolate_decision.reason}  \n*{isolate_decision.rule_ref}*")
 
 methods = engine.ast_methods(ref, group_id)
 mcol1, mcol2 = st.columns([2, 3])
@@ -116,7 +120,7 @@ released = rules.released_agents(work, iso["isolate_id"])
 st.markdown("#### Panel")
 for agent in panel:
     aid = agent["agent_id"]
-    policy = rules.agent_policy(ref, organism["organism_id"], aid, agent)
+    policy = rules.agent_policy(ref, organism["organism_id"], aid, agent, method_row)
     report = rules.report_policy(ref, agent)
     flags = rules.patient_flags(ref, aid, spec["specimen_group"], factors)
     worst = rules.worst_flag(flags)
@@ -160,9 +164,39 @@ for agent in panel:
                               value=saved.get(aid, {}).get("raw_value", ""),
                               placeholder="mm" if method == "disk_diffusion" else "mg/L",
                               label_visibility="collapsed")
-        if not bps:
+
+        # Where the agent carries more than one reading for this organism and
+        # method, such as cefuroxime oral against cefuroxime parenteral, the
+        # bench says which one the report is for. Nothing is read until it does.
+        choices = engine.distinct_breakpoints(bps)
+        if len(choices) > 1:
+            labels = {(c["applies_to_note"] or c["breakpoint_id"]): c for c in choices}
+            chosen = c2.selectbox(
+                "Which breakpoint", ["(choose)"] + list(labels),
+                key=f"bp-{aid}",
+                help="This agent is published more than once for this organism and "
+                     "method. The categories differ, so the reading cannot be placed "
+                     "until the right one is named.")
+            bps = [labels[chosen]] if chosen in labels else []
+            unnamed = ", ".join(labels) if not bps else ""
+        else:
+            unnamed = ""
+
+        if unnamed:
             result = {"category": "undetermined",
-                      "why": f"no breakpoint for this agent with {method}"}
+                      "why": f"this agent is published {len(choices)} ways for this "
+                             f"organism and method ({unnamed}); the reading cannot be "
+                             f"placed until the one this report is for is named"}
+            bp_id = ""
+        elif not bps:
+            elsewhere = engine.breakpoint_sites(ref, organism["organism_id"], aid, method)
+            if elsewhere:
+                why = (f"a breakpoint is published for {', '.join(sorted(elsewhere))} only, "
+                       f"and this specimen is {spec['specimen_group']}, so the reading "
+                       f"cannot be interpreted")
+            else:
+                why = f"no breakpoint for this agent with {method}"
+            result = {"category": "undetermined", "why": why}
             bp_id = ""
         elif value.strip():
             result = engine.interpret(bps[0], value)
@@ -175,6 +209,8 @@ for agent in panel:
         c4.caption(result["why"])
 
         notes = []
+        if policy.state == rules.CONDITIONAL:
+            notes.append(policy.reason)
         if signed_off:
             notes.append(f"Tested against {policy.rule_ref} by explicit acknowledgement.")
         for f in flags:
@@ -206,30 +242,79 @@ for agent in panel:
                 st.caption("Recorded for the laboratory and never printed.")
 
         if value.strip() and result["category"]:
+            # save_ast supersedes rather than replaces, and returns early when
+            # nothing changed, so this does not rewrite the row on every rerun.
             cases.save_ast(work, case["case_id"], iso["isolate_id"], agent["panel_id"], aid,
                            method, value, result["category"], bp_id, state.actor(),
                            1 if on_report else 0, "; ".join(notes), lot)
+        earlier = [h for h in cases.ast_history(work, iso["isolate_id"], aid)
+                   if h["superseded_at"]]
+        if earlier:
+            st.caption("Earlier readings: " + "; ".join(
+                f"{h['raw_value']} {h['category']} "
+                f"(replaced by {h['superseded_by'] or 'nobody named'} "
+                f"{h['superseded_at'][:16].replace('T', ' ')})" for h in earlier[:3]))
 
 st.divider()
+st.markdown("#### Phenotypes looked for on this isolate")
+st.caption("A rule that depends on a phenotype is in force only once the confirmation is "
+           "recorded here. A positive screen on its own holds the result; it does not "
+           "change it.")
+recorded = {r["phenotype_id"]: r for r in cases.phenotypes(work, iso["isolate_id"])}
+SCREENS = ["not_done", "positive", "negative", "equivocal"]
+CONFIRMS = ["not_done", "pending", "confirmed", "excluded"]
+for pheno in db.rows(ref, "SELECT * FROM resistance_phenotype WHERE group_id = ?", (group_id,)):
+    have = recorded.get(pheno["phenotype_id"], {})
+    with st.expander(f"{pheno['name_en']}"
+                     + (f" — screen {have['screen']}, confirmation {have['confirmation']}"
+                        if have else "")):
+        st.caption(f"Screen: {pheno['screening_test_en']}")
+        st.caption(f"Confirm: {pheno['confirmation_test_en']}")
+        st.caption(f"On the report: {pheno['reporting_consequence_en']}")
+        if pheno["detectable_in_house"] != "yes":
+            st.caption(f"The laboratory has not recorded that it can detect this in house "
+                       f"({pheno['detectable_in_house']}).")
+        pc1, pc2 = st.columns(2)
+        screen = pc1.selectbox("Screen", SCREENS, key=f"scr-{pheno['phenotype_id']}",
+                               index=SCREENS.index(have.get("screen", "not_done")))
+        confirm = pc2.selectbox("Confirmation", CONFIRMS, key=f"cnf-{pheno['phenotype_id']}",
+                                index=CONFIRMS.index(have.get("confirmation", "not_done")))
+        pnote = st.text_input("What was seen", value=have.get("note_en", ""),
+                              key=f"pn-{pheno['phenotype_id']}")
+        if st.button("Record this phenotype", key=f"pb-{pheno['phenotype_id']}",
+                     disabled=not state.actor()):
+            cases.record_phenotype(work, case["case_id"], iso["isolate_id"],
+                                   pheno["phenotype_id"], screen, confirm, pnote,
+                                   state.actor())
+            st.rerun()
+        if not state.actor():
+            st.caption("Put your name in the sidebar first: the signature is the record.")
+
 st.markdown("#### Reporting rules in force on this isolate")
+st.caption("In force means the rule's scope matches this isolate. What each one does to the "
+           "result is stated, and a rule the engine does not carry out says so.")
+in_force = {item["rule"]["ast_rule_id"]: item for item in
+            rules.reporting_actions(ref, work, iso["isolate_id"], organism["organism_id"],
+                                    group_id, spec["specimen_group"])}
 for r in engine.reporting_rules(ref, organism["organism_id"], group_id,
                                 spec["specimen_group"]):
-    applied = {"force_not_reported": "applied: nothing is reported for this isolate",
-               "suppress_agent": "applied: the agent is held off the report",
-               "force_resistant": "applied by the intrinsic resistance table",
-               "require_confirmation": "the confirmation is asked for before release",
-               "notify_clinician": "handled on the release page as a telephone call",
-               "release_agent": "allows a held agent to be released",
-               "add_comment": "printed with the result",
-               "refer_out": "the isolate is referred"}.get(r["action"], "")
+    item = in_force.get(r["ast_rule_id"])
+    if item:
+        does = rules.ENFORCED_ACTIONS.get(r["action"]) or \
+            rules.UNENFORCED_ACTIONS.get(r["action"], "")
+        where = "in force now" if r["action"] in rules.ENFORCED_ACTIONS else "not carried out here"
+        agents = ", ".join(sorted(item["agents"])) if item["agents"] else "the whole isolate"
+        tail = f"{where} — {does} ({agents})"
+    elif r["scope_type"] == "phenotype":
+        tail = "waits on the phenotype being confirmed above"
+    elif r["scope_type"] == "all":
+        tail = ("states a condition the engine checks elsewhere "
+                "(intrinsic resistance, growth, breakpoint, approval)")
+    else:
+        tail = "listed for the laboratory; its scope does not match this isolate"
     st.markdown(f'<div class="om-card"><b>{r["ast_rule_id"]}</b> · {r["condition_en"]}<br>'
                 f'<span style="color:#55606E">{r["action"]} {r["action_target"]} — '
-                f'{applied}</span></div>', unsafe_allow_html=True)
-
-st.markdown("#### Phenotypes to look for")
-for p in db.rows(ref, "SELECT * FROM resistance_phenotype WHERE group_id = ?", (group_id,)):
-    st.caption(f"**{p['name_en']}** · screen: {p['screening_test_en']} · "
-               f"confirm: {p['confirmation_test_en']} · {p['reporting_consequence_en']}")
+                f'{tail}</span></div>', unsafe_allow_html=True)
 
 if st.button("Susceptibility finished, go to the release gate", type="primary"):
     cases.set_status(work, case["case_id"], "ast", state.actor())

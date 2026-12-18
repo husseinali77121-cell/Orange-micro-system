@@ -31,17 +31,23 @@ def _gate_rows(ref) -> dict:
 
 
 def _targets_used(ref, work, case: dict) -> list:
-    """Every medium, method, reagent and stain this case's result rests on."""
+    """Every medium, method, reagent and stain this case's result rests on.
+
+    (kind, id, lot). The lot is what the work was actually done on, so that QC
+    coverage can be asked about that lot and not merely about the target. Until
+    the December review only media carried their lot here, and work_ast.lot_number
+    was never used at all.
+    """
     out = []
     for plate in cases.plates(work, case["case_id"]):
-        out.append(("medium", plate["media_id"]))
+        out.append(("medium", plate["media_id"], (plate["lot_number"] or "").strip()))
     for iso in cases.isolates(work, case["case_id"]):
         for step in cases.id_steps(work, iso["isolate_id"]):
             if step["test_id"]:
                 row = db.one(ref, "SELECT test_class FROM identification_test WHERE test_id = ?",
                              (step["test_id"],))
                 kind = "stain" if row and row["test_class"] == "microscopy" else "reagent"
-                out.append((kind, step["test_id"]))
+                out.append((kind, step["test_id"], ""))
         for result in cases.ast_results(work, iso["isolate_id"]):
             group = db.one(ref, "SELECT group_id FROM ast_group_member WHERE organism_id = ?",
                            (iso["organism_id"],))
@@ -49,7 +55,8 @@ def _targets_used(ref, work, case: dict) -> list:
                 method = db.one(ref, "SELECT method_id FROM ast_method WHERE group_id = ? "
                                      "AND method = ?", (group["group_id"], result["method"]))
                 if method:
-                    out.append(("ast_method", method["method_id"]))
+                    out.append(("ast_method", method["method_id"],
+                                (result["lot_number"] or "").strip()))
     return sorted(set(out))
 
 
@@ -68,30 +75,55 @@ def _rules_used(ref, work, case: dict) -> list:
         for result in cases.ast_results(work, iso["isolate_id"]):
             if result["breakpoint_id"]:
                 used.append(result["breakpoint_id"])
-    table_of = {"CP": "culture_plan", "GR": "growth_interpretation_rule",
-                "ND": "identification_node", "BP": "breakpoint", "AR": "ast_reporting_rule",
-                "IR": "intrinsic_resistance", "IDE": "identification_entry"}
     out = []
     for rid in sorted(set(used)):
-        prefix = rid.split("-")[0]
-        table = table_of.get(prefix)
-        if table:
+        for table in TABLE_OF.get(rid.split("-")[0], ()):
             out.append((table, rid))
     return out
 
 
+# An id alone does not name a rule. The specimen acceptance rules and the AST
+# reporting rules both number their rows AR-001 upward, and every one of the 37
+# reporting rules shares its id with an acceptance rule, so AR-005 is two
+# different rules with two approval states of their own. This mapped AR to the
+# reporting rules alone, which meant the release gate read the approval of a
+# rule the case had never used. Both are checked, and whichever of them holds
+# the id has to be signed. Neither layer is signed at all in the reference data
+# as it stands, so the gate refused these ids either way; the wrong row would
+# have been read the moment one of the two layers was signed.
+TABLE_OF = {"CP": ("culture_plan",),
+            "GR": ("growth_interpretation_rule",),
+            "ND": ("identification_node",),
+            "BP": ("breakpoint",),
+            "AR": ("acceptance_rules", "ast_reporting_rule"),
+            "IR": ("intrinsic_resistance",),
+            "IDE": ("identification_entry",)}
+
+ID_COLUMN = {"culture_plan": "plan_id", "growth_interpretation_rule": "rule_id",
+             "identification_node": "node_id", "breakpoint": "breakpoint_id",
+             "acceptance_rules": "rule_id", "ast_reporting_rule": "ast_rule_id",
+             "intrinsic_resistance": "ir_id", "identification_entry": "entry_id"}
+
+
 def _unapproved(ref, rules: list) -> list:
-    key = {"culture_plan": "plan_id", "growth_interpretation_rule": "rule_id",
-           "identification_node": "node_id", "breakpoint": "breakpoint_id",
-           "ast_reporting_rule": "ast_rule_id", "intrinsic_resistance": "ir_id",
-           "identification_entry": "entry_id"}
-    bad = []
+    """The ids whose rule is not signed. An id no table carries is not signed.
+
+    Where a prefix belongs to more than one table, only the tables that hold
+    the id are judged: an acceptance rule numbered past the reporting rules is
+    not unapproved for being absent from the other table.
+    """
+    found, bad = {}, []
     for table, rid in rules:
         row = db.one(ref, f"SELECT review_date, reviewed_by FROM {table} "
-                          f"WHERE {key[table]} = ?", (rid,))
-        if not row or not row["review_date"].strip() or not row["reviewed_by"].strip():
+                          f"WHERE {ID_COLUMN[table]} = ?", (rid,))
+        if row is None:
+            found.setdefault(rid, False)
+            continue
+        found[rid] = True
+        if not row["review_date"].strip() or not row["reviewed_by"].strip():
             bad.append(rid)
-    return bad
+    bad += [rid for rid, seen in found.items() if not seen]
+    return sorted(set(bad))
 
 
 def latest_qc(work, target_type: str, target_id: str):
@@ -112,10 +144,14 @@ def evaluate(ref, work, case: dict) -> list:
             return
         verdicts.append({"gate": gate, "state": state, "detail": detail,
                          "rule": rule, "severity": rule["severity"],
-                         # Every gate can be passed by a named person saying so.
-                         # What the data decides is who the screen names, not
-                         # whether a signature is possible at all.
-                         "override_allowed": True,
+                         # release_rule.override_allowed, as the data says it.
+                         # This was hard-coded True until the December review, so
+                         # a name in the sidebar passed gates the table marks as
+                         # never passable - qc_passed and rules_approved among
+                         # them. Answering a gate that asks a question is not an
+                         # override: that is settling it, and it stays open to a
+                         # named person with an answer.
+                         "override_allowed": bool(rule["override_allowed"]),
                          "override_by": rule["override_by_en"] or
                                         rules.SPECIALIST_ACKNOWLEDGEMENT})
 
@@ -167,9 +203,8 @@ def evaluate(ref, work, case: dict) -> list:
 
     # 4. and 5. the controls
     targets = _targets_used(ref, work, case)
-    lots = {(p["media_id"]): p["lot_number"] for p in cases.plates(work, case["case_id"])}
-    unknown_strain, not_covered, failed_qc = [], [], []
-    for target_type, target_id in targets:
+    unknown_strain, not_covered, failed_qc, part_covered = [], [], [], []
+    for target_type, target_id, lot in targets:
         sched = db.rows(ref, "SELECT * FROM qc_schedule WHERE target_type = ? AND target_id = ?",
                         (target_type, target_id))
         if any(s["strain_available"] != "yes" for s in sched) or not sched:
@@ -179,8 +214,9 @@ def evaluate(ref, work, case: dict) -> list:
             failed_qc.append(f"{target_type} {target_id}")
             continue
         # The lot the work was actually done on, not merely the last control run.
-        cover = rules.qc_cover(ref, work, target_type, target_id,
-                               lots.get(target_id, "") if target_type == "medium" else "")
+        cover = rules.qc_cover(ref, work, target_type, target_id, lot)
+        if cover.state == rules.CONDITIONAL:
+            part_covered.append(f"{target_type} {target_id}: {cover.reason}")
         if cover.state == rules.BLOCK:
             not_covered.append(f"{target_type} {target_id}: {cover.reason}")
     missing_qc = not_covered
@@ -201,18 +237,41 @@ def evaluate(ref, work, case: dict) -> list:
         elif missing_qc:
             add("qc_passed", "block", " | ".join(missing_qc[:4]) +
                 (" ..." if len(missing_qc) > 4 else ""))
+        elif part_covered:
+            # Partial cover is not cover. Only BLOCK was collected until the
+            # December review, so a conditional cover passed this gate in silence.
+            add("qc_passed", "ask", " | ".join(part_covered[:4]) +
+                (" ..." if len(part_covered) > 4 else ""))
         else:
             add("qc_passed", "pass",
                 f"All {len(targets)} targets are covered by a passing control on the lot "
                 f"that was used, within its interval.")
 
     # 6. the identification
-    unconfirmed = [i for i in isolates if i["id_status"] == "needs_confirmation"]
-    if unconfirmed:
-        add("identification_confirmed", "block",
-            f"{len(unconfirmed)} isolate(s) wait on a confirmatory test.")
+    # Six states are allowed on an isolate, and until the December review this
+    # gate read only one of them, so an isolate still in progress, stopped, or
+    # sent away left the gate green.
+    def _by_state(*states):
+        return [i for i in isolates if i["id_status"] in states]
+
+    unconfirmed = _by_state("needs_confirmation")
+    unfinished = _by_state("in_progress")
+    explainable = _by_state("presumptive", "referred", "stopped")
+    if unconfirmed or unfinished:
+        said = []
+        if unconfirmed:
+            said.append(f"{len(unconfirmed)} isolate(s) wait on a confirmatory test")
+        if unfinished:
+            said.append(f"{len(unfinished)} isolate(s) are still being identified")
+        add("identification_confirmed", "block", " and ".join(said) + ".")
+    elif explainable:
+        add("identification_confirmed", "ask",
+            "; ".join(f"{i['isolate_id']}: {i['id_status'].replace('_', ' ')}"
+                      for i in explainable[:4]) +
+            (" ..." if len(explainable) > 4 else "") +
+            ". Say in the report what is being released and what is still to come.")
     elif isolates:
-        add("identification_confirmed", "pass", "No identification waits on confirmation.")
+        add("identification_confirmed", "pass", "Every isolate is identified.")
     else:
         add("identification_confirmed", "pass", "No isolate to confirm.")
 
@@ -230,9 +289,32 @@ def evaluate(ref, work, case: dict) -> list:
         add("breakpoint_present", "pass",
             "Every reported category names the breakpoint it came from.")
 
-    # 8. and 9. the two that a person settles
-    add("phenotype_workup_complete", "ask",
-        "Confirm that any phenotype screened positive has been worked up.")
+    # 9. the one that a person settles
+    # 8. the phenotypes, which the bench can now record. A screen that was read
+    # as positive and never confirmed is the gap this gate was written for, and
+    # it asked the question blindly until the December review.
+    open_screens, confirmed_now = [], []
+    for iso in isolates:
+        for pheno in cases.phenotypes(work, iso["isolate_id"]):
+            name = db.one(ref, "SELECT name_en FROM resistance_phenotype WHERE phenotype_id = ?",
+                          (pheno["phenotype_id"],)) or {}
+            said = f"{iso['isolate_id']} {name.get('name_en', pheno['phenotype_id'])}"
+            if pheno["screen"] in ("positive", "equivocal") and \
+                    pheno["confirmation"] in ("not_done", "pending"):
+                open_screens.append(f"{said}: screen {pheno['screen']}, "
+                                    f"confirmation {pheno['confirmation'].replace('_', ' ')}")
+            elif pheno["confirmation"] == "confirmed":
+                confirmed_now.append(said)
+    if open_screens:
+        add("phenotype_workup_complete", "block", " | ".join(open_screens[:4]) +
+            (" ..." if len(open_screens) > 4 else ""))
+    elif confirmed_now:
+        add("phenotype_workup_complete", "ask",
+            "Confirmed: " + "; ".join(confirmed_now[:4]) +
+            ". Confirm the reporting consequence and the infection control notice.")
+    else:
+        add("phenotype_workup_complete", "ask",
+            "No phenotype was screened on this case. Confirm that none was indicated.")
     add("no_holding_report_rule", "ask",
         "Confirm that the reporting rules in force have been applied, not bypassed.")
 
@@ -255,18 +337,56 @@ def evaluate(ref, work, case: dict) -> list:
     return verdicts
 
 
+#: How the bench writes a stain that showed nothing. A microscopy result is free
+#: text ("gram positive cocci in clusters"), so the negatives are listed and
+#: anything else counts as something seen. Which words the laboratory uses is
+#: Hussein's to settle; until he does, this fails safe by calling an unfamiliar
+#: reading positive rather than silently skipping the telephone call.
+STAIN_NOT_SEEN = ("", "not done", "pending", "negative", "no", "none",
+                  "none seen", "not seen", "no organisms seen", "no organisms",
+                  "no growth", "nil")
+
+
+def _stain_is_positive(result: str) -> bool:
+    return (result or "").strip().lower() not in STAIN_NOT_SEEN
+
+
 def critical_due(ref, work, case: dict) -> list:
-    """Which critical result rules this case has triggered."""
+    """Which critical result rules this case has triggered.
+
+    All four trigger types are read. Until the December review only organism and
+    growth were, so the 10 phenotype rules and the 2 stain rules - the carbapenemase
+    call, the vancomycin resistant enterococcus call, the acid fast stain - were
+    rules nobody could trigger.
+    """
     spec = db.one(ref, "SELECT specimen_group FROM specimen_master WHERE specimen_id = ?",
                   (case["specimen_id"],))
     group = spec["specimen_group"] if spec else ""
     due = []
-    organisms = {i["organism_id"] for i in cases.isolates(work, case["case_id"])
-                 if i["organism_id"]}
+    isolates = cases.isolates(work, case["case_id"])
+    organisms = {i["organism_id"] for i in isolates if i["organism_id"]}
+    phenotypes = set()
+    stains = {}
+    for iso in isolates:
+        phenotypes |= {p["phenotype_id"] for p in cases.confirmed_phenotypes(work,
+                                                                            iso["isolate_id"])}
+        for step in cases.id_steps(work, iso["isolate_id"]):
+            if step["test_id"] and _stain_is_positive(step["result"]):
+                stains[step["test_id"]] = step["result"]
     for rule in db.rows(ref, "SELECT * FROM critical_result"):
-        if rule["trigger_type"] == "organism" and rule["trigger_value"] in organisms:
+        kind, value = rule["trigger_type"], rule["trigger_value"]
+        if kind == "organism" and value in organisms:
             due.append(rule)
-        elif rule["trigger_type"] == "growth" and rule["trigger_value"] == group:
+        elif kind == "phenotype" and value in phenotypes:
+            due.append(rule)
+        elif kind == "stain" and value in stains:
+            # Only a stain that is read as positive, and only where the test the
+            # rule names is the one that was done.
+            row = db.one(ref, """SELECT test_class FROM identification_test
+                                 WHERE test_id = ?""", (value,))
+            if row and row["test_class"] == "microscopy":
+                due.append(rule)
+        elif kind == "growth" and value == group:
             if any(r["growth"] in ("growth", "mixed") for r in
                    cases.reads(work, case["case_id"])):
                 due.append(rule)

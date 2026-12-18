@@ -104,9 +104,17 @@ if not plans:
 chosen_media = []
 for plan in plans:
     media = engine.plan_media(ref, plan["plan_id"])
+    said = {"set_up": "the plan for this specimen",
+            "add_media": "adds plates to whatever else is set up",
+            "replace": "stands in place of the general plan",
+            "process_only": "handling only, no plates of its own"}
     with st.expander(f"{plan['plan_id']} · {plan['indication_en']} "
-                     f"({plan['scope_type']} scope, {plan['plan_action']})",
-                     expanded=plan["plan_action"] != "suppress"):
+                     f"({plan['scope_type']} scope · "
+                     f"{said.get(plan['plan_action'], plan['plan_action'])})",
+                     expanded=True):
+        if plan["plan_action"] == "replace":
+            st.info("This plan takes the place of the general plan for this specimen, "
+                    "so the general plates are not listed.")
         if plan["direct_examination"]:
             st.info(f"Direct examination: {plan['direct_examination']}")
         if plan["processing_en"]:
