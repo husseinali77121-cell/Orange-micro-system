@@ -1,0 +1,39 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+body{margin:0;background:#F4F6FA;font-family:system-ui,Roboto,sans-serif;color:#12294A;display:flex;min-height:100vh;align-items:center;justify-content:center;text-align:center}
+.card{background:#fff;border-radius:22px;box-shadow:0 6px 22px rgba(20,40,75,.10);padding:2rem 1.4rem;margin:1rem;max-width:420px}
+h2{margin:.8rem 0 .3rem}p{margin:.35rem 0;color:#475569;line-height:1.7}
+.ar{direction:rtl}.small{font-size:.85rem;color:#64748B}
+#st{margin-top:1rem;font-weight:700;color:#B45309}
+#st.ok{color:#15803D}
+button{margin-top:1rem;width:100%;min-height:3.2rem;border:0;border-radius:14px;background:#F26322;color:#fff;font-size:1.1rem;font-weight:700}
+button:disabled{opacity:.6}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:#B45309;margin-left:6px}
+.ok .dot{background:#15803D}
+</style></head><body><div class="card">
+<svg width="72" height="72" viewBox="0 0 64 64"><circle cx="32" cy="32" r="29" fill="#fff" stroke="#12294A" stroke-width="4"/><circle cx="32" cy="32" r="22" fill="#F26322"/><circle cx="25" cy="26" r="3.4" fill="#FFE0B2"/><circle cx="38" cy="24" r="2.4" fill="#FFE0B2"/><circle cx="35" cy="37" r="4" fill="#FFE0B2"/></svg>
+<h2>مفيش إنترنت</h2>
+<p>التطبيق محتاج إنترنت عشان يشتغل، وهيرجع لوحده أول ما النت يرجع.</p>
+<p class="small">الحالة اللي كنت شغال عليها ممكن ماتكونش موجودة بعد رجوع الاتصال.</p>
+<p class="small" dir="ltr">No internet connection. The app reconnects automatically.</p>
+<div id="st"><span class="dot"></span><span id="msg">مستني النت يرجع...</span></div>
+<button id="b" onclick="check(true)">حاول تاني</button>
+</div>
+<script>
+var APP="https://__APP_HOST__/?embed=true", busy=false;
+function check(manual){
+  if(busy) return; busy=true;
+  var b=document.getElementById('b'), m=document.getElementById('msg');
+  if(manual){b.disabled=true; m.textContent='بنشوف الاتصال...';}
+  var c=new AbortController(); var t=setTimeout(function(){c.abort();},6000);
+  fetch(APP,{mode:'no-cors',cache:'no-store',signal:c.signal}).then(function(){
+    clearTimeout(t); document.getElementById('st').className='ok'; m.textContent='النت رجع، بنفتح التطبيق...';
+    setTimeout(function(){location.href=APP;},600);
+  }).catch(function(){
+    clearTimeout(t); busy=false; b.disabled=false; m.textContent='مستني النت يرجع...';
+  });
+}
+window.addEventListener('online',function(){check(false);});
+setInterval(function(){check(false);},5000);
+</script></body></html>

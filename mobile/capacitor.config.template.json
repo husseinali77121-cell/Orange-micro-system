@@ -1,0 +1,32 @@
+{
+  "appId": "com.orangelab.micro",
+  "appName": "Orange Micro",
+  "webDir": "www",
+  "backgroundColor": "#F4F6FA",
+  "server": {
+    "url": "__APP_URL__",
+    "allowNavigation": ["__APP_HOST__"],
+    "cleartext": false,
+    "errorPath": "index.html"
+  },
+  "android": {
+    "allowMixedContent": false,
+    "backgroundColor": "#F4F6FA",
+    "webContentsDebuggingEnabled": false
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 10000,
+      "launchAutoHide": true,
+      "backgroundColor": "#F4F6FA",
+      "showSpinner": true,
+      "androidSpinnerStyle": "small",
+      "spinnerColor": "#F26322",
+      "launchFadeOutDuration": 250
+    },
+    "SystemBars": {
+      "insetsHandling": "native",
+      "style": "LIGHT"
+    }
+  }
+}
