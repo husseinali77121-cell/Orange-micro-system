@@ -1318,3 +1318,15 @@ def test_b29_the_pages_are_covered_by_a_test_that_runs_them():
     source = open(path, encoding="utf-8").read()
     assert "AppTest" in source and "switch_page" in source, \
         "the page test does not actually run a page"
+
+
+def test_a_panel_never_offers_the_same_agent_twice():
+    """An organism under an all-sites panel and a urine panel used to get each
+    shared agent twice, which crashed the AST page with a duplicate widget key."""
+    from ui import db, engine
+    con = db.reference()
+    organisms = [r[0] for r in con.execute("SELECT DISTINCT organism_id FROM v_organism_panel")]
+    for org in organisms:
+        for site in ("urine", "blood", ""):
+            ids = [a["agent_id"] for a in engine.panel_for(con, org, site)]
+            assert len(ids) == len(set(ids)), f"{org} at {site or 'any site'} repeats an agent"
