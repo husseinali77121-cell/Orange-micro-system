@@ -157,3 +157,65 @@ def test_q5_urine_from_a_drainage_bag_is_still_refused(ref):
     row = db.one(ref, "SELECT * FROM acceptance_rules WHERE rule_id = 'AR-033'")
     assert row["decision"] == "reject"
     assert row["severity"] == "blocking"
+
+
+# ---------------------------------------------------------------------------
+# Question 1 - cefuroxime, published once for the oral route and once for the
+# parenteral one
+# ---------------------------------------------------------------------------
+
+def test_q1_the_two_routes_really_do_disagree(ref):
+    """This is why the question mattered. One reading, two published rows, two
+    different categories. A report that prints the category without the route
+    is telling the clinician something it cannot know."""
+    oral = db.one(ref, "SELECT * FROM breakpoint WHERE breakpoint_id = 'BP-0895'")
+    parenteral = db.one(ref, "SELECT * FROM breakpoint WHERE breakpoint_id = 'BP-0896'")
+    assert oral["applies_to_note"] == "oral"
+    assert parenteral["applies_to_note"] == "parenteral"
+    assert engine.interpret(oral, "20")["category"] == "I"
+    assert engine.interpret(parenteral, "20")["category"] == "S"
+
+    oral_mic = db.one(ref, "SELECT * FROM breakpoint WHERE breakpoint_id = 'BP-0661'")
+    parenteral_mic = db.one(ref, "SELECT * FROM breakpoint WHERE breakpoint_id = 'BP-0662'")
+    assert engine.interpret(oral_mic, "1")["category"] == "S"
+    assert engine.interpret(parenteral_mic, "1")["category"] == "I"
+
+
+def test_q1_both_rows_stay_and_neither_is_chosen_for_the_laboratory(ref):
+    """The answer is not to delete one of them. Both are published, so both are
+    kept and the route is carried with each; collapsing them would be the
+    system choosing a route for the clinician."""
+    rows = engine.breakpoints_for(ref, "ORG-010", "AB-011", "broth_microdilution")
+    routes = {r["applies_to_note"] for r in engine.distinct_breakpoints(rows)}
+    assert routes == {"oral", "parenteral"}, routes
+
+
+def test_q1_rows_that_differ_only_in_their_note_still_collapse(ref):
+    """Two rows with the same numbers are not a choice. Only differing numbers
+    are, or the bench is asked a question with one answer."""
+    rows = engine.breakpoints_for(ref, "ORG-010", "AB-011", "broth_microdilution")
+    twin = dict(rows[0], breakpoint_id="BP-TWIN", applies_to_note="something else")
+    assert len(engine.distinct_breakpoints([rows[0], twin])) == 1
+
+
+def test_q1_the_report_prints_the_route_with_the_agent():
+    """The route is on the breakpoint row, and the report reads it from there.
+    A category printed without it is the bug this answers."""
+    source = open(os.path.join(ROOT, "pages", "5_Report.py"), encoding="utf-8").read()
+    assert "SELECT applies_to_note FROM breakpoint" in source
+    assert 'f"{name} ({route[\'applies_to_note\'].strip()})"' in source
+
+
+def test_q1_the_report_prints_what_the_bench_recorded():
+    """work_ast.comment carries the other route's category now. It was stored
+    and never printed, so the clinician saw one of the two."""
+    source = open(os.path.join(ROOT, "pages", "5_Report.py"), encoding="utf-8").read()
+    assert 'r.get("comment")' in source
+
+
+def test_q1_the_bench_sees_both_categories_before_it_picks_one():
+    """Picking a route with no categories shown is picking blind, and the
+    categories are what make the choice matter."""
+    source = open(os.path.join(ROOT, "pages", "4_AST.py"), encoding="utf-8").read()
+    assert "by_route" in source
+    assert "By the {lab} breakpoint this reading is {cat}." in source

@@ -205,13 +205,26 @@ for agent in panel:
                      "until the right one is named.")
             bps = [labels[chosen]] if chosen in labels else []
             unnamed = ", ".join(labels) if not bps else ""
+            # What the value typed would come out as on each of them. The bench
+            # was asked to pick a route with nothing to pick on, and the other
+            # route's category never reached the report at all, so a clinician
+            # reading "Cefuroxime S" could not tell that the parenteral
+            # breakpoint made the same MIC intermediate.
+            if value.strip():
+                by_route = {lab: engine.interpret(c, value)["category"] or "undetermined"
+                            for lab, c in labels.items()}
+            else:
+                by_route = {}
         else:
             unnamed = ""
+            by_route = {}
 
         if unnamed:
+            spread = ("; ".join(f"{lab}: {cat}" for lab, cat in by_route.items())
+                      if by_route else unnamed)
             result = {"category": "undetermined",
                       "why": f"this agent is published {len(choices)} ways for this "
-                             f"organism and method ({unnamed}); the reading cannot be "
+                             f"organism and method ({spread}); the reading cannot be "
                              f"placed until the one this report is for is named"}
             bp_id = ""
         elif not bps:
@@ -235,6 +248,13 @@ for agent in panel:
         c4.caption(result["why"])
 
         notes = []
+        # The route that was not chosen goes on the report beside the one that
+        # was, because the same reading means different things on the two and
+        # the clinician is the one choosing the route.
+        for lab, cat in by_route.items():
+            if bps and labels.get(lab, {}).get("breakpoint_id") == bps[0]["breakpoint_id"]:
+                continue
+            notes.append(f"By the {lab} breakpoint this reading is {cat}.")
         if policy.state == rules.CONDITIONAL:
             notes.append(policy.reason)
         if signed_off:

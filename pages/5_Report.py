@@ -99,9 +99,26 @@ for iso in cases.isolates(work, case["case_id"]):
                 shown = r["category"]
                 if r.get("forced_by"):
                     shown = f"{r['category']} (rule {r['forced_by']})"
-                lines.append(f"    {agent.get('name_en', r['agent_id']):<32} "
+                # Cefuroxime is published once for the oral route and once for
+                # the parenteral one, and the categories differ: the same MIC
+                # can be susceptible by one and intermediate by the other. The
+                # report printed the category with no route on it, so the
+                # clinician could not tell which of the two they were reading.
+                # The route is on the breakpoint row the reading was placed
+                # against, and it is printed with the agent.
+                name = agent.get("name_en", r["agent_id"])
+                route = engine.db.one(ref, "SELECT applies_to_note FROM breakpoint "
+                                           "WHERE breakpoint_id = ?", (r["breakpoint_id"],))
+                if route and (route["applies_to_note"] or "").strip():
+                    name = f"{name} ({route['applies_to_note'].strip()})"
+                lines.append(f"    {name:<32} "
                              f"{r['raw_value']:>8}  {shown}"
                              + (f"   [{r['report_note']}]" if r.get("report_note") else ""))
+                # work_ast.comment is where the bench records what it saw, the
+                # other route's category among it. It was stored and never
+                # printed.
+                if (r.get("comment") or "").strip():
+                    lines.append(f"      {r['comment'].strip()}")
             lines.append(f"  Method: {results[0]['method']}; interpreted against the "
                          f"approved breakpoint table.")
         lines.append("")
