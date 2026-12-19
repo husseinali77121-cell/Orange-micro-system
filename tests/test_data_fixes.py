@@ -97,15 +97,15 @@ def test_f04_a_refrigerated_specimen_is_processed_rather_than_refused(ref):
         assert row["report_comment_en"].strip(), rule_id
 
 
-def test_f04_the_only_csf_rule_that_refuses_is_the_one_waiting_on_a_decision(ref):
-    """AR-032 refuses CSF drawn from the drainage bag, with no override. A bag
-    specimen is genuinely not representative, but refusing a spinal tap outright
-    is a laboratory decision, not one to settle here. This pins it so that no
-    second CSF rejection is added without anybody noticing."""
+def test_f04_no_csf_rule_refuses_the_specimen(ref):
+    """This pinned AR-032 while the laboratory had not decided it. It has since:
+    bag fluid is cultured with a caveat on the report, because a spinal tap
+    cannot be taken again. So no rule on this specimen refuses it now, and the
+    caveat itself is tested in tests/test_seven_questions.py."""
     refuse = sorted(r["rule_id"] for r in
                     db.rows(ref, "SELECT * FROM acceptance_rules WHERE scope_value='csf_cns'")
                     if r["decision"] == "reject")
-    assert refuse == ["AR-032"], refuse
+    assert refuse == [], refuse
 
 
 # ---------------------------------------------------------------------------
@@ -250,7 +250,11 @@ def test_the_number_of_agents_offered_without_a_breakpoint_does_not_grow(ref):
             if pa["report_mode"] == "suppress" or (organism, pa["agent_id"]) in forced:
                 continue
             loose += 1
-    assert loose <= 360, f"{loose} pairs are offered with no breakpoint, up from 360"
+    # 361 since fosfomycin against Enterococcus faecalis was scoped to urine,
+    # which is where it is published: the one pair that moved was being given a
+    # urinary breakpoint on a panel for another site, so uninterpretable is the
+    # true state of it and not a loss.
+    assert loose <= 361, f"{loose} pairs are offered with no breakpoint, up from 361"
 
 
 @pytest.mark.xfail(strict=True, reason="D-01 and D-02 wait on the laboratory: no call "
