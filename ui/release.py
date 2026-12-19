@@ -120,7 +120,7 @@ def _unapproved(ref, rules: list) -> list:
             found.setdefault(rid, False)
             continue
         found[rid] = True
-        if not row["review_date"].strip() or not row["reviewed_by"].strip():
+        if not (row["review_date"] or "").strip() or not (row["reviewed_by"] or "").strip():
             bad.append(rid)
     bad += [rid for rid, seen in found.items() if not seen]
     return sorted(set(bad))
@@ -181,11 +181,12 @@ def evaluate(ref, work, case: dict) -> list:
     # unrelated EUCAST edition expired.
     used_sources = set()
     for table, rid in used_rules:
-        key = {"culture_plan": "plan_id", "growth_interpretation_rule": "rule_id",
-               "identification_node": "node_id", "breakpoint": "breakpoint_id",
-               "ast_reporting_rule": "ast_rule_id", "intrinsic_resistance": "ir_id",
-               "identification_entry": "entry_id"}[table]
-        row = db.one(ref, f"SELECT source_ref FROM {table} WHERE {key} = ?", (rid,))
+        # ID_COLUMN is the one place that knows every table a rule id can live
+        # in. A second, shorter copy of it here left out acceptance_rules, so a
+        # case received over a rejecting acceptance rule (which is logged as AR-nnn)
+        # raised KeyError and the release and report pages could not be opened.
+        row = db.one(ref, f"SELECT source_ref FROM {table} WHERE {ID_COLUMN[table]} = ?",
+                     (rid,))
         if row:
             used_sources.add(row["source_ref"])
     expired = [r for r in db.rows(
@@ -391,6 +392,35 @@ def critical_due(ref, work, case: dict) -> list:
                    cases.reads(work, case["case_id"])):
                 due.append(rule)
     return due
+
+
+def settled_gates(events: list) -> set:
+    """The gates a named person has settled, from the audit trail."""
+    return {e["rule_ref"] for e in events if e["step"] in ("release_gate", "override")}
+
+
+def open_gates(verdicts: list, events: list) -> list:
+    """The verdicts that still stand between this case and its report.
+
+    One definition, used by the release page, the report page and the service
+    that issues the report, so the three cannot disagree. A gate counts as
+    settled when a named person recorded an answer for it, with one exception:
+    a gate that is blocked and that the reference table marks as not overridable
+    is never settled. A signature written while the gate was only asking a
+    question must not carry over once the record has moved on and the same gate
+    is blocking; until now the signature won and the blocked gate was waved
+    through.
+    """
+    settled = settled_gates(events)
+    out = []
+    for v in verdicts:
+        if v["state"] == "pass":
+            continue
+        if v["state"] == "block" and not v["override_allowed"]:
+            out.append(v)
+        elif v["gate"] not in settled:
+            out.append(v)
+    return out
 
 
 def blocked(verdicts: list) -> bool:

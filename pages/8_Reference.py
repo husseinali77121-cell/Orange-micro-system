@@ -53,4 +53,4 @@ if term:
     t = term.lower()
     rows = [r for r in rows if any(t in str(v).lower() for v in r.values())]
 st.caption(f"{len(rows)} rows")
-st.dataframe(rows, use_container_width=True, hide_index=True)
+theme.table(rows)

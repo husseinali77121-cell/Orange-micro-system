@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import html
+
 import streamlit as st
 
 ORANGE = "#F26322"
@@ -117,7 +119,24 @@ def page(title: str, icon: str = "🧫") -> None:
     st.markdown(build_css(*PALETTES.get(title, DEFAULT_PALETTE)), unsafe_allow_html=True)
 
 
+def table(data) -> None:
+    """A full-width table without the index column.
+
+    st.dataframe(use_container_width=True) is deprecated in current Streamlit in
+    favour of width="stretch", and requirements.txt does not pin a version, so a
+    fresh install gets the new API while an old one only knows the old. One
+    place tries the new form and falls back to the old.
+    """
+    try:
+        st.dataframe(data, width="stretch", hide_index=True)
+    except Exception:  # noqa: BLE001 - an older Streamlit rejects width="stretch"
+        st.dataframe(data, use_container_width=True, hide_index=True)
+
+
 def header(title: str, subtitle: str = "", tag: str = "Quality in microbiology, for better patient care") -> None:
+    # Escaped: the welcome line on the dashboard carries the name typed into the
+    # sidebar, and this is rendered with unsafe_allow_html.
+    title, subtitle, tag = html.escape(str(title)), html.escape(str(subtitle)), html.escape(str(tag))
     st.markdown(
         f'<div class="om-head"><span class="tag">{tag}</span>'
         f'<h1>{title}</h1><div class="sub">{subtitle}</div></div>',
@@ -127,7 +146,8 @@ def header(title: str, subtitle: str = "", tag: str = "Quality in microbiology, 
 def kpi(col, label: str, value, background: str, colour: str = NAVY) -> None:
     col.markdown(
         f'<div class="om-kpi" style="background:{background};color:{colour}">'
-        f'<div class="n">{value}</div><div class="l">{label}</div></div>',
+        f'<div class="n">{html.escape(str(value))}</div>'
+        f'<div class="l">{html.escape(str(label))}</div></div>',
         unsafe_allow_html=True)
 
 
@@ -146,7 +166,7 @@ def stepper(status: str) -> None:
 def category_badge(category: str) -> str:
     key = {"S": "S", "R": "R"}.get(category, "I" if category.startswith("I") or
                                    category == "SDD" else "u")
-    return f'<span class="om-badge b-{key}">{category}</span>'
+    return f'<span class="om-badge b-{key}">{html.escape(category)}</span>'
 
 
 def sidebar_case(case: dict | None) -> None:
