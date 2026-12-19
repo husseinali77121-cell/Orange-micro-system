@@ -1,0 +1,82 @@
+name: Build Android APK
+on:
+  workflow_dispatch:
+    inputs:
+      app_url:
+        description: "Address of the deployed Streamlit app, e.g. https://xxxx.streamlit.app"
+        type: string
+        required: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write   # publish the APK on the Releases page
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }   # Capacitor 8 needs Node 22+
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - name: Write capacitor.config.json from the app address
+        env:
+          APP_URL: ${{ inputs.app_url }}
+        run: |
+          HOST=$(echo "$APP_URL" | sed -E 's#^https?://##; s#[/?].*$##')
+          case "$HOST" in
+            *.streamlit.app) ;;
+            *) echo "::error::app_url must be a https://<name>.streamlit.app address (got '$APP_URL')"; exit 1 ;;
+          esac
+          sed "s#__APP_HOST__#$HOST#g; s#__APP_URL__#https://$HOST/?embed=true#" capacitor.config.template.json > capacitor.config.json
+          sed -i "s#__APP_HOST__#$HOST#g" www/index.html
+          cat capacitor.config.json
+      - name: Install packages
+        run: npm install && npm ls --depth=0 || true
+      - run: npx cap add android
+      - name: Orange app icon and splash screen (skipped safely if it fails)
+        continue-on-error: true
+        run: npx --yes @capacitor/assets@3 generate --android
+      - run: npx cap sync android
+      - name: Permissions and keyboard behaviour
+        run: |
+          M=android/app/src/main/AndroidManifest.xml
+          grep -q windowSoftInputMode "$M" || sed -i 's#<activity#<activity android:windowSoftInputMode="adjustResize"#' "$M"
+          grep -n "uses-permission\|windowSoftInputMode" "$M"
+      - name: Check the target SDK (Google Play needs 36+ for a later store release)
+        run: |
+          V=android/variables.gradle
+          grep -n "compileSdk\|targetSdk\|minSdk" "$V" || true
+      - name: Set the app version
+        run: bash tools/set-android-version.sh apk
+      - name: Use the shared debug signing key (same key every build, so updates install over each other)
+        run: |
+          mkdir -p ~/.android
+          cp keystore/debug.keystore ~/.android/debug.keystore
+      - name: Build the APK
+        working-directory: mobile/android
+        run: ./gradlew assembleDebug
+      - name: Publish the APK on the Releases page (direct download)
+        working-directory: .
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          TAG=apk-latest; FILE=Orange-Micro.apk
+          SRC=$(ls mobile/android/app/build/outputs/apk/debug/*.apk | head -1)
+          cp "$SRC" "$RUNNER_TEMP/$FILE"
+          NOTES="Orange Micro APK, build #$GITHUB_RUN_NUMBER, $(date -u +'%Y-%m-%d %H:%M UTC'), commit ${GITHUB_SHA::7}."
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            gh release create "$TAG" --target "$GITHUB_SHA" --prerelease --title "Orange Micro APK" --notes "$NOTES"
+          fi
+          gh release upload "$TAG" "$RUNNER_TEMP/$FILE" --clobber
+          gh release edit "$TAG" --title "Orange Micro APK (build #$GITHUB_RUN_NUMBER)" --notes "$NOTES"
+          echo "Download: https://github.com/$GH_REPO/releases/tag/$TAG"
+      - name: Also keep a workflow artifact
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: orange-micro-android
+          retention-days: 3
+          path: mobile/android/app/build/outputs/apk/debug/*.apk
