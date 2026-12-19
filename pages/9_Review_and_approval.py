@@ -9,6 +9,7 @@ name of the person pressing the button."""
 
 from __future__ import annotations
 
+import os
 import subprocess
 import sys
 from datetime import date
@@ -22,6 +23,18 @@ theme.page("Review and approval", "✅")
 ref = state.reference_connection()
 state.actor_box()
 theme.header("Scientific review", "Approving a row means vouching for it, so it is signed by name")
+
+def rebuild() -> subprocess.CompletedProcess:
+    """Rebuild the reference database from the CSV files.
+
+    Run from the project root by its full path. It was started as "db/build_db.py"
+    relative to whatever folder the server happened to be launched from, so a
+    server started anywhere else rebuilt nothing, and the exit status was thrown
+    away, so a rebuild that failed was reported as a success.
+    """
+    return subprocess.run([sys.executable, os.path.join(db.ROOT, "db", "build_db.py")],
+                          cwd=db.ROOT, capture_output=True, text=True, check=False)
+
 
 LAYERS = {
     "Specimen management": ("specimen", "v_pending_scientific_review"),
@@ -48,10 +61,9 @@ st.info("The database is compiled from the CSV files in `data/`. Approving write
 choice = st.selectbox("Layer", list(LAYERS))
 layer, view = LAYERS[choice]
 counts = approve_rows.layer_counts(layer)
-st.dataframe([{"Table": c["table"], "Rows": c["total"], "Signed": c["signed"],
+theme.table([{"Table": c["table"], "Rows": c["total"], "Signed": c["signed"],
                "Waiting for a signature": c["unsigned"],
-               "Waiting on a fact": c["needs_decision"]} for c in counts],
-             use_container_width=True, hide_index=True)
+               "Waiting on a fact": c["needs_decision"]} for c in counts])
 
 pending = db.rows(ref, f"SELECT * FROM {view} LIMIT 3000")
 decisions = [p for p in pending if p["needs_decision"] == 1]
@@ -59,10 +71,9 @@ if decisions:
     st.warning(f"{len(decisions)} rows carry a question rather than waiting for a signature. "
                f"They are never approved in bulk.")
     with st.expander("Show the questions"):
-        st.dataframe(decisions, use_container_width=True, hide_index=True)
+        theme.table(decisions)
 with st.expander(f"Show the {len(pending) - len(decisions)} rows waiting for a signature"):
-    st.dataframe([p for p in pending if p["needs_decision"] != 1],
-                 use_container_width=True, hide_index=True)
+    theme.table([p for p in pending if p["needs_decision"] != 1])
 
 st.divider()
 name = st.text_input("Approved by", value=state.actor(),
@@ -94,10 +105,13 @@ if table and c1.button(f"Approve {table}", type="primary",
     except ValueError as exc:
         st.error(str(exc))
     else:
-        result = subprocess.run([sys.executable, "db/build_db.py"],
-                                capture_output=True, text=True)
+        result = rebuild()
         st.success(f"{total} rows of {table} approved by {name} on {when.isoformat()}, "
                    f"one audit row written for each.")
+        if result.returncode != 0:
+            st.error("The signatures were written to the CSV files, but the database "
+                     "rebuild reported problems, so the screens may not show them yet. "
+                     "Read the build output below and fix it before the next approval.")
         st.code(result.stdout[-1500:] or result.stderr[-1500:])
         st.cache_resource.clear()
 
@@ -117,7 +131,10 @@ with c2.expander("Withdraw the approval of this layer"):
         except ValueError as exc:
             st.error(str(exc))
         else:
-            subprocess.run([sys.executable, "db/build_db.py"], capture_output=True, text=True)
+            result = rebuild()
             st.warning(f"{cleared} signatures withdrawn by {name}. Each one is recorded; "
                        f"nothing was removed from the audit file.")
+            if result.returncode != 0:
+                st.error("The database rebuild reported problems after the withdrawal.")
+                st.code(result.stdout[-1500:] or result.stderr[-1500:])
             st.cache_resource.clear()

@@ -165,7 +165,7 @@ CREATE TABLE IF NOT EXISTS rule_audit (
     audit_id          INTEGER PRIMARY KEY AUTOINCREMENT,
     table_name        TEXT NOT NULL,
     row_key           TEXT NOT NULL,
-    change_type       TEXT NOT NULL CHECK (change_type IN ('insert','update','delete','approve','retire')),
+    change_type       TEXT NOT NULL CHECK (change_type IN ('insert','update','delete','approve','revoke','retire')),
     changed_by        TEXT NOT NULL,
     changed_at        TEXT NOT NULL,
     old_value         TEXT DEFAULT '',

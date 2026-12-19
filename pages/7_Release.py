@@ -95,9 +95,9 @@ for rule in due:
                 st.caption(rule["unreachable_en"])
 
 st.divider()
-settled = {e["rule_ref"] for e in cases.events(work, case["case_id"])
-           if e["step"] == "release_gate"}
-still_open = [v for v in verdicts if v["state"] != "pass" and v["gate"] not in settled]
+# The same definition the report page and the issuing service use, so the three
+# can never disagree about whether a gate is open.
+still_open = release.open_gates(verdicts, cases.events(work, case["case_id"]))
 if still_open:
     st.error(f"{len(still_open)} gate(s) still open. The report is not released.")
 else:

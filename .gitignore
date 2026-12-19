@@ -1,6 +1,7 @@
 # Built artefacts: the database is regenerated from data/ by db/build_db.py and is
 # never the source of truth.
 db/orange_micro.db
+db/orange_micro.db.building
 __pycache__/
 *.pyc
 .pytest_cache/

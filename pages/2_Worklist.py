@@ -71,11 +71,11 @@ for p in plates:
                        f"{protocol['read_schedule']} · discard: {protocol['discard_rule']}")
         past = [r for r in cases.reads(work, case["case_id"]) if r["plate_id"] == p["plate_id"]]
         if past:
-            st.dataframe([{"Read": r["read_at"][:16].replace("T", " "), "Growth": r["growth"],
+            theme.table([{"Read": r["read_at"][:16].replace("T", " "), "Growth": r["growth"],
                            "Count": f"{r['colony_count']} {r['count_unit']}".strip(),
                            "Rule": r["rule_id"], "Significance": r["significance"],
                            "AST allowed": r["ast_allowed"] or "-"}
-                          for r in past], use_container_width=True, hide_index=True)
+                          for r in past])
         g = st.selectbox("What do you see?", ["no_growth", "growth", "mixed", "overgrown"],
                          key=f"g-{p['plate_id']}")
         cc1, cc2, cc3 = st.columns(3)

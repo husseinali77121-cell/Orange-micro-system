@@ -18,10 +18,21 @@ def _id(prefix: str) -> str:
 
 
 def next_accession(con) -> str:
+    """The next accession of the day: one past the highest number already used.
+
+    It used to count the day's rows, which is one short of the next free number
+    whenever a number was ever skipped, and the accession column is UNIQUE, so
+    the next registration then failed outright.
+    """
     today = datetime.now().strftime("%Y%m%d")
-    n = db.scalar(con, "SELECT COUNT(*) FROM work_case WHERE accession LIKE ?",
-                  (f"C-{today}-%",)) or 0
-    return f"C-{today}-{n + 1:03d}"
+    prefix = f"C-{today}-"
+    highest = 0
+    for r in db.rows(con, "SELECT accession FROM work_case WHERE accession LIKE ?",
+                     (prefix + "%",)):
+        tail = r["accession"][len(prefix):]
+        if tail.isdigit():
+            highest = max(highest, int(tail))
+    return f"{prefix}{highest + 1:03d}"
 
 
 def log(con, case_id: str, step: str, detail: str = "", rule_ref: str = "",
@@ -62,7 +73,22 @@ def factors(con, case_id: str) -> list:
             db.rows(con, "SELECT factor_id FROM work_case_factor WHERE case_id = ?", (case_id,))]
 
 
+#: Statuses a case never leaves by the bench simply carrying on with its work.
+FINAL_STATUSES = ("reported", "rejected")
+
+
 def set_status(con, case_id: str, status: str, actor: str = "") -> None:
+    """Move a case to a new stage.
+
+    A reported or rejected case stays that way. The pages set a stage whenever
+    the bench presses a button (opening a further isolate sets 'identification',
+    finishing AST sets 'ast'), so pressing one on a case that had already been
+    reported silently took it back to 'ast' and out of the Reported count with
+    no report withdrawn.
+    """
+    current = db.one(con, "SELECT status FROM work_case WHERE case_id = ?", (case_id,))
+    if current and current["status"] in FINAL_STATUSES and status != current["status"]:
+        return
     con.execute("UPDATE work_case SET status = ? WHERE case_id = ?", (status, case_id))
     con.commit()
     log(con, case_id, status, "", actor=actor)
@@ -201,28 +227,59 @@ def save_ast(con, case_id: str, isolate_id: str, panel_id: str, agent_id: str, m
     current = db.one(con, """SELECT * FROM work_ast
                              WHERE isolate_id = ? AND agent_id = ? AND superseded_at = ''
                              ORDER BY recorded_at DESC LIMIT 1""", (isolate_id, agent_id))
+    changed = []
     if current:
         changed = [f for f in AST_FIELDS
                    if str(current.get(f, "")) != str(incoming[f])]
         if not changed:
             return current["ast_id"]
-        con.execute("""UPDATE work_ast SET superseded_at = ?, superseded_by = ?
-                       WHERE ast_id = ?""", (now(), decided_by, current["ast_id"]))
-        log(con, case_id, "ast_changed",
-            f"{agent_id} on {isolate_id}: " + "; ".join(
-                f"{f} {current.get(f, '')!r} to {incoming[f]!r}" for f in changed),
-            breakpoint_id, decided_by)
 
+    # The new row is written first and the old one is superseded in the same
+    # transaction, committed once. log() commits, and it used to run between
+    # the supersede and the insert, so a failed insert left the old reading
+    # superseded and no reading standing at all.
     ast_id = _id("AST")
+    stamp = now()
     con.execute("""INSERT INTO work_ast (ast_id, isolate_id, case_id, panel_id, agent_id,
                                          method, raw_value, category, breakpoint_id,
                                          decided_by, reported, comment, recorded_at,
                                          lot_number)
                    VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
                 (ast_id, isolate_id, case_id, panel_id, agent_id, method, raw_value,
-                 category, breakpoint_id, decided_by, reported, comment, now(), lot_number))
+                 category, breakpoint_id, decided_by, reported, comment, stamp, lot_number))
+    if current:
+        con.execute("""UPDATE work_ast SET superseded_at = ?, superseded_by = ?
+                       WHERE ast_id = ?""", (stamp, decided_by, current["ast_id"]))
     con.commit()
+    if current:
+        log(con, case_id, "ast_changed",
+            f"{agent_id} on {isolate_id}: " + "; ".join(
+                f"{f} {current.get(f, '')!r} to {incoming[f]!r}" for f in changed),
+            breakpoint_id, decided_by)
     return ast_id
+
+
+def retract_ast(con, case_id: str, isolate_id: str, agent_id: str, actor: str = "") -> bool:
+    """Take a reading back without erasing it.
+
+    Clearing the value box on the AST page changed nothing: nothing is saved for
+    an empty value, so the earlier reading kept standing and kept printing on
+    the report while the screen showed an empty box. The reading is now marked
+    superseded by whoever cleared it, which is how a corrected one is already
+    kept, and no reading stands for the agent. Returns whether one was retracted.
+    """
+    current = db.one(con, """SELECT * FROM work_ast
+                             WHERE isolate_id = ? AND agent_id = ? AND superseded_at = ''
+                             ORDER BY recorded_at DESC LIMIT 1""", (isolate_id, agent_id))
+    if not current:
+        return False
+    con.execute("""UPDATE work_ast SET superseded_at = ?, superseded_by = ?
+                   WHERE ast_id = ?""", (now(), actor, current["ast_id"]))
+    con.commit()
+    log(con, case_id, "ast_retracted",
+        f"{agent_id} on {isolate_id}: {current['raw_value']!r} {current['category']} "
+        f"taken back, value cleared", current["breakpoint_id"], actor)
+    return True
 
 
 def ast_results(con, isolate_id: str) -> list:
@@ -259,10 +316,12 @@ def save_report(con, case_id: str, body: str, actor: str = "", ref=None,
     if ref is not None:
         from . import release as _release
         verdicts = _release.evaluate(ref, con, case(con, case_id))
-        settled = {e["rule_ref"] for e in events(con, case_id)
-                   if e["step"] in ("release_gate", "override")}
-        still_open = [v for v in verdicts
-                      if v["state"] != "pass" and v["gate"] not in settled]
+        # release.open_gates is the single definition of "still open", shared
+        # with the two pages. It never lets an earlier signature settle a gate
+        # that is blocked and not overridable: this function used to filter on
+        # the signatures first and look for unpassable gates afterwards, so a
+        # gate signed while it was a question passed once it had become a block.
+        still_open = _release.open_gates(verdicts, events(con, case_id))
         # A gate the reference table marks as blocking without override is not
         # passed by an acknowledgement. Until the December review every gate was
         # treated as overridable, so a name in the sidebar released a case over

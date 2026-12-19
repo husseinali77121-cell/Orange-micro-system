@@ -37,6 +37,11 @@ if case["acceptance"] != "accepted":
     lines += [f"Specimen acceptance: {case['acceptance'].replace('_', ' ')}",
               case["acceptance_note"], ""]
 
+if template is None:
+    st.error("No report template covers this specimen, and there is no default one. "
+             "Nothing is built from a template that does not exist.")
+    st.stop()
+
 reads = cases.reads(work, case["case_id"])
 if reads and all(r["growth"] == "no_growth" for r in reads):
     lines += [template["no_growth_en"], template["no_growth_ar"], ""]
@@ -118,9 +123,7 @@ if edited.strip() != body.strip():
                "with your name when the report is issued, and a named person is required.")
 
 verdicts = release.evaluate(ref, work, case)
-settled = {e["rule_ref"] for e in cases.events(work, case["case_id"])
-           if e["step"] == "release_gate"}
-open_gates = [v for v in verdicts if v["state"] != "pass" and v["gate"] not in settled]
+open_gates = release.open_gates(verdicts, cases.events(work, case["case_id"]))
 if open_gates:
     st.error(f"{len(open_gates)} release gate(s) are open: "
              f"{', '.join(v['gate'].replace('_', ' ') for v in open_gates)}. "
@@ -179,10 +182,9 @@ else:
 
 st.divider()
 st.markdown("#### Audit trail")
-st.dataframe([{"At": e["at"][:16].replace("T", " "), "Who": e["actor"], "Step": e["step"],
+theme.table([{"At": e["at"][:16].replace("T", " "), "Who": e["actor"], "Step": e["step"],
                "Detail": e["detail"], "Rule": e["rule_ref"]}
-              for e in cases.events(work, case["case_id"])],
-             use_container_width=True, hide_index=True)
+              for e in cases.events(work, case["case_id"])])
 
 for r in cases.reports(work, case["case_id"]):
     st.caption(f"Issued {r['issued_at'][:16].replace('T', ' ')} by {r['issued_by'] or '-'}")

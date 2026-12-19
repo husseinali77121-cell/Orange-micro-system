@@ -8,7 +8,9 @@ from __future__ import annotations
 
 import streamlit as st
 
-from ui import cases, db, release, rules, state, theme
+from datetime import date
+
+from ui import cases, db, rules, state, theme
 
 theme.page("QC", "🛡️")
 ref = state.reference_connection()
@@ -54,6 +56,16 @@ with tab_run:
         lot = b.text_input("Lot number", placeholder="required: a control with no lot "
                                                      "number proves nothing")
         expiry = c.text_input("Expiry", placeholder="YYYY-MM-DD")
+        # An expiry that is not a date was stored as typed and then ignored by the
+        # cover check (it skips a value it cannot read), so a control on an expired
+        # lot looked as good as one in date. It is checked here, where it is typed.
+        expiry_ok = True
+        if expiry.strip():
+            try:
+                date.fromisoformat(expiry.strip())
+            except ValueError:
+                expiry_ok = False
+                c.error("Write the expiry as YYYY-MM-DD, for example 2027-03-31.")
         observed = st.text_input("What was observed")
         rule = None
         if outcome == "fail":
@@ -62,7 +74,12 @@ with tab_run:
                                         ORDER BY qc_rule_id""", (kind,))
             pick = st.selectbox("Which failure is this?",
                                 [r["qc_rule_id"] + " · " + r["condition_en"] for r in qc_rules])
-            rule = next(r for r in qc_rules if pick.startswith(r["qc_rule_id"]))
+            rule = next((r for r in qc_rules if pick and pick.startswith(r["qc_rule_id"] + " ")),
+                        None)
+            if rule is None:
+                st.error("No quality control rule describes a failure for this kind of "
+                         "target, so the failure cannot be recorded against one.")
+                st.stop()
             st.error(f"{rule['action_en']}  \n\nHolds: {rule['hold_scope'].replace('_', ' ')}"
                      f"  \nRepeat: {rule['repeat_en']}")
             if rule["escalate_en"]:
@@ -78,7 +95,7 @@ with tab_run:
             else:
                 st.caption("No case used this target since the last passing control.")
         if st.button("Record this control", type="primary",
-                     disabled=outcome == "pass" and not lot.strip()):
+                     disabled=(outcome == "pass" and not lot.strip()) or not expiry_ok):
             cases.record_qc(work, chosen["qc_id"], kind, chosen["target_id"], outcome,
                             lot, expiry, observed, action,
                             rule["qc_rule_id"] if rule else "", state.actor())
@@ -101,19 +118,19 @@ with tab_sched:
     rows = [s for s in schedule if not term or
             any(term.lower() in str(v).lower() for v in s.values())]
     st.caption(f"{len(rows)} of {len(schedule)} rows")
-    st.dataframe([{"QC": s["qc_id"], "Type": s["target_type"], "Target": s["target_name_en"],
+    theme.table([{"QC": s["qc_id"], "Type": s["target_type"], "Target": s["target_name_en"],
                    "Control": s["control_organism_en"] or s["strain_designation"][:60],
                    "Role": s["qc_role"], "Frequency": s["frequency"].replace("_", " "),
                    "Strain held": s["strain_available"],
                    "Question open": "yes" if s["needs_decision"] else ""}
-                  for s in rows], use_container_width=True, hide_index=True)
+                  for s in rows])
 
 with tab_log:
     if not recorded:
         st.info("No control has been recorded yet, so nothing can be released.")
     else:
-        st.dataframe([{"Run": r["run_at"][:16].replace("T", " "), "Type": r["target_type"],
+        theme.table([{"Run": r["run_at"][:16].replace("T", " "), "Type": r["target_type"],
                        "Target": r["target_id"], "Lot": r["lot_number"],
                        "Outcome": r["outcome"], "Observed": r["observed_en"],
                        "Rule": r["qc_rule_id"], "By": r["run_by"]}
-                      for r in recorded], use_container_width=True, hide_index=True)
+                      for r in recorded])

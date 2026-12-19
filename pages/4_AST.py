@@ -85,12 +85,26 @@ if isolate_decision.blocked:
 elif isolate_decision.state == rules.CONDITIONAL:
     st.warning(f"{isolate_decision.reason}  \n*{isolate_decision.rule_ref}*")
 
+saved = {r["agent_id"]: r for r in cases.ast_results(work, iso["isolate_id"])}
+released = rules.released_agents(work, iso["isolate_id"])
+
+# Widgets lose their state when the page is left, and this page saves whatever it
+# renders. The method and the lot used to come back as the first method and an
+# empty lot, so opening the page again re-read every saved value against the
+# wrong method and wrote the result over the one that had been recorded. They
+# start from what was last saved.
+measured = [r for r in saved.values() if r["raw_value"]]
+prior = measured[0] if measured else None
+
 methods = engine.ast_methods(ref, group_id)
 mcol1, mcol2 = st.columns([2, 3])
-method_row = mcol1.selectbox("Method", methods,
+method_ix = next((i for i, m in enumerate(methods)
+                  if prior and m["method"] == prior["method"]), 0)
+method_row = mcol1.selectbox("Method", methods, index=method_ix,
                              format_func=lambda m: f"{m['method']} ({m['medium_en']})")
 method = method_row["method"] if method_row else "disk_diffusion"
 lot = mcol1.text_input("Disc or panel lot number",
+                       value=prior["lot_number"] if prior else "",
                        placeholder="the control that covers these results is matched to it")
 if method_row:
     mcol2.caption(f"{method_row['inoculum_en']} · {method_row['atmosphere']} · "
@@ -113,9 +127,6 @@ if factors:
             ". Agents these factors bear on are marked on the panel below. The mark is a "
             "note about the patient; it never changes the laboratory's answer about the "
             "organism.")
-
-saved = {r["agent_id"]: r for r in cases.ast_results(work, iso["isolate_id"])}
-released = rules.released_agents(work, iso["isolate_id"])
 
 st.markdown("#### Panel")
 for agent in panel:
@@ -171,9 +182,23 @@ for agent in panel:
         # bench says which one the report is for. Nothing is read until it does.
         choices = engine.distinct_breakpoints(bps)
         if len(choices) > 1:
-            labels = {(c["applies_to_note"] or c["breakpoint_id"]): c for c in choices}
+            # Two readings can carry the same note; keyed on the note alone the
+            # second one overwrote the first and the bench was offered one choice
+            # out of two without being told.
+            labels = {}
+            for c in choices:
+                label = c["applies_to_note"] or c["breakpoint_id"]
+                if label in labels:
+                    label = f"{label} ({c['breakpoint_id']})"
+                labels[label] = c
+            # Back to the breakpoint that was saved, not to "(choose)": leaving
+            # the page resets the box, and "(choose)" saved the reading as
+            # undetermined over the one that had been placed.
+            saved_bp = saved.get(aid, {}).get("breakpoint_id", "")
+            bp_ix = next((i for i, c in enumerate(labels.values(), start=1)
+                          if saved_bp and c["breakpoint_id"] == saved_bp), 0)
             chosen = c2.selectbox(
-                "Which breakpoint", ["(choose)"] + list(labels),
+                "Which breakpoint", ["(choose)"] + list(labels), index=bp_ix,
                 key=f"bp-{kid}",
                 help="This agent is published more than once for this organism and "
                      "method. The categories differ, so the reading cannot be placed "
@@ -242,6 +267,14 @@ for agent in panel:
             elif report.state == rules.BLOCK:
                 st.caption("Recorded for the laboratory and never printed.")
 
+        if not value.strip() and aid in saved:
+            # The value was cleared. Nothing used to be written for an empty
+            # value, so the earlier reading went on standing and printing on the
+            # report while the box on screen was empty.
+            if cases.retract_ast(work, case["case_id"], iso["isolate_id"], aid,
+                                 state.actor()):
+                st.caption("The earlier reading was taken back because the value was "
+                           "cleared; it stays in the history.")
         if value.strip() and result["category"]:
             # save_ast supersedes rather than replaces, and returns early when
             # nothing changed, so this does not rewrite the row on every rerun.

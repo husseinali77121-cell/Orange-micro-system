@@ -71,10 +71,9 @@ for r in questions:
     if st.checkbox(f"{mark} {r['condition_en']}  ·  *{r['rule_id']}*", key=f"acc-{r['rule_id']}"):
         met.append(r["rule_id"])
 with st.expander(f"All {len(all_rules)} acceptance rules for {spec['name_en']}"):
-    st.dataframe([{"Rule": r["rule_id"], "Condition": r["condition_en"],
+    theme.table([{"Rule": r["rule_id"], "Condition": r["condition_en"],
                    "Decision": r["decision"], "Action": r["action_en"],
-                   "Severity": r["severity"]} for r in all_rules],
-                 use_container_width=True, hide_index=True)
+                   "Severity": r["severity"]} for r in all_rules])
 st.markdown("</div>", unsafe_allow_html=True)
 
 verdict = rules.acceptance(ref, spec, met)
@@ -140,12 +139,30 @@ for plan in plans:
                 chosen_media.append((plan["plan_id"], m))
 
 st.divider()
-blocked_unsigned = verdict.blocked and not (acknowledge and note.strip() and state.actor())
-if blocked_unsigned:
-    st.info("To process it anyway, tick the box, give your reason, and put your name in the "
-            "sidebar. Nothing is hidden from you; it is recorded.")
-if st.button("Receive the specimen and set up the plates", type="primary",
-             disabled=(not patient_ref and not patient_name) or blocked_unsigned):
+# Only going ahead over a rejecting rule needs a signature. The button used to be
+# disabled whenever a rejecting rule was met and had not been signed past, which
+# is exactly the case of a specimen that is simply being rejected, so a rejection
+# could never be recorded: the "rejected" branch below was unreachable and the
+# dashboard's "Rejected on receipt" count could only ever be zero.
+blocked_unsigned = verdict.blocked and acknowledge and not (note.strip() and state.actor())
+# Two ticked factors that exclude each other need the reason written down. The
+# message above says so, but nothing enforced it: the case could be received with
+# the conflict and no note at all.
+conflict_unexplained = bool(conflicts) and not conflict_note.strip()
+if conflict_unexplained:
+    st.info("Give the reason both factors apply, or untick one, before the specimen is "
+            "received.")
+if verdict.blocked and not acknowledge:
+    st.info("Leave the box unticked to record the rejection. To process the specimen "
+            "anyway, tick it, give your reason, and put your name in the sidebar. "
+            "Nothing is hidden from you; it is recorded.")
+elif blocked_unsigned:
+    st.info("To process it anyway, give your reason and put your name in the sidebar. "
+            "Nothing is hidden from you; it is recorded.")
+if st.button("Record the rejection" if decision == "rejected"
+             else "Receive the specimen and set up the plates", type="primary", key="receive",
+             disabled=(not patient_ref and not patient_name) or blocked_unsigned
+             or conflict_unexplained):
     status = "rejected" if decision == "rejected" else ("plated" if chosen_media else "received")
     case_id = cases.create_case(work, {
         "accession": cases.next_accession(work),
@@ -153,13 +170,20 @@ if st.button("Receive the specimen and set up the plates", type="primary",
         "sex": sex, "ward": ward, "requested_by": requested_by,
         "clinical_details": clinical, "specimen_id": specimen_id, "method_id": method_id,
         "received_at": cases.now(), "status": status,
-        "acceptance": decision, "acceptance_note": note,
+        "acceptance": decision,
+        "acceptance_note": (f"{verdict.rule_ref}: {verdict.reason}"
+                            if decision == "rejected" else note),
     }, factors, state.actor())
     if verdict.blocked and acknowledge:
         rules.override(work, case_id, "acceptance", verdict.rule_ref, note, state.actor())
     if conflicts and conflict_note.strip():
         rules.override(work, case_id, "patient_factors", "mutually_exclusive",
                        conflict_note, state.actor() or "unnamed")
+    # A specimen recorded as rejected is not plated. The plates ticked on this
+    # page were set up anyway, so a rejected case carried plates and went on
+    # appearing to need reading.
+    if decision == "rejected":
+        chosen_media = []
     for plan_id, m in chosen_media:
         lot = st.session_state.get(f"lot-{plan_id}-{m['media_id']}", "")
         cases.add_plate(work, case_id, plan_id, m["media_id"], m["protocol_id"] or "",

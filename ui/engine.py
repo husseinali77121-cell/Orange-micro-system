@@ -8,6 +8,8 @@ is the same rule the rest of the project follows.
 
 from __future__ import annotations
 
+import re
+
 from . import db
 
 
@@ -296,17 +298,64 @@ def _num(value: str):
         return None
 
 
+_ARABIC_DIGITS = str.maketrans("٠١٢٣٤٥٦٧٨٩٫٬", "0123456789.,")
+_ENTRY = re.compile(r"^(<=|>=|≤|≥|<|>|=)?\s*(\d*\.?\d+)\s*(?:/\s*\d*\.?\d+)?$")
+
+
+def _entry(raw) -> tuple:
+    """(operator, number) for a value as the bench types it, or ("", None).
+
+    The operator is one of "", "<", "<=", ">", ">=". A value such as ">32" is a
+    limit, not a measurement, and it used to lose its sign: the engine read it
+    as 32, so ">0.25" came out susceptible against a susceptible breakpoint of
+    0.25, and "<=0.25" and ">=8" were not read at all because only the single
+    characters were stripped. A decimal comma and Arabic-Indic digits are read
+    as what they are, since the bench types on an Arabic keyboard.
+    """
+    text = str(raw or "").strip().translate(_ARABIC_DIGITS).replace(",", ".")
+    m = _ENTRY.match(text)
+    if not m:
+        return "", None
+    op = {"≤": "<=", "≥": ">=", "=": "", None: ""}.get(m.group(1), m.group(1))
+    return op, float(m.group(2))
+
+
 def interpret(bp: dict, raw_value: str) -> dict:
     """S / I / SDD / R for one measured value against one breakpoint row.
 
     Nothing is guessed. If the row has no number for the method that produced
     this value, the answer is 'undetermined' and the bench is told why, rather
     than a category being invented.
+
+    A value typed with a sign (">32", "<=0.25") is a limit. It settles the
+    category only when every value on its side of the limit gives the same one;
+    otherwise the answer is 'undetermined' and the bench is asked for the
+    measured value.
     """
-    value = _num(raw_value)
+    op, value = _entry(raw_value)
     if value is None:
         return {"category": "undetermined", "why": "no numeric value entered"}
+    result = _interpret_number(bp, value)
+    if not op:
+        return result
+    disc = bp["method"] in ("disk_diffusion", "disk")
+    upper = op in ("<", "<=")          # the true value lies at or below the number
+    # A zone is larger for a more susceptible organism, an MIC smaller, so a
+    # limit that points down is only sure of S for an MIC and of R for a zone.
+    sure = "S" if upper != disc else "R"
+    if result["category"] == sure:
+        return dict(result, why=f"entered as a limit ({op}{value:g}); " + result["why"])
+    if result["category"] == "undetermined":
+        return result
+    where = "at or below" if upper else "at or above"
+    return {"category": "undetermined",
+            "why": f"{op}{value:g} only says the true value is {where} {value:g}, which "
+                   f"does not settle S, I or R for {bp['breakpoint_id']}; enter the "
+                   f"measured value or the end-point of the dilution series"}
 
+
+def _interpret_number(bp: dict, value: float) -> dict:
+    """The category of one number against one breakpoint row."""
     disc = bp["method"] in ("disk_diffusion", "disk")
     note = ""
     if disc:

@@ -64,7 +64,7 @@ with left:
                 "Organism": organism or "-",
                 "Status": c["status"].replace("_", " "),
             })
-        st.dataframe(table, use_container_width=True, hide_index=True)
+        theme.table(table)
 
 with right:
     st.markdown("#### What needs attention")
@@ -97,8 +97,7 @@ with right:
         "Breakpoints": db.scalar(ref, "SELECT COUNT(*) FROM breakpoint"),
         "QC schedules": db.scalar(ref, "SELECT COUNT(*) FROM qc_schedule"),
     }
-    st.dataframe([{"Table": k, "Rows": v} for k, v in counts.items()],
-                 use_container_width=True, hide_index=True)
+    theme.table([{"Table": k, "Rows": v} for k, v in counts.items()])
     pending = (db.scalar(ref, "SELECT COUNT(*) FROM v_pending_scientific_review") +
                db.scalar(ref, "SELECT COUNT(*) FROM v_pending_culture_review") +
                db.scalar(ref, "SELECT COUNT(*) FROM v_pending_identification_review") +

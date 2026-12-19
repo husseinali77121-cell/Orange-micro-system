@@ -161,11 +161,18 @@ def build(check_only: bool = False) -> int:
     problems: list[str] = []
     summary: list[tuple[str, int]] = []
 
-    if os.path.exists(DB_PATH) and not check_only:
-        os.remove(DB_PATH)
+    # Built beside the real file and moved into place at the end. The old file
+    # used to be deleted first, so a build that stopped part way (a malformed CSV
+    # line raises before anything is written) left the application with no
+    # database at all, and a build run from the review page while someone else
+    # was reading the database pulled it out from under them.
+    building = DB_PATH + ".building"
+    if not check_only and os.path.exists(building):
+        os.remove(building)
 
-    conn = sqlite3.connect(":memory:" if check_only else DB_PATH)
-    conn.executescript(open(SCHEMA, encoding="utf-8").read())
+    conn = sqlite3.connect(":memory:" if check_only else building)
+    with open(SCHEMA, encoding="utf-8") as fh:
+        conn.executescript(fh.read())
 
     for table, filename in LOAD_ORDER:
         path = os.path.join(DATA, filename)
@@ -693,7 +700,10 @@ def build(check_only: bool = False) -> int:
             problems.append(f"critical result {cid} names unknown organism {tvalue}")
         if ttype == "phenotype" and tvalue not in phenotype_ids:
             problems.append(f"critical result {cid} names unknown phenotype {tvalue}")
-        if ttype == "specimen_group" and tvalue not in specimen_groups:
+        # The data writes this trigger as 'growth' (the value is a specimen group);
+        # the check only knew 'specimen_group', so a misspelt group on any of the
+        # three growth rules was never caught.
+        if ttype in ("specimen_group", "growth") and tvalue not in specimen_groups:
             problems.append(f"critical result {cid} names unknown specimen group {tvalue}")
         if ttype == "stain" and tvalue not in test_ids:
             problems.append(f"critical result {cid} names unknown test {tvalue}")
@@ -753,8 +763,10 @@ def build(check_only: bool = False) -> int:
 
     if not check_only:
         conn.commit()
-        print(f"\nDatabase written to {DB_PATH}")
     conn.close()
+    if not check_only:
+        os.replace(building, DB_PATH)
+        print(f"\nDatabase written to {DB_PATH}")
     return 1 if problems else 0
 
 

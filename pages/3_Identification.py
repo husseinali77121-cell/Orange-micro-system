@@ -68,11 +68,10 @@ if not iso["node_id"]:
 steps = cases.id_steps(work, iso["isolate_id"])
 if steps:
     st.markdown("##### Tests done so far")
-    st.dataframe([{"Node": s["node_id"],
+    theme.table([{"Node": s["node_id"],
                    "Test": (engine.test(ref, s["test_id"]) or {}).get("name_en", s["test_id"]),
                    "Result": s["result"],
-                   "At": s["recorded_at"][:16].replace("T", " ")} for s in steps],
-                 use_container_width=True, hide_index=True)
+                   "At": s["recorded_at"][:16].replace("T", " ")} for s in steps])
 
 node = engine.node(ref, iso["node_id"])
 if not node:
@@ -169,7 +168,23 @@ else:
                 except ValueError as exc:
                     st.error(str(exc))
                 else:
-                    cases.update_isolate(work, iso["isolate_id"], node_id=last["node_id"])
+                    # Taking a test back moves the isolate to the node that asked
+                    # for it. If the identification had already been accepted, the
+                    # organism and its status have to go back with it: they used
+                    # to stay, so an isolate whose deciding test was withdrawn kept
+                    # its name, went on to AST and was reported under it.
+                    had_organism = bool(iso["organism_id"])
+                    cases.update_isolate(work, iso["isolate_id"], node_id=last["node_id"],
+                                         organism_id="", outcome_type="",
+                                         id_status="in_progress", id_comment="")
+                    if had_organism:
+                        cases.log(work, case["case_id"], "identification",
+                                  f"{iso['label']}: the accepted identification was reopened "
+                                  f"because a step was withdrawn", last["node_id"],
+                                  state.actor())
+                        if case["status"] == "ast":
+                            cases.set_status(work, case["case_id"], "identification",
+                                             state.actor())
                     st.rerun()
             if not state.actor():
                 st.caption("Put your name in the sidebar first: the signature is the record.")
