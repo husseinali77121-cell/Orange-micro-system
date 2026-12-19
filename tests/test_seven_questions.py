@@ -219,3 +219,105 @@ def test_q1_the_bench_sees_both_categories_before_it_picks_one():
     source = open(os.path.join(ROOT, "pages", "4_AST.py"), encoding="utf-8").read()
     assert "by_route" in source
     assert "By the {lab} breakpoint this reading is {cat}." in source
+
+
+# ---------------------------------------------------------------------------
+# Question 6 - whether the engines should refuse an unsigned row
+# ---------------------------------------------------------------------------
+
+def test_q6_the_pending_rows_are_all_unsigned(ref):
+    """The answer rests on this. Every row whose source is recorded as a pending
+    decision is also unsigned, so the release gate below already holds any
+    result produced by one, and the engines do not have to refuse it at the
+    bench. Filtering at the bench would stop the laboratory today over 2020
+    rows; holding at release stops the report and nothing else."""
+    pending, signed = 0, []
+    for table, id_col in (("specimen_master", "specimen_id"),
+                          ("acceptance_rules", "rule_id"),
+                          ("culture_plan", "plan_id"),
+                          ("culture_plan_media", "plan_id")):
+        for row in db.rows(ref, f"SELECT {id_col} AS id, review_date, reviewed_by FROM {table} "
+                                f"WHERE source_ref = 'NEEDS-DECISION'"):
+            pending += 1
+            if (row["review_date"] or "").strip() and (row["reviewed_by"] or "").strip():
+                signed.append(f"{table}:{row['id']}")
+    assert pending > 0, "the pending rows have gone; this answer needs rewriting"
+    assert signed == [], f"signed while still marked as a pending decision: {signed}"
+
+
+def test_q6_the_gate_that_holds_an_unsigned_rule_cannot_be_overridden(ref):
+    """The whole answer depends on this gate, so it is pinned here as well as
+    wherever else it is tested: a signature in the sidebar must not let a
+    result built on an undecided rule out of the laboratory."""
+    row = db.one(ref, "SELECT * FROM release_rule WHERE gate = 'rules_approved'")
+    assert row["blocks_release"] == 1
+    assert row["override_allowed"] == 0
+    assert row["severity"] == "block"
+
+
+# ---------------------------------------------------------------------------
+# Question 7 - SDD, the EUCAST import, and the gates that may never be overridden
+# ---------------------------------------------------------------------------
+
+def test_q7_sdd_is_interpreted_as_its_own_category(ref):
+    """Seven rows publish a dose dependent band. Reading one as plain
+    intermediate loses the only thing the category says."""
+    rows = db.rows(ref, "SELECT * FROM breakpoint WHERE i_meaning = 'susceptible_dose_dependent'")
+    assert len(rows) == 7, len(rows)
+    cefepime = db.one(ref, "SELECT * FROM breakpoint WHERE breakpoint_id = 'BP-0226'")
+    assert engine.interpret(cefepime, "2")["category"] == "S"
+    assert engine.interpret(cefepime, "4")["category"] == "SDD"
+    assert engine.interpret(cefepime, "8")["category"] == "SDD"
+
+
+def test_q7_the_report_says_what_sdd_depends_on():
+    """SDD printed alone is read as S by anybody who has not met the term, and
+    the category is only true at the regimen it is set for. The laboratory holds
+    no dosing table, so the line says what it depends on and names no dose."""
+    source = open(os.path.join(ROOT, "pages", "5_Report.py"), encoding="utf-8").read()
+    assert 'r["category"] == "SDD"' in source
+    assert "It is not the same as susceptible" in source
+    for invented in ("mg ", "g q", "every 8 hours", "extended infusion"):
+        assert invented not in source.split("Susceptible dose dependent:")[1][:400], invented
+
+
+def test_q7_eucast_is_stored_only_where_clsi_has_nothing(ref):
+    """reference_hierarchy puts EUCAST third and says it fills gaps only, and
+    guideline_source says a EUCAST row may be stored only where CLSI M100 has
+    no breakpoint for that organism and agent. Nothing is imported yet, so this
+    pins the policy for the import rather than the rows."""
+    hierarchy = {r["source_ref"]: r for r in db.rows(ref, "SELECT * FROM reference_hierarchy")}
+    assert hierarchy["EUCAST-BP"]["precedence"] == 3
+    assert hierarchy["EUCAST-BP"]["fills_gaps_only"] == 1
+    assert hierarchy["CLSI-M100"]["precedence"] == 2
+    assert hierarchy["CLSI-M100"]["fills_gaps_only"] == 0
+
+    clsi = {(r["organism_id"], r["group_id"], r["agent_id"], r["method"]) for r in db.rows(
+        ref, "SELECT * FROM breakpoint WHERE source_ref = 'CLSI-M100'")}
+    both = [r["breakpoint_id"] for r in db.rows(
+        ref, "SELECT * FROM breakpoint WHERE source_ref = 'EUCAST-BP'")
+        if (r["organism_id"], r["group_id"], r["agent_id"], r["method"]) in clsi]
+    assert both == [], f"EUCAST stored where CLSI already answers: {both}"
+
+
+def test_q7_an_expired_edition_is_a_blocker_and_not_a_warning(ref):
+    """EUCAST v 16.1 stops being valid on 31 December 2026. A result
+    interpreted from an expired edition is held, and no signature releases it."""
+    row = db.one(ref, "SELECT * FROM release_rule WHERE gate = 'source_in_date'")
+    assert row["blocks_release"] == 1 and row["override_allowed"] == 0
+    eucast = db.one(ref, "SELECT * FROM guideline_source WHERE source_ref = 'EUCAST-BP'")
+    assert eucast["valid_until"] == "2026-12-31", eucast["valid_until"]
+
+
+def test_q7_the_gates_that_may_never_be_overridden_are_the_ones_the_table_names(ref):
+    """Which gates are absolute was already recorded. This is the list, so that
+    a later change to any one of them is a change somebody made on purpose."""
+    absolute = sorted(r["gate"] for r in db.rows(
+        ref, "SELECT * FROM release_rule WHERE override_allowed = 0"))
+    assert absolute == ["breakpoint_present", "critical_result_called",
+                        "identification_confirmed", "no_holding_report_rule",
+                        "phenotype_workup_complete", "qc_passed", "rules_approved",
+                        "source_in_date"], absolute
+    openable = sorted(r["gate"] for r in db.rows(
+        ref, "SELECT * FROM release_rule WHERE override_allowed = 1"))
+    assert openable == ["specimen_accepted", "strain_inventory_known"], openable

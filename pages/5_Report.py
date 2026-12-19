@@ -119,6 +119,17 @@ for iso in cases.isolates(work, case["case_id"]):
                 # printed.
                 if (r.get("comment") or "").strip():
                     lines.append(f"      {r['comment'].strip()}")
+                # Susceptible dose dependent is not susceptible. The category
+                # holds only if the prescriber uses the regimen the standard
+                # ties it to, and "SDD" printed on its own is read as "S" by
+                # anybody who has not met the term. The laboratory holds no
+                # dosing table, so the report says what the category depends on
+                # and names no dose.
+                if r["category"] == "SDD":
+                    lines.append("      Susceptible dose dependent: this category holds "
+                                 "only with the dosing regimen the breakpoint is set "
+                                 "for. It is not the same as susceptible. Confirm the "
+                                 "regimen against the standard before relying on it.")
             lines.append(f"  Method: {results[0]['method']}; interpreted against the "
                          f"approved breakpoint table.")
         lines.append("")
