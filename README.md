@@ -4,7 +4,7 @@
 
 Phases 1 to 5 are built: the specimen dictionary, the culture workflow engine,
 the identification engine, the AST engine, and the QC, reporting and release
-pages. `python3 -m pytest tests/ -q` collects 361 tests: 359 pass, one skips
+pages. `python3 -m pytest tests/ -q` collects 405 tests: 403 pass, one skips
 because no agent is recorded as not tested in house, and one is an expected
 failure that pins an open gap (no critical result carries a call-back window).
 The database has to be built first and the GitHub Actions workflow in
@@ -22,6 +22,43 @@ The data fixes of 17 December 2026 are in `tests/test_data_fixes.py`, one test
 per fix, with the fixes that were deliberately not applied listed at the end of
 that file: each of those needs a published table read or a decision that belongs
 to the laboratory.
+
+## The seven questions, answered 19 December 2026
+
+The December review left seven questions that only the laboratory could answer.
+They were answered from the guidelines the laboratory had already recorded: the
+precedence in `reference_hierarchy` (IDSA first on the clinical question, CLSI
+on interpretation, EUCAST for gaps only) and the editions in `guideline_source`.
+No value was taken from a table the system does not carry. One test per answer
+is in `tests/test_seven_questions.py`.
+
+1. **Cefuroxime, oral against parenteral.** Both are published and both are
+   kept. The route is printed beside the category, and the category the other
+   route would give is recorded with the result and printed under it. The
+   laboratory does not choose a route on the clinician's behalf.
+2. **The intermediate band with one cut-off.** It is open on the side that has
+   no cut-off behind it. Colistin publishes no susceptible category, so anything
+   at or below its band is intermediate, 0.25 included.
+3. **A reading off the dilution series.** Refused, not rounded. Every MIC here
+   is read by broth microdilution or agar dilution, where the MIC is one of the
+   concentrations tested. A test fails if a gradient method is ever added,
+   because the question would then need answering again.
+4. **Fosfomycin against *Enterococcus faecalis*.** Urinary isolates only, on
+   both the disk and the MIC row. The MIC row used to answer for every site.
+5. **CSF from the drainage bag.** Cultured with a caveat, not refused: growth in
+   a bag does not establish ventriculitis and no growth does not exclude it, and
+   a spinal tap cannot be taken again. Urine from a drainage bag is still
+   refused, because urine can.
+6. **Unsigned rows.** The engines do not refuse them at the bench, which would
+   stop the laboratory over 2020 rows today. The release gate holds the report
+   instead, and that gate cannot be overridden. Every row marked as a pending
+   decision is also unsigned, so nothing built on one can be released.
+7. **SDD, EUCAST, and the absolute gates.** SDD is its own category and the
+   report says what it depends on, naming no dose. EUCAST is a gap filler: a
+   row may be stored only where CLSI has none, and its edition expires on 31
+   December 2026, which the `source_in_date` gate treats as a blocker. The eight
+   gates that may never be overridden are the eight the `release_rule` table
+   marks that way.
 
 The sections below describe each phase as it was built. Where one of them
 disagrees with this section, this section is the newer statement.

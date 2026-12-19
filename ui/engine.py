@@ -399,22 +399,50 @@ def _interpret_number(bp: dict, value: float) -> dict:
         # The published range was stored in i_low/i_high and never read: the
         # category was reached by elimination, so anything that was not S and
         # not R became I even when the source puts it outside the intermediate
-        # range. Where the row states both cut-offs and the range, the value has
-        # to sit inside the range; a value that does not is an entry that is not
-        # on the dilution series, and it is not this engine's to round.
+        # range. A value that sits outside it is a reading that is not on the
+        # dilution series, and it is not this engine's to round: every MIC in
+        # this build is read by broth microdilution or agar dilution, where the
+        # MIC is by definition one of the concentrations tested, so a value off
+        # the series is a reading or an entry to check and not a number to move
+        # to the next tube.
+        #
+        # Where the row publishes only one cut-off the band is open on the other
+        # side, and it was checked as though it were closed on both. Colistin
+        # publishes no susceptible category at all: its band is "2" and anything
+        # at or below 2 is intermediate, 0.5 included, so a closed check would
+        # have refused the lowest and safest readings there are. The open side
+        # is the side with no cut-off, and for a zone it is the other way round,
+        # because a zone grows as the organism becomes more susceptible.
         low, high = _num(bp["i_low"]), _num(bp["i_high"])
-        if both_sides:
-            if low is None or high is None:
+        if low is None or high is None:
+            if both_sides:
                 return {"category": "undetermined",
                         "why": f"{bp['breakpoint_id']} states an intermediate category "
                                f"but no intermediate range, so the value between the "
                                f"susceptible and resistant cut-offs cannot be placed"}
-            if not low <= value <= high:
+        else:
+            if disc:
+                floor = low if s_min is not None or r_max is None else None
+                ceiling = high if r_max is not None or s_min is None else None
+            else:
+                floor = low if s_max is not None else None
+                ceiling = high if r_min is not None else None
+            below = floor is not None and value < floor
+            above = ceiling is not None and value > ceiling
+            if below or above:
+                band = bp["i_range"] or f"{low:g}-{high:g}"
+                edge = ("the published intermediate range is open below it"
+                        if floor is None else
+                        "the published intermediate range is open above it"
+                        if ceiling is None else "")
+                reading = ("zone" if disc else "dilution series")
+                why = (f"{value:g} falls between the susceptible and resistant cut-offs "
+                       f"but outside the published intermediate range {band}")
+                if edge:
+                    why += f", and {edge}"
                 return {"category": "undetermined",
-                        "why": f"{value:g} falls between the susceptible and resistant "
-                               f"cut-offs but outside the published intermediate range "
-                               f"{bp['i_range'] or f'{low:g}-{high:g}'}; check the reading "
-                               f"against the dilution series before it is interpreted"}
+                        "why": why + f"; check the reading against the {reading} before "
+                                     f"it is interpreted"}
         meaning = bp["i_meaning"]
         if meaning == "susceptible_dose_dependent":
             cat = "SDD"

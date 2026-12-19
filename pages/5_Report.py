@@ -99,9 +99,37 @@ for iso in cases.isolates(work, case["case_id"]):
                 shown = r["category"]
                 if r.get("forced_by"):
                     shown = f"{r['category']} (rule {r['forced_by']})"
-                lines.append(f"    {agent.get('name_en', r['agent_id']):<32} "
+                # Cefuroxime is published once for the oral route and once for
+                # the parenteral one, and the categories differ: the same MIC
+                # can be susceptible by one and intermediate by the other. The
+                # report printed the category with no route on it, so the
+                # clinician could not tell which of the two they were reading.
+                # The route is on the breakpoint row the reading was placed
+                # against, and it is printed with the agent.
+                name = agent.get("name_en", r["agent_id"])
+                route = engine.db.one(ref, "SELECT applies_to_note FROM breakpoint "
+                                           "WHERE breakpoint_id = ?", (r["breakpoint_id"],))
+                if route and (route["applies_to_note"] or "").strip():
+                    name = f"{name} ({route['applies_to_note'].strip()})"
+                lines.append(f"    {name:<32} "
                              f"{r['raw_value']:>8}  {shown}"
                              + (f"   [{r['report_note']}]" if r.get("report_note") else ""))
+                # work_ast.comment is where the bench records what it saw, the
+                # other route's category among it. It was stored and never
+                # printed.
+                if (r.get("comment") or "").strip():
+                    lines.append(f"      {r['comment'].strip()}")
+                # Susceptible dose dependent is not susceptible. The category
+                # holds only if the prescriber uses the regimen the standard
+                # ties it to, and "SDD" printed on its own is read as "S" by
+                # anybody who has not met the term. The laboratory holds no
+                # dosing table, so the report says what the category depends on
+                # and names no dose.
+                if r["category"] == "SDD":
+                    lines.append("      Susceptible dose dependent: this category holds "
+                                 "only with the dosing regimen the breakpoint is set "
+                                 "for. It is not the same as susceptible. Confirm the "
+                                 "regimen against the standard before relying on it.")
             lines.append(f"  Method: {results[0]['method']}; interpreted against the "
                          f"approved breakpoint table.")
         lines.append("")
